@@ -1,0 +1,220 @@
+{
+  "slug": "how-end-to-end-encryption-actually-works",
+  "title": "How End-to-End Encryption Actually Works",
+  "series": "Tech Explained",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "beats": [
+    {
+      "say": "Network spies can intercept your messages, but *never* read them.",
+      "card": {
+        "type": "kinetic",
+        "text": "INTERCEPTED BUT UNREADABLE",
+        "accent": "UNREADABLE"
+      },
+      "broll": "hands typing on smartphone"
+    },
+    {
+      "say": "It works like handing everyone an *open* padlock with your name on it.",
+      "card": {
+        "type": "flow",
+        "title": "PUBLIC LOCK",
+        "steps": [
+          {
+            "icon": "user",
+            "label": "You",
+            "cue": "handing"
+          },
+          {
+            "icon": "lock",
+            "label": "Public Lock",
+            "cue": "padlock"
+          },
+          {
+            "icon": "users",
+            "label": "Everyone",
+            "cue": "everyone"
+          }
+        ],
+        "packet": "Lock",
+        "note": "Distributed widely"
+      }
+    },
+    {
+      "say": "Anyone can put a letter inside a box and *snap* your lock shut.",
+      "card": {
+        "type": "lock",
+        "plain": "Hello friend",
+        "cipher": "%9#xQ!2$",
+        "label": "Public Lock",
+        "sub": "Snaps shut",
+        "unlock": false,
+        "cue": "snap"
+      }
+    },
+    {
+      "say": "Once closed, even the sender cannot *reopen* that box.",
+      "card": {
+        "type": "alert",
+        "kicker": "ONE WAY",
+        "value": "LOCKED",
+        "label": "Sender locked it",
+        "sub": "Cannot re-open",
+        "cue": "reopen"
+      }
+    },
+    {
+      "say": "Only *you* keep the single private key that unlocks it.",
+      "card": {
+        "type": "icons",
+        "title": "KEYPAIR",
+        "items": [
+          {
+            "icon": "lock",
+            "label": "Public Lock",
+            "cue": "unlocks"
+          },
+          {
+            "icon": "key",
+            "label": "Private Key",
+            "cue": "private"
+          }
+        ],
+        "footer": "Only recipient has key"
+      }
+    },
+    {
+      "say": "Interceptors on the network only see scrambled mathematical *gibberish*.",
+      "card": {
+        "type": "code",
+        "title": "INTERCEPTED PACKET",
+        "lines": [
+          "0x8F4A2C910B",
+          "99% NOISE DETECTED",
+          "STATUS: UNREADABLE"
+        ],
+        "note": "Data intercepted but encrypted"
+      }
+    },
+    {
+      "say": "That is why true end-to-end encryption keeps chats *private* forever.",
+      "card": {
+        "type": "phone",
+        "app": "ChatApp",
+        "lines": [
+          "Lock on sender phone",
+          "Scrambled in transit",
+          "Unlocked on your phone"
+        ],
+        "label": "End-to-End Encryption",
+        "icon": "shield"
+      },
+      "broll": "person smiling at screen"
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#0A1020",
+      "bg_bottom": "#0F1D36",
+      "accent": "#34E39A",
+      "text": "#F3F6FA",
+      "muted": "#8D9BB4",
+      "font_head": "Montserrat-Black.ttf",
+      "font_body": "Montserrat-Bold.ttf",
+      "pattern": "dots",
+      "panel": "glass",
+      "header": "pill",
+      "radius": 36,
+      "glows": 3
+    },
+    "captions": {
+      "font": "Montserrat-ExtraBold.ttf",
+      "size": 78,
+      "mode": "box",
+      "max_words": 3,
+      "y": 1395,
+      "upper": true,
+      "progress": {
+        "y": 0,
+        "h": 9
+      }
+    },
+    "music": {
+      "key": "D",
+      "bpm": 88,
+      "progression": [
+        [
+          0,
+          "maj7"
+        ],
+        [
+          9,
+          "min7"
+        ],
+        [
+          5,
+          "maj9"
+        ],
+        [
+          7,
+          "sus4"
+        ]
+      ],
+      "plucks": true,
+      "pluck_density": 0.7,
+      "pattern": [
+        0,
+        2,
+        1,
+        3,
+        2,
+        1,
+        0,
+        2
+      ],
+      "brightness": 0.5,
+      "cutoff": 2400,
+      "reverb": 2.6,
+      "wet": 0.33
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "push",
+    "beat_gap": 0.18
+  },
+  "post": {
+    "title": "How End-to-End Encryption Actually Works",
+    "description": "Discover how public-key cryptography protects your private messages from eavesdroppers, ensuring intercepted data remains unreadable without your private key.",
+    "hashtags": [
+      "#tech",
+      "#cybersecurity",
+      "#privacy",
+      "#encryption",
+      "#shorts"
+    ],
+    "sources": [
+      "Network eavesdroppers can intercept encrypted data packets in transit, but end-to-end encryption renders the payload unreadable without the corresponding private key.",
+      "Asymmetric key cryptography (such as RSA or ECC) uses public keys to lock data and a unique private key to decrypt it."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3.6-flash",
+    "at": "2026-12-15 19:34:04",
+    "preset": "navy-mint",
+    "review": "required",
+    "fact_check": "passed"
+  }
+}
