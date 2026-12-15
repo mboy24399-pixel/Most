@@ -20,6 +20,10 @@ on:
 permissions:
   contents: read
 
+concurrency:                       # a newer push replaces a check still running (one preview, not three)
+  group: motion-check-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   demo:
     runs-on: ubuntu-24.04
@@ -62,7 +66,7 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          MOTION_WORKERS: "4"
+          MOTION_WORKERS: "2"
         run: .venv/bin/python -m shorts motion-demo --preset "${{ inputs.preset || 'plum-coral' }}" --telegram
 
       - name: Demo video (download it from this run's Artifacts)
