@@ -428,9 +428,12 @@ def _write_spec_claude(row: dict, attempts: int = 3) -> Path | None:
         except (json.JSONDecodeError, KeyError, TypeError, ValueError) as e:
             problems, spec = [f"unusable output: {e}"], None
         if not problems and spec is not None:
+            problems = _checked(spec)
+        if not problems and spec is not None:
             path = SPECS / f"{row['slug']}.json"
             write_json(path, spec)
-            log.info(f"writer: wrote {path.name} (preset {preset}); human review required before posting")
+            log.info(f"writer: wrote {path.name} (preset {preset}, fact check {spec['generated']['fact_check']}); "
+                     "human review required before posting")
             return path
         log.warning(f"writer: {row['slug']} attempt {attempt} invalid: {'; '.join(problems)[:400]}")
         # pass the whole reply back (thinking blocks included, unchanged), then the fixes needed
@@ -533,6 +536,7 @@ def _gemini_generate(system: str, contents: list[dict], temperature: float = 0.9
                     continue
                 if code < 500:
                     _dead_models.add(model)              # daily quota gone, no free tier, or not found
+                log.info(f"writer: {model} unavailable ({code} {status}); trying the next model")
                 tried.append(f"{model}: {code} {status or msg[:60]}")
                 break                                    # next model
             except (urllib.error.URLError, TimeoutError, OSError) as e:
@@ -574,9 +578,12 @@ def _write_spec_gemini(row: dict, attempts: int = 3) -> Path | None:
         if finish == "RECITATION":
             problems.append("the reply was too close to existing text: write everything in your own words")
         if not problems and spec is not None:
+            problems = _checked(spec)
+        if not problems and spec is not None:
             path = SPECS / f"{row['slug']}.json"
             write_json(path, spec)
-            log.info(f"writer: wrote {path.name} with {model} (preset {preset}); human review required before posting")
+            log.info(f"writer: wrote {path.name} with {model} (preset {preset}, fact check "
+                     f"{spec['generated']['fact_check']}); human review required before posting")
             return path
         log.warning(f"writer: {row['slug']} attempt {attempt} invalid: {'; '.join(problems)[:400]}")
         parts = [p for p in content.get("parts", []) or [] if not p.get("thought")] or [{"text": text or "{}"}]
@@ -599,6 +606,72 @@ def write_spec(row: dict, attempts: int = 3) -> Path | None:
     raise RuntimeError(f"no script writer ({why})")
 
 
+def _ask_json(system: str, prompt: str, temperature: float = 0.9) -> dict:
+    """One JSON object from the configured provider (no conversation, no schema)."""
+    name, why = provider()
+    if name == "gemini":
+        text, _, _, finish = _gemini_generate(system, [{"role": "user", "parts": [{"text": prompt}]}], temperature)
+        if finish in _DECLINED:
+            raise RuntimeError(f"Gemini declined ({finish})")
+    elif name == "claude":
+        import anthropic
+        resp = anthropic.Anthropic().messages.create(
+            model=CLAUDE_MODEL, max_tokens=4000, system=system,
+            messages=[{"role": "user", "content": prompt + "\nReturn only the JSON object."}])
+        text = "".join(b.text for b in resp.content if b.type == "text")
+    else:
+        raise RuntimeError(f"no script writer ({why})")
+    return _json_from(text)
+
+
+CHECK_SYSTEM = """You are a strict fact-checker for short educational videos. You get one video's \
+voiceover script, the text shown on screen for each beat, the post description and the writer's fact notes.
+
+Check every factual claim and every number, including the arithmetic and the comparisons the words or
+the on-screen text imply ("matches", "more than", "half", "doubles"): recompute them. Report only real
+errors that a careful expert would correct: statements that are false or misleading, and numbers or
+comparisons that do not add up. Do not flag style, wording, harmless simplification or widely taught
+explanations. For each problem say what is wrong and give the correct version.
+Return one JSON object: {"ok": true or false, "problems": ["...", ...]} (problems empty when ok)."""
+
+
+def _screen_text(card: object) -> object:
+    """A card's visible text (cue words, which only time the animation, are left out)."""
+    if isinstance(card, dict):
+        return {k: _screen_text(v) for k, v in card.items() if not k.endswith("cue") and k != "type"}
+    if isinstance(card, list):
+        return [_screen_text(x) for x in card]
+    return card
+
+
+def fact_check(spec: dict) -> list[str] | None:
+    """Problems found by an independent fact-check pass; [] when it passes, None when the check
+    could not run (FACT_CHECK=0, or the provider failed) - a failed check never blocks a script."""
+    if os.environ.get("FACT_CHECK", "1").strip().lower() in ("0", "false", "no", "off"):
+        return None
+    lines = []
+    for i, b in enumerate(spec["beats"], 1):
+        lines += [f"Beat {i} voiceover: {b['say']}",
+                  f"Beat {i} on screen ({b['card'].get('type')}): {json.dumps(_screen_text(b['card']), ensure_ascii=False)}"]
+    lines += [f"Post description: {spec['post'].get('description', '')}",
+              "Fact notes: " + " | ".join(spec["post"].get("sources", []))]
+    try:
+        data = _ask_json(CHECK_SYSTEM, "\n".join(lines), temperature=0.2)
+    except Exception as e:  # noqa: BLE001 - the check is a safety net, not a gate on the provider
+        log.warning(f"writer: fact check could not run ({e}); the script is kept for human review")
+        return None
+    return [" ".join(str(p).split()) for p in data.get("problems", []) or [] if str(p).strip()]
+
+
+def _checked(spec: dict) -> list[str]:
+    """Run the fact check, record its outcome in the spec and return problems for the writer to fix."""
+    issues = fact_check(spec)
+    spec["generated"]["fact_check"] = "skipped" if issues is None else ("passed" if not issues else "failed")
+    if issues:
+        log.warning(f"writer: {spec['slug']}: fact check found {len(issues)} problem(s): {'; '.join(issues)[:300]}")
+    return [f"fact check: {p}" for p in issues or []]
+
+
 TOPIC_SYSTEM = """You choose topics for original 30-40 second faceless explainer reels (animated text \
 cards, AI voiceover, word-by-word captions) for an English-speaking audience, mainly in the US, UK, \
 Canada and Australia. Return one JSON object: {"topics": [{"topic": "...", "angle": "..."}]}.
@@ -619,25 +692,14 @@ DEFAULT_THEMES = ("AI tools and how everyday technology works; money math and fi
 
 def suggest_topics(existing: list[str], n: int) -> list[dict]:
     """New topics not already in the queue, as [{"topic": ..., "angle": ...}] (at most n)."""
-    name, why = provider()
-    if name is None:
-        raise RuntimeError(f"no script writer ({why})")
     themes = os.environ.get("TOPIC_THEMES", "").strip() or DEFAULT_THEMES
     prompt = (f"Suggest {n} new topics. Spread them across these themes: {themes}.\n"
               "Do not repeat or closely overlap any of these existing topics:\n- "
               + "\n- ".join(existing[-200:] or ["(none yet)"]))
-    if name == "gemini":
-        text, _, _, _ = _gemini_generate(TOPIC_SYSTEM, [{"role": "user", "parts": [{"text": prompt}]}],
-                                         temperature=1.1)
-    else:
-        import anthropic
-        resp = anthropic.Anthropic().messages.create(
-            model=CLAUDE_MODEL, max_tokens=4000, system=TOPIC_SYSTEM,
-            messages=[{"role": "user", "content": prompt + "\nReturn only the JSON object."}])
-        text = "".join(b.text for b in resp.content if b.type == "text")
+    data = _ask_json(TOPIC_SYSTEM, prompt, temperature=1.1)
     seen = {t.strip().lower() for t in existing}
     out: list[dict] = []
-    for item in _json_from(text).get("topics", []):
+    for item in data.get("topics", []) or []:
         if not isinstance(item, dict):
             continue
         topic = " ".join(str(item.get("topic", "")).split())[:90].strip()

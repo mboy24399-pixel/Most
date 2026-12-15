@@ -22,8 +22,13 @@ Gemini writes each script and, when fewer than 6 topics are waiting, adds 9 new 
 (themes: AI and everyday tech, money math, science, space and nature, productivity, psychology,
 history; change them with the repository variable `TOPIC_THEMES`). The best free Flash model is picked
 automatically and the run falls back to Flash-Lite when Flash's small free daily quota is used up.
+Before a script is used, a second Gemini call fact-checks it: every claim and number in the voiceover,
+the on-screen text and the fact notes, including comparisons such as "matches" or "more than". Problems
+go back to the writer to fix; a script that fails the check three times is not used (`FACT_CHECK=0`
+turns the check off; if the check cannot run, the script is kept and marked `"fact_check": "skipped"`).
 On the free tier Google may use prompts and replies to improve its products, so put nothing private in
-topics or notes. Check the fact notes in each `.txt` before posting.
+topics or notes. The check catches most slips, not all: still read the fact notes in each `.txt` before
+posting.
 
 ## Quick start
 

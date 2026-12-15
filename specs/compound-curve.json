@@ -114,13 +114,13 @@
       }
     },
     {
-      "say": "That final stretch creates [$40K|forty thousand dollars], matching the first two decades combined.",
+      "say": "That final decade adds [$40K|forty thousand dollars], more than the first twenty years of growth *combined.*",
       "card": {
         "type": "stat",
         "kicker": "YEARS 20 TO 30",
         "value": "+$40K",
         "label": "DECADE THREE GAIN",
-        "sub": "matches first 20 years",
+        "sub": "vs +$30K in years 1-20",
         "cue": "combined"
       }
     },
@@ -227,7 +227,7 @@
   },
   "post": {
     "title": "Why Compounding Feels Slow, Then Sudden",
-    "description": "Exponential growth is inherently counterintuitive because human intuition expects linear progress. When an investment doubles every decade, half of all total gains arrive in the final stretch.",
+    "description": "Exponential growth is counterintuitive because our intuition expects linear progress. When an investment doubles every decade, the final decade adds more than the first twenty years combined: $40K versus $30K.",
     "hashtags": [
       "#shorts",
       "#personalfinance",
@@ -238,13 +238,14 @@
     "sources": [
       "Doubling sequence: $10,000 at Year 0 doubles to $20,000 (Yr 10), $40,000 (Yr 20), and $80,000 (Yr 30) under a constant ~7.2% annual growth rate.",
       "At year 20 (66.7% through a 30-year window), the portfolio holds $40,000 out of $80,000 final value, exactly 50%.",
-      "Decade 3 gain: $80,000 - $40,000 = $40,000, which equals the entire cumulative portfolio value generated across the first 20 years."
+      "Decade 3 gain: $80,000 - $40,000 = $40,000. Gains in years 1-20: $40,000 - $10,000 = $30,000. So the last decade adds more than the first two decades combined."
     ]
   },
   "generated": {
     "by": "gemini/gemini-3.8-flash",
     "at": "2026-12-15 05:55:18",
     "preset": "plum-coral",
-    "review": "required"
+    "review": "required",
+    "fact_check": "fixed by hand after review (beat 6 compared $40K with the year-20 balance, not the $30K gained)"
   }
 }
