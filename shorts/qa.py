@@ -27,7 +27,19 @@ def _frames(src: list, times: list[float], w: int, h: int, pre: str = "") -> np.
     return np.frombuffer(raw, dtype=np.uint8).reshape(-1, h, w)
 
 
-def check(video: Path, expected: float, tokens: list[dict], ass: Path) -> dict:
+def caption_times(tokens: list[dict]) -> list[float]:
+    """Moments (mid-word) at which burned-in captions are compared with a reference render."""
+    picks = [t for t in tokens if t["end"] - t["start"] > 0.12]
+    picks = picks[:: max(1, len(picks) // 10)][:10]
+    return [round((t["start"] + t["end"]) / 2, 2) for t in picks]
+
+
+def _ref_frames(refs: list) -> np.ndarray:
+    from PIL import Image
+    return np.stack([np.asarray(Image.open(p).convert("L").resize((W, H))) for _, p in refs])
+
+
+def check(video: Path, expected: float, tokens: list[dict], ass: Path, refs: list | None = None) -> dict:
     """Run every check; returns a report with `passed` and a list of `failures`."""
     rep: dict = {"file": video.name, "checks": {}, "failures": []}
 
@@ -68,11 +80,13 @@ def check(video: Path, expected: float, tokens: list[dict], ass: Path) -> dict:
          f"{len(fr)} frames sampled, min contrast {stds.min():.1f}" + (f", blank at {blank}" if blank else ""))
 
     # burned captions: render the .ass alone, then compare those caption pixels in the video
-    picks = [t for t in tokens if t["end"] - t["start"] > 0.12]
-    picks = picks[:: max(1, len(picks) // 10)][:10]
-    when = [round((t["start"] + t["end"]) / 2, 2) for t in picks]
-    ref = _frames(["-f", "lavfi", "-i", f"color=black:s={W}x{H}:r={FPS}:d={dur:.2f}"], when, W, H,
-                  pre=f"ass=filename='{_esc(ass)}':fontsdir='{_esc(FONTS)}'")
+    if refs:                               # the motion engine drew its own captions: compare with its render
+        when = [float(t) for t, _ in refs]
+        ref = _ref_frames(refs)
+    else:
+        when = caption_times(tokens)
+        ref = _frames(["-f", "lavfi", "-i", f"color=black:s={W}x{H}:r={FPS}:d={dur:.2f}"], when, W, H,
+                      pre=f"ass=filename='{_esc(ass)}':fontsdir='{_esc(FONTS)}'")
     got = _frames(["-i", video], when, W, H)
     hits, checked = 0, 0
     for r_, g_ in zip(ref, got):

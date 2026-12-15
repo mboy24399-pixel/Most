@@ -307,6 +307,27 @@ def smoke_whisper(rep: Report, wav: Path | None) -> None:
     rep.add("timing", f"faster-whisper ({model})", ratio >= 0.6, f"{len(words)} words, {ratio:.0%} match the script")
 
 
+def smoke_motion(rep: Report) -> None:
+    """Motion Engine v2: start headless Chrome and draw one frame (Pillow cards are the fallback)."""
+    from . import motion
+    ok, why = motion.available()
+    if not ok:
+        rep.add("visuals", "motion engine v2", None, f"{why}; videos use the Pillow card renderer")
+        return
+    tl = {"slug": "doctor", "seed": 1, "duration": 2.0, "fps": 30,
+          "theme": {"bg_top": "#0B0F1A", "bg_bottom": "#16203A", "accent": "#5CC8FF", "text": "#FFFFFF", "muted": "#9AA3B5",
+                    "font_head": "Montserrat-Black.ttf", "font_body": "Poppins-SemiBold.ttf"},
+          "captions": {"tokens": [{"display": "Hello", "start": 0.2, "end": 0.6, "beat": 0, "emphasis": False}],
+                       "style": {"font": "Poppins-Black.ttf", "size": 80, "y": 1390}},
+          "beats": [{"span": [0, 2.0], "card": {"type": "kinetic", "text": "Motion engine ready", "accent": "ready"}, "cues": []}]}
+    try:
+        t0 = time.time()
+        ev = motion.events(tl, timeout=90)
+        rep.add("visuals", "motion engine v2", True, f"headless Chrome drew a scene ({len(ev)} sound cues) in {time.time() - t0:.1f}s")
+    except Exception as e:  # noqa: BLE001 - the Pillow renderer still works
+        rep.add("visuals", "motion engine v2", None, f"unavailable ({type(e).__name__}: {str(e)[:140]}); Pillow cards are used")
+
+
 def check_fonts(rep: Report) -> None:
     from . import fonts
     needed: set[str] = set()
@@ -394,6 +415,7 @@ def doctor(install: bool = True) -> int:
     check_fonts(rep)
     wav = smoke_tts(rep) if not set(REQUIRED_PY) & set(miss) else None
     smoke_whisper(rep, wav)
+    smoke_motion(rep)
 
     write_json(WORK / "doctor.json", {"facts": facts, "checks": rep.rows, "at": time.strftime("%Y-%m-%d %H:%M:%S")})
     print("\n" + rep.table() + "\n", flush=True)

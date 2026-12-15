@@ -1,0 +1,81 @@
+# Makes the Motion Engine v2 demo video whenever a pull request changes the engine, so the change is seen
+# working before it is merged: the log shows the QA result, the video is in this run's Artifacts, and it
+# is sent to Telegram when TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID are set. Run it by hand to try a look.
+name: motion-check
+
+on:
+  pull_request:
+    paths:
+      - "motion/**"
+      - "shorts/motion.py"
+      - "shorts/pipeline.py"
+      - "shorts/music.py"
+      - ".github/workflows/motion-check.yml"
+  workflow_dispatch:
+    inputs:
+      preset:
+        description: "Look: navy-mint, midnight-sky, charcoal-amber, plum-coral, forest-lime or slate-sky"
+        default: "plum-coral"
+
+permissions:
+  contents: read
+
+concurrency:                       # a newer push replaces a check still running (one preview, not three)
+  group: motion-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  demo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: System packages
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
+
+      - name: Model cache
+        uses: actions/cache@v4
+        with:
+          path: models
+          key: models-v1-${{ hashFiles('shorts/tts.py', 'shorts/align.py') }}
+          restore-keys: models-v1-
+
+      - name: Python environment
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install --disable-pip-version-check -q -r requirements.txt
+
+      - name: Browser for the motion engine
+        run: google-chrome --version || .venv/bin/python -m playwright install --with-deps chromium
+
+      - name: Doctor (models, smoke tests)
+        run: .venv/bin/python -m shorts doctor
+
+      - name: Engine speed on this runner
+        continue-on-error: true
+        run: .venv/bin/python -m shorts motion-bench --frames 120 --pages 1,2,4
+
+      - name: Demo video
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          MOTION_WORKERS: "2"
+        run: .venv/bin/python -m shorts motion-demo --preset "${{ inputs.preset || 'plum-coral' }}" --telegram
+
+      - name: Demo video (download it from this run's Artifacts)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: motion-demo-${{ github.run_number }}
+          path: |
+            output/**/*.mp4
+            output/**/*.txt
+          if-no-files-found: warn
+          retention-days: 7

@@ -12,11 +12,11 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-from . import align, assemble, captions, music, qa, tts, visuals
+from . import align, assemble, broll, captions, motion, music, qa, tts, visuals
 from .spec import Spec, load_spec, norm
 from .util import (OUTPUT, ROOT, Stage, W, WORK, file_digest, log, read_json, write_json)
 
-LEAD, TAIL = 0.12, 0.95
+LEAD, TAIL = 0.12, 0.7
 CARD_LEAD = 0.12          # cards switch slightly before their beat's first word
 
 
@@ -156,6 +156,54 @@ def card_spans(timing: dict) -> list[tuple[float, float]]:
     return list(zip(starts, ends))
 
 
+def beat_cues(timing: dict, spans: list[tuple[float, float]]) -> list[list[tuple[str, float]]]:
+    """Per beat: (normalised word, time relative to the beat's card span) for cue-timed animation."""
+    return [[(norm(w["word"]), round(w["start"] - t0, 3)) for w in timing["words"] if w["beat"] == bi]
+            for bi, (t0, _) in enumerate(spans)]
+
+
+def stage_broll(spec: Spec, wd: Path, spans: list[tuple[float, float]], res: Result) -> dict:
+    """Optional real footage (Pexels) behind the beats whose script asks for it; {} when off."""
+    raw_beats = spec.raw.get("beats", [])
+    wanted = {i: str(rb.get("broll", "")).strip() for i, rb in enumerate(raw_beats) if str(rb.get("broll", "")).strip()}
+    if not wanted or not broll.configured():
+        return {}
+    wanted = dict(list(wanted.items())[:2])
+    st = Stage(wd, "broll", {"q": wanted, "spans": [spans[i] for i in wanted], "code": _code(broll)})
+    if st.done("broll.json"):
+        return {int(k): v for k, v in read_json(st.path("broll.json")).items()}
+    st.begin()
+    out: dict = {}
+    for i, q in wanted.items():
+        seconds = spans[i][1] - spans[i][0] + 0.6
+        try:
+            got = broll.fetch(q, seconds, st.path(f"b{i}"), seed=zlib.crc32(f"{spec.slug}{i}".encode()))
+        except Exception as e:  # noqa: BLE001 - footage is optional
+            msg = f"b-roll '{q}' unavailable ({str(e).splitlines()[0][:120]})"
+            log.warning(f"[{spec.slug}] FALLBACK: {msg}")
+            res.fallbacks.append(msg)
+            got = None
+        if got:
+            out[i] = got
+    write_json(st.path("broll.json"), {str(k): v for k, v in out.items()})
+    st.finish(clips=len(out))
+    if out:
+        log.info(f"[{spec.slug}] b-roll: {len(out)} clip(s) from Pexels: {', '.join(v['credit'] for v in out.values())}")
+    return out
+
+
+def stage_events(spec: Spec, wd: Path, tl: dict) -> list[dict]:
+    st = Stage(wd, "events", {"tl": tl, "code": motion.code_digest()})
+    if st.done("events.json"):
+        return read_json(st.path("events.json"))
+    st.begin()
+    ev = motion.events(tl)
+    write_json(st.path("events.json"), ev)
+    st.finish(events=len(ev))
+    log.info(f"[{spec.slug}] motion: {len(ev)} sound cues from the animation")
+    return ev
+
+
 def stage_captions(spec: Spec, wd: Path, tokens: list[dict], timing: dict) -> Path:
     style, theme = spec.style.get("captions", {}), spec.style["theme"]
     st = Stage(wd, "captions", {"tokens": tokens, "style": style, "theme": theme, "dur": timing["duration"],
@@ -170,19 +218,22 @@ def stage_captions(spec: Spec, wd: Path, tokens: list[dict], timing: dict) -> Pa
     return st.path("captions.ass")
 
 
-def stage_music(spec: Spec, wd: Path, timing: dict) -> tuple[Path, Path | None]:
+def stage_music(spec: Spec, wd: Path, timing: dict, events: list[dict] | None = None) -> tuple[Path, Path | None]:
     cfg = spec.style.get("music", {})
     sfx_cfg = spec.style.get("sfx", {"enabled": True})
     cuts = [s for s, _ in card_spans(timing)[1:]]
     seed = zlib.crc32(spec.slug.encode())
     st = Stage(wd, "music", {"cfg": cfg, "sfx": sfx_cfg, "dur": timing["duration"], "cuts": cuts, "seed": seed,
-                             "code": _code(music)})
+                             "events": events, "code": _code(music)})
     if not st.done("music.wav"):
         st.begin()
         t0 = time.time()
         bed = music.render_music(timing["duration"], cfg, seed)
         sf.write(st.path("music.wav"), bed, music.SR, subtype="PCM_24")
-        if sfx_cfg.get("enabled", True) and cuts:
+        if sfx_cfg.get("enabled", True) and events:
+            fx = music.render_sfx_events(timing["duration"], events, sfx_cfg, seed + 1)
+            sf.write(st.path("sfx.wav"), fx, music.SR, subtype="PCM_24")
+        elif sfx_cfg.get("enabled", True) and cuts:
             fx = music.render_sfx(timing["duration"], cuts, sfx_cfg, seed + 1)
             sf.write(st.path("sfx.wav"), fx, music.SR, subtype="PCM_24")
         st.finish(seconds=round(time.time() - t0, 1))
@@ -220,14 +271,39 @@ def find_broll(spec: Spec) -> Path | None:
     return vids[0] if vids else None
 
 
+def stage_render_motion(spec: Spec, wd: Path, tl: dict, tokens: list[dict], audio: Path, res: Result) -> tuple[Path, list]:
+    times = qa.caption_times(tokens)
+    st = Stage(wd, "motion", {"tl": tl, "audio": file_digest(audio), "times": times, "code": motion.code_digest()})
+    if st.done("final.mp4", "refs.json"):
+        log.info(f"[{spec.slug}] render: cached (motion engine)")
+        return st.path("final.mp4"), read_json(st.path("refs.json"))
+    st.begin()
+    info = motion.render(tl, audio, st.path("final.mp4"), st.path("frames"), caption_times=times)
+    refs = [[t, p] for t, p in info["refs"]]
+    write_json(st.path("refs.json"), refs)
+    st.finish(**{k: v for k, v in info.items() if k != "refs"})
+    if info["errors"]:
+        res.fallbacks.append(f"motion engine notes: {'; '.join(info['errors'])[:200]}")
+    return st.path("final.mp4"), refs
+
+
 def stage_render(spec: Spec, wd: Path, timing: dict, tokens: list[dict], ass: Path, audio: Path, salt: int,
-                 res: Result) -> Path:
+                 res: Result, tl: dict | None = None) -> tuple[Path, list | None]:
+    if tl is not None:
+        try:
+            mp4, refs = stage_render_motion(spec, wd, tl, tokens, audio, res)
+            res.engines["visuals"] = "Motion Engine v2 (Chrome: shader backgrounds, 2.5D scenes, kinetic captions)"
+            return mp4, refs
+        except Exception as e:  # noqa: BLE001 - the Pillow cards always work
+            msg = f"motion engine failed -> Pillow cards ({type(e).__name__}: {str(e).splitlines()[0][:200]})"
+            log.warning(f"[{spec.slug}] FALLBACK: {msg}")
+            res.fallbacks.append(msg)
+    res.engines["visuals"] = "generated cards (Pillow) + zoompan plate"
     theme = spec.style["theme"]
     spans = card_spans(timing)
-    broll = find_broll(spec)
-    cues = []
-    for bi, (t0, _) in enumerate(spans):
-        cues.append([(norm(w["word"]), round(w["start"] - t0, 3)) for w in timing["words"] if w["beat"] == bi])
+    broll_file = find_broll(spec)
+    broll = broll_file
+    cues = beat_cues(timing, spans)
     seed = zlib.crc32(spec.slug.encode())
     pst = Stage(wd, "plate", {"t": theme, "s": seed, "c": _code(visuals)})
     if not pst.done("bg.png"):
@@ -235,17 +311,17 @@ def stage_render(spec: Spec, wd: Path, timing: dict, tokens: list[dict], ass: Pa
         visuals.background_plate(theme, seed).save(pst.path("bg.png"), optimize=False, compress_level=1)
         pst.finish()
     plate = pst.path("bg.png")
-    st = Stage(wd, "render", {"cards": [b.card for b in spec.beats], "theme": theme, "series": spec.raw.get("series"),
+    st = Stage(wd, "render", {"cards": [visuals.pillow_card(b.card) for b in spec.beats], "theme": theme, "series": spec.raw.get("series"),
                               "spans": spans, "cues": cues, "ass": file_digest(ass), "audio": file_digest(audio),
                               "plate": file_digest(plate), "broll": str(broll) if broll else None,
                               "motion": spec.style.get("motion", "push"), "salt": salt,
                               "code": _code(visuals, assemble)})
     if st.done("final.mp4"):
         log.info(f"[{spec.slug}] render: cached")
-        return st.path("final.mp4")
+        return st.path("final.mp4"), None
     st.begin()
-    track = visuals.CardTrack(theme, spec.raw.get("series", ""), [b.card for b in spec.beats], spans, cues,
-                              timing["duration"], broll=broll is not None)
+    track = visuals.CardTrack(theme, spec.raw.get("series", ""), [visuals.pillow_card(b.card) for b in spec.beats],
+                              spans, cues, timing["duration"], broll=broll is not None)
     prev = st.path("previews")
     prev.mkdir(exist_ok=True)
     from PIL import Image
@@ -257,7 +333,7 @@ def stage_render(spec: Spec, wd: Path, timing: dict, tokens: list[dict], ass: Pa
     info = assemble.render_video(track.frames(), plate, broll, ass, audio, st.path("final.mp4"), timing["duration"],
                                  spec.style.get("motion", "push"))
     st.finish(**info)
-    return st.path("final.mp4")
+    return st.path("final.mp4"), None
 
 
 # --------------------------------------------------------------------------- caption .txt
@@ -284,6 +360,8 @@ def caption_text(spec: Spec, timing: dict, mp4_name: str, qa_rep: dict, engines:
     def shown(m: re.Match) -> str:     # display text, keeping punctuation that sat in the spoken part
         d, s = m.group(1), m.group(2).rstrip()
         return d + (s[-1] if s[-1:] in ",.;:!?" and d[-1:] not in ",.;:!?" else "")
+    if engines.get("broll"):
+        lines += ["", f"FOOTAGE CREDIT (add to the description): Video by {engines['broll']} on Pexels"]
     script = [re.sub(r"\[([^\]|]*)\|([^\]]*)\]", shown, b.say).replace("*", "") for b in spec.beats]
     lines += ["", "VOICEOVER SCRIPT (for the reviewer):"] + [f"  {i + 1}. {t}" for i, t in enumerate(script)]
     if post.get("sources"):
@@ -304,6 +382,13 @@ def produce(spec_path: Path | dict, n: int, date: str, attempts: int = 3) -> Res
     wd = WORK / spec.slug
     speed = float(spec.voice.get("speed", 1.0))
     salt = 0
+    use_motion = motion.enabled()
+    if use_motion:
+        ok, why = motion.available()
+        if not ok:
+            log.warning(f"[{spec.slug}] FALLBACK: motion engine unavailable ({why}) -> Pillow cards")
+            res.fallbacks.append(f"motion engine unavailable: {why}")
+            use_motion = False
     for attempt in range(1, attempts + 1):
         res.fallbacks = []
         try:
@@ -322,12 +407,25 @@ def produce(spec_path: Path | dict, n: int, date: str, attempts: int = 3) -> Res
             tokens = attach_times(spec, timing)
             write_json(wd / "tokens.json", tokens)
             ass = stage_captions(spec, wd, tokens, timing)
-            bed, sfx = stage_music(spec, wd, timing)
+            tl, events = None, None
+            if use_motion:
+                try:
+                    spans = card_spans(timing)
+                    clips = stage_broll(spec, wd, spans, res)
+                    tl = motion.build_timeline(spec, timing, tokens, spans, beat_cues(timing, spans), clips)
+                    events = stage_events(spec, wd, tl)
+                    if clips:
+                        res.engines["broll"] = "; ".join(f"{c['credit']} ({c['url']})" for c in clips.values())
+                except Exception as e:  # noqa: BLE001
+                    msg = f"motion engine setup failed -> Pillow cards ({type(e).__name__}: {str(e).splitlines()[0][:200]})"
+                    log.warning(f"[{spec.slug}] FALLBACK: {msg}")
+                    res.fallbacks.append(msg)
+                    tl, events = None, None
+            bed, sfx = stage_music(spec, wd, timing, events)
             stage_mix(spec, wd, Path(wd / "voice" / "voice.wav"), bed, sfx, salt)
             audio = wd / "mix" / "audio.wav"
-            res.engines.setdefault("visuals", "generated cards (Pillow) + zoompan plate")
-            mp4 = stage_render(spec, wd, timing, tokens, ass, audio, salt, res)
-            rep = qa.check(mp4, timing["duration"], tokens, ass)
+            mp4, refs = stage_render(spec, wd, timing, tokens, ass, audio, salt, res, tl)
+            rep = qa.check(mp4, timing["duration"], tokens, ass, refs=refs)
             write_json(wd / "qa.json", rep)
             res.qa = rep
             if rep["passed"]:
@@ -344,6 +442,9 @@ def produce(spec_path: Path | dict, n: int, date: str, attempts: int = 3) -> Res
             log.warning(f"[{spec.slug}] QA failed: {rep['failures']}")
             res.error = "; ".join(rep["failures"])
             salt += 1                      # force fresh mix + render on the next attempt
+            if refs is not None:           # the engine's render is deterministic: retry with the Pillow cards
+                use_motion = False
+                res.fallbacks.append("motion render failed QA -> Pillow cards")
         except Exception as e:  # noqa: BLE001 - diagnose, log, retry
             res.error = f"{type(e).__name__}: {e}"
             log.exception(f"[{spec.slug}] attempt {attempt} failed: {res.error.splitlines()[0][:300]}")

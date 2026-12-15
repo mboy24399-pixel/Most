@@ -277,7 +277,7 @@ class Ctx:
     def p(self, start: float, dur: float) -> float:
         """Linear progress of an animation, recording when the card stops moving."""
         self.end = max(self.end, start + dur)
-        t = self.t + (0.35 if self.first else 0.0)
+        t = self.t + (0.7 if self.first else 0.0)   # the hook card is already readable at frame 0
         return clamp01((t - start) / dur) if dur > 0 else float(t >= start)
 
     def enter(self, sp: Sprite, x: float, y: float, start: float, anchor: str = "mm",
@@ -915,6 +915,49 @@ CARDS: dict[str, Callable[[Ctx, dict], None]] = {
     "ring": card_ring, "spectrum": card_spectrum, "scatter": card_scatter, "sunset": card_sunset,
     "grid": card_grid, "timeline": card_timeline,
 }
+
+
+def _lines(text: str, width: int = 14, max_lines: int = 3) -> str:
+    lines: list[str] = []
+    cur = ""
+    for w in str(text).split():
+        if cur and len(cur) + 1 + len(w) > width:
+            lines.append(cur)
+            cur = w
+        else:
+            cur = f"{cur} {w}".strip()
+    if cur:
+        lines.append(cur)
+    return "\n".join(lines[:max_lines]) or " "
+
+
+def pillow_card(card: dict) -> dict:
+    """Motion Engine v2 scene types drawn with the nearest Pillow card (used only by the fallback renderer)."""
+    t = card.get("type")
+    if t in CARDS:
+        return card
+    g = card.get
+    if t == "chat":
+        return {"type": "title", "kicker": "AI CHAT", "headline": _lines(g("verdict") or "AI SAYS"), "sub": str(g("ai", ""))[:90]}
+    if t == "lock":
+        return {"type": "pairs", "title": str(g("label", "")), "items": [{"from": str(g("plain", "")), "to": str(g("cipher", ""))}]}
+    if t in ("flow", "neural"):
+        names = [s.get("label", "") for s in g("steps", [])] if t == "flow" else [g("input") or "INPUT", "AI", g("output") or "OUTPUT"]
+        parts: list[dict] = []
+        for i, nm in enumerate(names[:4]):
+            if i:
+                parts.append({"text": ">", "accent": False})
+            parts.append({"text": str(nm)[:10], "label": "", "accent": i == len(names[:4]) - 1})
+        return {"type": "equation", "kicker": str(g("title") or g("label") or ""), "parts": parts, "note": str(g("note") or g("sub") or "")}
+    if t in ("icons", "code", "phone"):
+        src = [i.get("label", "") for i in g("items", [])] if t == "icons" else list(g("lines", []))
+        return {"type": "list", "title": str(g("title") or g("label") or g("app") or ""),
+                "items": [{"text": str(x)[:40], "strike": False} for x in src[:4]], "footer": str(g("footer") or g("note") or "")}
+    if t == "kinetic":
+        return {"type": "title", "kicker": "", "headline": _lines(g("text", "")), "sub": ""}
+    head = g("core") or g("word") or g("label") or ""
+    return {"type": "title", "kicker": str(g("label", "")) if (g("core") or g("word")) else "", "headline": _lines(head),
+            "sub": str(g("sub", ""))}
 
 
 # --------------------------------------------------------------------------- header + renderer

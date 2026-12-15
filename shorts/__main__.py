@@ -248,6 +248,66 @@ def cmd_notify(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_motion_demo(args: argparse.Namespace) -> int:
+    """Make the built-in demo video with Motion Engine v2 (real voice, music, QA); optionally send it to Telegram."""
+    import json
+    from . import notify
+    from .pipeline import produce
+    from .writer import PRESETS, style_for
+    spec = json.loads((ROOT / "motion" / "demo.json").read_text())
+    preset = args.preset if args.preset in PRESETS else sorted(PRESETS)[0]
+    spec["style"] = style_for(preset)
+    spec["slug"] = f"motion-demo-{preset}"
+    res = produce(spec, 1, args.date or time.strftime("%Y%m%d"))
+    print(summary([{"file": res.mp4.name if res.mp4 else res.slug, "duration": res.duration, "size_mb": res.size_mb,
+                    "qa": "PASS" if res.status == "passed" else "FAIL", "drive": "-",
+                    "notes": "; ".join([f"visuals={res.engines.get('visuals')}"] + res.fallbacks + ([res.error] if res.error else []))}]))
+    engine_ok = res.status == "passed" and "Motion Engine" in res.engines.get("visuals", "")
+    if res.status == "passed" and args.telegram and notify.configured():
+        cap = (f"🎬 Preview: naya Motion Engine v2 ({res.duration:.0f}s, {res.size_mb} MB)\n"
+               "Yeh sirf TEST video hai - post mat karna. Bas dekh ke batao kaisa laga.")
+        notify._ok(notify._call("sendVideo", {"chat_id": os.environ["TELEGRAM_CHAT_ID"].strip(), "caption": cap,
+                                              "supports_streaming": "true", "width": 1080, "height": 1920},
+                                {"video": (res.mp4.name, res.mp4)}), "demo video")
+    return 0 if engine_ok else 1
+
+
+def cmd_motion_bench(args: argparse.Namespace) -> int:
+    """Engine speed on this machine: frames per second for 1, 2 and 4 pages, with per-phase timing."""
+    import json
+    from . import motion
+    from .spec import load_spec, norm
+    from .writer import style_for
+    raw = json.loads((ROOT / "motion" / "demo.json").read_text())
+    raw["style"] = style_for("plum-coral")
+    spec = load_spec(raw)
+    t, words, beats = 0.12, [], []
+    for bi, b in enumerate(spec.beats):          # synthetic timing: 2.7 words a second
+        b0 = t
+        for w in b.tts_text.split():
+            words.append({"word": w, "start": round(t, 3), "end": round(t + 0.3, 3), "beat": bi})
+            t += 0.37
+        beats.append({"start": b0, "end": t})
+        t += 0.18
+    dur = round(t + 0.7, 3)
+    tokens, k = [], 0
+    for b in spec.beats:
+        for tk in b.tokens:
+            span = words[k:k + len(tk.spoken)]
+            k += len(tk.spoken)
+            tokens.append({"display": tk.display, "start": span[0]["start"], "end": span[-1]["end"], "beat": tk.beat,
+                           "emphasis": tk.emphasis})
+    starts = [0.0] + [max(0.0, bb["start"] - 0.12) for bb in beats[1:]]
+    spans = list(zip(starts, starts[1:] + [dur]))
+    cues = [[(norm(w["word"]), round(w["start"] - spans[i][0], 3)) for w in words if w["beat"] == i] for i in range(len(spans))]
+    tl = motion.build_timeline(spec, {"duration": dur, "beats": beats, "words": words}, tokens, spans, cues)
+    pages = tuple(int(x) for x in args.pages.split(","))
+    for row in motion.bench(tl, args.frames, pages):
+        print(f"{row['pages']} page(s): {row['fps']:5.1f} fps | per frame on page 1: bg {row['bg']} ms, scenes {row['scene']}, "
+              f"overlays {row['over']}, captions {row['cap']}, jpeg {row['enc']} ms")
+    return 0
+
+
 def cmd_status(_: argparse.Namespace) -> int:
     rows = queue.load()
     for r in rows:
@@ -279,13 +339,20 @@ def main(argv: list[str] | None = None) -> int:
     nt.add_argument("--zip", default="", help="zip of the day's files to attach")
     nt.add_argument("--zip-url", default=os.environ.get("ZIP_URL", ""), help="always-current zip link")
     nt.add_argument("--run-url", default=os.environ.get("RUN_URL", ""), help="link to this run's log")
+    md = sub.add_parser("motion-demo", help="make the Motion Engine v2 demo video (and send it to Telegram)")
+    md.add_argument("--preset", default="plum-coral", help="look: one of the writer's presets")
+    md.add_argument("--date", help="YYYYMMDD used in the file name (default: today)")
+    md.add_argument("--telegram", action="store_true", help="send the result to Telegram if configured")
+    mb = sub.add_parser("motion-bench", help="measure Motion Engine v2 speed on this machine")
+    mb.add_argument("--frames", type=int, default=90)
+    mb.add_argument("--pages", default="1,2,4")
     args = p.parse_args(argv)
     setup_logging(args.cmd, args.verbose)
     if args.cmd == "doctor":
         from .doctor import doctor
         return doctor(install=not args.no_install)
     return {"batch": cmd_batch, "render": cmd_render, "preview": cmd_preview, "status": cmd_status,
-            "notify": cmd_notify}[args.cmd](args)
+            "notify": cmd_notify, "motion-demo": cmd_motion_demo, "motion-bench": cmd_motion_bench}[args.cmd](args)
 
 
 if __name__ == "__main__":

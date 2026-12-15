@@ -1,0 +1,29 @@
+{
+  "slug": "motion-demo",
+  "title": "Why AI chatbots make things up",
+  "series": "AI explained",
+  "voice": {"engine": "kokoro", "name": "af_heart", "speed": 1.0, "lang": "en-us"},
+  "beats": [
+    {"say": "Ask a chatbot who first walked on Mars, and it might *name* someone.",
+     "card": {"type": "title", "kicker": "AI CHATBOTS", "headline": "WHO WALKED\nON MARS?", "strike": "AI checks facts"}},
+    {"say": "It sounds sure. But nobody has ever been to Mars.",
+     "card": {"type": "chat", "user": "Who was the first person on Mars?", "ai": "Commander Elena Ruiz landed there in 2031.",
+              "verdict": "MADE UP", "good": false, "cue": "nobody"}},
+    {"say": "Underneath, it predicts the next likely *word*. It isn't checking facts.",
+     "card": {"type": "neural", "label": "How it answers", "input": "Your words", "output": "Next word",
+              "sub": "Patterns, not a fact database"}},
+    {"say": "Each reply is built one guess at a time, and a guess can be fluent and false.",
+     "card": {"type": "reveal", "word": "GUESS", "label": "Built one word at a time", "sub": "Fluent is not the same as true",
+              "cue": "guess"}},
+    {"say": "So check the source, the date, and a second site.",
+     "card": {"type": "icons", "title": "Before you trust it", "items": [
+       {"icon": "search", "label": "The source", "cue": "source"},
+       {"icon": "clock", "label": "The date", "cue": "date"},
+       {"icon": "globe", "label": "A second site", "cue": "second"}]}},
+    {"say": "Fluent is not the same as *true*.",
+     "card": {"type": "kinetic", "text": "Fluent is not the same as true", "accent": "true"}}
+  ],
+  "post": {"title": "Why AI chatbots make things up",
+           "description": "Chatbots predict likely words; they don't check facts unless they search. Check the source, the date and a second site.",
+           "hashtags": ["#ai", "#chatgpt", "#tech", "#shorts"], "sources": ["No human has travelled to Mars (as of 2026)."]}
+}

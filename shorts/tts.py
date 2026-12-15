@@ -137,7 +137,7 @@ class KokoroEngine:
 
     def synth(self, text: str, voice: str, speed: float, lang: str) -> Synth:
         audio, sr, tim = self.k.create_timed(text, self._voice(voice), speed=speed, lang=lang,
-                                             continuous=True, sentence_pause=0.3, clause_pause=0.12)
+                                             continuous=True, sentence_pause=0.22, clause_pause=0.12)
         words = text.split()
         wt = map_phoneme_timings(words, tim, lambda w: self.k.tokenizer.phonemize(w, lang)) if tim else None
         return Synth(np.asarray(audio, dtype=np.float32), sr, wt, self.name)

@@ -166,3 +166,104 @@ def render_sfx(duration: float, cuts: list[float], cfg: dict, seed: int = 1) -> 
         out[s:s + ln] += noise
     peak = float(np.abs(out).max())
     return (out / peak * 0.7).astype(np.float32) if peak > 0 else out
+
+
+# --------------------------------------------------------------------------- sound design for the motion engine
+def _bandnoise(rng: np.random.Generator, n: int, lo: float, hi: float) -> np.ndarray:
+    size = 1 << int(np.ceil(np.log2(max(n, 2))))
+    x = rng.standard_normal(size)
+    f = np.fft.rfftfreq(size, 1 / SR)
+    band = ((f >= lo) & (f <= hi)).astype(float)
+    band = np.convolve(band, np.ones(9) / 9, mode="same")          # soft band edges
+    return np.fft.irfft(np.fft.rfft(x) * band, size)[:n]
+
+
+def _env(n: int, attack: float, decay: float) -> np.ndarray:
+    t = np.arange(n) / SR
+    return np.minimum(1.0, t / max(attack, 1e-4)) * np.exp(-t / max(decay, 1e-4))
+
+
+def _sound(kind: str, length: float, rng: np.random.Generator) -> np.ndarray:
+    """One mono sound effect, synthesised (original, no samples)."""
+    if kind in ("whoosh", "whoosh_s"):
+        n = int((0.42 if kind == "whoosh" else 0.30) * SR)
+        x = np.linspace(0, 1, n)
+        env = (x ** 2.2) * np.exp(-((x - 0.72) / 0.16) ** 2)
+        return _bandnoise(rng, n, 500, 4200) * env * (1.0 if kind == "whoosh" else 0.55)
+    if kind == "pop":
+        n = int(0.09 * SR)
+        t = np.arange(n) / SR
+        f = 720 - 260 * (t / t[-1])
+        s = np.sin(2 * np.pi * np.cumsum(f) / SR) * _env(n, 0.002, 0.03)
+        return 0.55 * s + 0.15 * _bandnoise(rng, n, 2000, 7000) * _env(n, 0.0005, 0.004)
+    if kind in ("impact", "stamp"):
+        n = int(0.45 * SR)
+        t = np.arange(n) / SR
+        f = 85 * np.exp(-t * 6) + 42
+        body = np.sin(2 * np.pi * np.cumsum(f) / SR) * _env(n, 0.003, 0.14)
+        click = _bandnoise(rng, n, 400, 3500) * _env(n, 0.0008, 0.025 if kind == "impact" else 0.05)
+        return 0.9 * body + 0.45 * click
+    if kind == "swipe":
+        n = int(0.2 * SR)
+        x = np.linspace(0, 1, n)
+        return _bandnoise(rng, n, 1800, 9000) * np.sin(np.pi * x) ** 2 * 0.35
+    if kind == "hit":
+        n = int(0.12 * SR)
+        t = np.arange(n) / SR
+        return 0.35 * np.sin(2 * np.pi * 190 * t) * _env(n, 0.001, 0.035)
+    if kind in ("count", "type"):
+        dur = max(0.3, min(float(length or 0.8), 3.0))
+        n = int(dur * SR)
+        out = np.zeros(n)
+        tt = 0.0
+        while tt < dur - 0.01:
+            k = int(tt * SR)
+            m = int(0.004 * SR)
+            if k + m < n:
+                lo, hi = (2500, 8000) if kind == "count" else (1500, 5500)
+                gain = (0.30 if kind == "count" else rng.uniform(0.18, 0.34)) * (1 - 0.6 * tt / dur if kind == "count" else 1)
+                out[k:k + m] += _bandnoise(rng, m, lo, hi) * _env(m, 0.0003, 0.0012) * gain
+            tt += 0.055 if kind == "count" else rng.uniform(0.05, 0.11)
+        return out
+    if kind == "glitch":
+        n = int(0.3 * SR)
+        out = np.zeros(n)
+        for _ in range(6):
+            a = int(rng.uniform(0, 0.25) * SR)
+            m = int(rng.uniform(0.015, 0.04) * SR)
+            seg = np.sign(_bandnoise(rng, m, 200, 6000)) * 0.25        # crushed
+            out[a:a + m] += seg[: max(0, min(m, n - a))]
+        return out
+    if kind == "rise":
+        dur = max(0.4, min(float(length or 0.8), 1.6))
+        n = int(dur * SR)
+        x = np.linspace(0, 1, n)
+        return _bandnoise(rng, n, 300, 6000) * (x ** 2) * np.exp(-((x - 1) / 0.25) ** 2) * 0.4
+    return np.zeros(1)
+
+
+def render_sfx_events(duration: float, events: list[dict], cfg: dict, seed: int = 1) -> np.ndarray:
+    """Sound effects on the motion engine's cues: whooshes on cuts, pops on entrances, ticks on counters,
+    typing on text, thumps on stamps and impacts. Peak-normalised; the mixer sets the level."""
+    rng = np.random.default_rng(seed)
+    n = int(round(duration * SR))
+    out = np.zeros((n, 2), dtype=np.float32)
+    level = {"whoosh": 0.8, "whoosh_s": 0.6, "pop": 0.5, "impact": 1.0, "stamp": 0.9, "swipe": 0.45, "hit": 0.35,
+             "count": 0.45, "type": 0.5, "glitch": 0.5, "rise": 0.45}
+    for ev in events:
+        kind = str(ev.get("kind", ""))
+        if kind not in level:
+            continue
+        snd = _sound(kind, float(ev.get("len", 0) or 0), rng) * level[kind]
+        lead = 0.30 if kind == "whoosh" else 0.22 if kind == "whoosh_s" else 0.0
+        s = int((float(ev["t"]) - lead) * SR)
+        if s < 0:
+            snd, s = snd[-s:], 0
+        e = min(n, s + len(snd))
+        if e <= s:
+            continue
+        pan = rng.uniform(0.3, 0.7)
+        out[s:e, 0] += (snd[: e - s] * (1 - pan) * 2).astype(np.float32)
+        out[s:e, 1] += (snd[: e - s] * pan * 2).astype(np.float32)
+    peak = float(np.abs(out).max())
+    return (out / peak * 0.7).astype(np.float32) if peak > 0 else out

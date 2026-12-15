@@ -17,6 +17,8 @@ from .util import read_json
 CARD_TYPES = {
     "title", "equation", "bars", "stat", "compare", "list", "pairs", "ring",
     "spectrum", "scatter", "sunset", "grid", "alert", "timeline",
+    # Motion Engine v2 scenes (the Pillow fallback maps them onto the cards above)
+    "chat", "lock", "flow", "icons", "code", "neural", "globe", "chip", "phone", "wave", "kinetic", "reveal",
 }
 
 _TOKEN = re.compile(r"\[([^\]|]*)\|([^\]]*)\]([^\s\[]*)|(\S+)")
