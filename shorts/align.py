@@ -8,6 +8,7 @@ Three sources, best first:
 from __future__ import annotations
 
 import difflib
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Sequence
@@ -160,12 +161,23 @@ def whisper_available(model_name: str) -> tuple[bool, str]:
         return False, _whisper_error
 
 
+def audio_16k(wav: Path) -> np.ndarray:
+    """The file as 16 kHz mono float32 samples, decoded by ffmpeg (the input faster-whisper expects).
+
+    Handing faster-whisper an array keeps it from opening the file itself through PyAV: newer PyAV
+    releases reject the `metadata_errors` argument faster-whisper passes to av.open()."""
+    proc = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", str(wav),
+                           "-f", "f32le", "-ac", "1", "-ar", "16000", "-"],
+                          capture_output=True, check=True, timeout=300)
+    return np.frombuffer(proc.stdout, dtype=np.float32).copy()
+
+
 def whisper_words(wav: Path, model_name: str, prompt: str = "") -> list[WordTime]:
     ok, why = whisper_available(model_name)
     if not ok:
         raise RuntimeError(f"faster-whisper unavailable: {why}")
     segments, _info = _whisper_model.transcribe(  # type: ignore[union-attr]
-        str(wav), language="en", word_timestamps=True, vad_filter=False, beam_size=5,
+        audio_16k(wav), language="en", word_timestamps=True, vad_filter=False, beam_size=5,
         initial_prompt=prompt[:800] or None, condition_on_previous_text=False)
     return [WordTime(w.word.strip(), float(w.start), float(w.end)) for s in segments for w in (s.words or [])]
 

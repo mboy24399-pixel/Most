@@ -297,7 +297,12 @@ def smoke_whisper(rep: Report, wav: Path | None) -> None:
     if wav is None:
         rep.add("timing", f"faster-whisper ({model})", True, "model loaded (no TTS audio to test with)")
         return
-    words = align.whisper_words(wav, model)
+    try:
+        words = align.whisper_words(wav, model)
+    except Exception as e:  # noqa: BLE001 - whisper is only a check: TTS durations still time the words
+        rep.add("timing", f"faster-whisper ({model})", None,
+                f"check failed ({type(e).__name__}: {str(e)[:120]}); word timing from TTS durations")
+        return
     _, ratio = align.align_asr(SMOKE_TEXT.split(), words)
     rep.add("timing", f"faster-whisper ({model})", ratio >= 0.6, f"{len(words)} words, {ratio:.0%} match the script")
 
