@@ -16,7 +16,7 @@ from . import align, assemble, captions, music, qa, tts, visuals
 from .spec import Spec, load_spec, norm
 from .util import (OUTPUT, ROOT, Stage, W, WORK, file_digest, log, read_json, write_json)
 
-LEAD, TAIL = 0.12, 0.95
+LEAD, TAIL = 0.12, 0.7
 CARD_LEAD = 0.12          # cards switch slightly before their beat's first word
 
 

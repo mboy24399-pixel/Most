@@ -277,7 +277,7 @@ class Ctx:
     def p(self, start: float, dur: float) -> float:
         """Linear progress of an animation, recording when the card stops moving."""
         self.end = max(self.end, start + dur)
-        t = self.t + (0.35 if self.first else 0.0)
+        t = self.t + (0.7 if self.first else 0.0)   # the hook card is already readable at frame 0
         return clamp01((t - start) / dur) if dur > 0 else float(t >= start)
 
     def enter(self, sp: Sprite, x: float, y: float, start: float, anchor: str = "mm",

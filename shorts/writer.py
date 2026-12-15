@@ -30,6 +30,10 @@ from .util import SPECS, log, write_json
 CLAUDE_MODEL = os.environ.get("SCRIPT_MODEL", "claude-opus-5-5")
 MODEL = CLAUDE_MODEL                       # kept for older imports
 VOICES = ["af_heart", "af_bella", "am_michael", "am_fenrir", "am_puck", "bf_emma", "bm_george"]
+# Every video uses one narrator: a steady voice is part of the page's identity, and af_heart is the
+# clearest Kokoro voice (grade A in Kokoro's VOICES.md; most others are C or C+).
+BRAND_VOICE = "af_heart"
+VOICE_SPEED = 1.1                          # brisk short-form pace (the measured rate at 1.0 was ~2.3 words/s)
 
 GEMINI_API = "https://generativelanguage.googleapis.com/v1beta"
 # Free-tier text models, best first. Used after the live list (see gemini_models) or when it cannot
@@ -117,7 +121,7 @@ def style_for(preset: str) -> dict:
     p = copy.deepcopy(PRESETS[preset])
     return {"theme": p["theme"], "captions": p["captions"], "music": copy.deepcopy(_MUSIC[p["music"]]),
             "sfx": {"enabled": True, "band": [400, 3800]}, "mix": {"music_db": -20, "sfx_db": -27},
-            "motion": p["motion"], "beat_gap": 0.3}
+            "motion": p["motion"], "beat_gap": 0.18}
 
 
 # --------------------------------------------------------------------------- output schema
@@ -156,17 +160,25 @@ CARD_SCHEMAS = [
 SCHEMA = _obj({
     "title": S,
     "series": S,
-    "voice": {"type": "string", "enum": VOICES},
+    "voice": {"type": "string", "enum": [BRAND_VOICE]},
     "beats": _arr(_obj({"say": S, "card": {"anyOf": CARD_SCHEMAS}})),
     "post": _obj({"title": S, "description": S, "hashtags": _arr(S), "fact_notes": _arr(S)}),
 })
 
-SYSTEM = """You write scripts for original 30-40 second vertical explainer videos (faceless: animated \
+SYSTEM = """You write scripts for original 25-35 second vertical explainer videos (faceless: animated \
 text cards, AI voiceover, word-by-word captions). You return one JSON object that matches the schema.
 
 Script rules
-- 5 to 7 beats. 85 to 105 spoken words in total (about 35 seconds). Short sentences, spoken style.
-- Beat 1 is the hook and must land in the first two seconds: a question or a surprising claim, 12 words max.
+- 5 to 7 beats. 65 to 80 spoken words in total (about 30 seconds). Short sentences, spoken style.
+- Beat 1 is the hook. It must land in the first two seconds, so keep it to 10 words and make it specific
+  and surprising: a concrete fact, a popular belief that turns out to be wrong, or an everyday moment the
+  viewer knows. Never open with a greeting, the topic's name, "In this video", or a broad question such
+  as "Why do AI chatbots lie?".
+- Beat 2 starts paying the hook off straight away with the first real piece of the answer.
+- Build the explanation around one concrete example the viewer can picture (a real situation, a real kind
+  of app or device). Cards show that example; never placeholder labels such as "Word A" or "Item 1".
+- Use plain words a 14-year-old knows; explain a technical term in the same sentence or leave it out.
+- No engagement bait ("watch till the end", "comment below", "follow for part two").
 - The last beat is the takeaway: one concrete thing the viewer can do or remember.
 - Every claim must be well established and checkable. No medical, legal or financial advice; no
   invented statistics. If you are not sure of a number, leave it out. In post.fact_notes give one line
@@ -178,7 +190,8 @@ Script rules
   numbers as words. Mark at most one word per beat as *emphasis*. No other markup, no emoji.
 
 Card rules (one card per beat; it shows that beat's idea)
-- Use at least four different card types and no type more than twice. Beat 1 is a title, stat or ring card.
+- Use at least four different card types and no type more than twice. Beat 1 is a title, stat or ring card
+  whose words state the hook, so it reads in the first second even with the sound off.
 - On-screen text is short: headline lines of 1-3 words (use \\n between lines, max 3 lines), values of
   8 characters max ("72%", "~3 YRS"), list items and compare rows of 2-5 words, 2-4 items per list,
   2-3 pairs, 2-4 bars, 3-7 equation parts.
@@ -265,11 +278,11 @@ def card_problems(i: int, card: dict, say: str) -> list[str]:
 
 def build_spec(row: dict, data: dict, preset: str, by: str = CLAUDE_MODEL) -> tuple[dict, list[str]]:
     beats = [{"say": b["say"].strip(), "card": _clean(b["card"])} for b in data["beats"]]
-    voice = data.get("voice") if data.get("voice") in VOICES else VOICES[sum(map(ord, row["slug"])) % len(VOICES)]
+    voice = BRAND_VOICE                    # the writer's own pick is ignored: one narrator for the page
     post = data["post"]
     spec = {
         "slug": row["slug"], "title": data["title"], "series": data.get("series") or "Explained",
-        "voice": {"engine": "kokoro", "name": voice, "speed": 1.0,
+        "voice": {"engine": "kokoro", "name": voice, "speed": VOICE_SPEED,
                   "lang": "en-gb" if voice.startswith("b") else "en-us"},
         "beats": beats, "style": style_for(preset),
         "post": {"title": post["title"], "description": post["description"],
@@ -287,8 +300,8 @@ def build_spec(row: dict, data: dict, preset: str, by: str = CLAUDE_MODEL) -> tu
         except (ValueError, TypeError) as e:
             problems.append(f"beat {i + 1}: {e}")
     words = sum(len(t.spoken) for i, b in enumerate(beats) for t in parse_say(b["say"], i)) if not problems else 0
-    if words and not 75 <= words <= 115:
-        problems.append(f"{words} spoken words; aim for 85-105")
+    if words and not 55 <= words <= 92:
+        problems.append(f"{words} spoken words; aim for 65-80")
     return spec, problems
 
 
@@ -675,11 +688,11 @@ def _checked(spec: dict) -> list[str]:
     return [f"fact check: {p}" for p in issues or []]
 
 
-TOPIC_SYSTEM = """You choose topics for original 30-40 second faceless explainer reels (animated text \
+TOPIC_SYSTEM = """You choose topics for original 25-35 second faceless explainer reels (animated text \
 cards, AI voiceover, word-by-word captions) for an English-speaking audience, mainly in the US, UK, \
 Canada and Australia. Return one JSON object: {"topics": [{"topic": "...", "angle": "..."}]}.
 
-A good topic is one clear idea with a surprising hook that can be explained in about 90 spoken words
+A good topic is one clear idea with a surprising hook that can be explained in about 75 spoken words
 with well-established, checkable facts, and that stays true for years.
 - topic: a plain title, at most 70 characters.
 - angle: one sentence for the scriptwriter: the hook and the takeaway.
