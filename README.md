@@ -14,16 +14,39 @@ Gemini API on its free tier (optional; you can also write scripts by hand).
 1. Get a free Gemini API key: Google AI Studio (aistudio.google.com) > **Get API key**.
 2. In this repository: **Settings > Secrets and variables > Actions > New repository secret**,
    name `GEMINI_API_KEY`, paste the key.
-3. That's it. Every day at 06:47 India time (01:17 UTC) GitHub makes 3 new videos. Open **Actions >
-   shorts > the latest run**, scroll to **Artifacts** and download `reels-YYYYMMDD-runN` (a zip with each
-   video and its caption `.txt`). Artifacts are kept 7 days. To test now: **Actions > shorts > Run workflow**.
+3. That's it. Every day at 06:47 India time (01:17 UTC) GitHub makes 3 new videos. To test now:
+   **Actions > shorts > Run workflow**.
 
-Gemini writes each script and, when fewer than 6 topics are waiting, adds 9 new ones to `topics.csv`
-(themes: AI and everyday tech, money math, science, space and nature, productivity, psychology,
-history; change them with the repository variable `TOPIC_THEMES`). The best free Flash model is picked
+### Getting the videos on your phone
+
+* **Always-current zip link** (no setup): bookmark this on your home screen; one tap saves the newest
+  day's zip, with each video and its caption `.txt`, to your Downloads folder:
+  `https://github.com/mboy24399-pixel/Most/releases/latest/download/reels-latest.zip`
+  (the last 7 days stay under **Releases**). Like the repository, the link is public.
+* **Telegram, fully automatic** (about 3 minutes, once):
+  1. In Telegram open **@BotFather**, send `/newbot`, pick a name and a username, and copy the token.
+  2. Open your new bot and press **Start** (a bot cannot message you until you do).
+  3. Get your numeric user id, e.g. from **@userinfobot** (press Start; it replies with your Id).
+  4. Add two repository secrets: `TELEGRAM_BOT_TOKEN` (the token) and `TELEGRAM_CHAT_ID` (the id).
+  5. In Telegram: **Settings > Data and Storage > Save to Gallery > Private chats** on, so the videos
+     land in your phone's storage by themselves.
+
+  Each day you get a checklist (fact notes, AI-label reminder, the zip link), then every video with its
+  Facebook post text ready to copy, then the zip. A day with no videos sends a notice with the run's link.
+* **Actions artifacts:** the run page's **Artifacts** has the same zip, kept 7 days.
+
+Gemini writes each script and, when fewer than 6 topics are waiting, adds 9 new ones to `topics.csv`.
+The channel niche is **AI & tech explained**: how AI works, everyday tech, internet and security basics,
+computing concepts and tech history, explained as concepts that stay true (no product reviews, prices or
+company news). Change it with the repository variable `TOPIC_THEMES`. The best free Flash model is picked
 automatically and the run falls back to Flash-Lite when Flash's small free daily quota is used up.
+Before a script is used, a second Gemini call fact-checks it: every claim and number in the voiceover,
+the on-screen text and the fact notes, including comparisons such as "matches" or "more than". Problems
+go back to the writer to fix; a script that fails the check three times is not used (`FACT_CHECK=0`
+turns the check off; if the check cannot run, the script is kept and marked `"fact_check": "skipped"`).
 On the free tier Google may use prompts and replies to improve its products, so put nothing private in
-topics or notes. Check the fact notes in each `.txt` before posting.
+topics or notes. The check catches most slips, not all: still read the fact notes in each `.txt` before
+posting.
 
 ## Quick start
 
@@ -78,7 +101,7 @@ A lock file stops two batches running at once.
 |---|---|
 | `id`, `topic` | your list of ideas, processed top to bottom |
 | `slug`, `spec` | the spec file for the row (`specs/<slug>.json` is found automatically) |
-| `status` | empty/`pending` -> `rendered` (QA passed, not yet in Drive) -> `done`; also `needs_script`, `failed` |
+| `status` | empty/`pending` -> `rendered` (QA passed, not yet in Drive) -> `done`; also `needs_script`, `failed`, `skipped` (left out on purpose, e.g. off-niche) |
 | `updated`, `output`, `drive`, `notes` | filled in by the pipeline |
 
 Topics can also come from a Google Sheet: publish it to the web as CSV (File > Share > Publish to web) and

@@ -1,12 +1,16 @@
-# Makes the next videos from topics.csv once a day and hands them to you as a zip: open
-# Actions > the latest "shorts" run > Artifacts > reels-YYYYMMDD-runN (each .mp4 with its caption
-# .txt). It never posts anywhere.
+# Makes the next videos from topics.csv once a day and delivers them for you to review and post
+# (it never posts anywhere):
+#   - Telegram (optional): each video with its post text, plus the zip, sent to your chat
+#   - always-current zip link: .../releases/latest/download/reels-latest.zip (newest 7 days kept)
+#   - this run's Artifacts: reels-YYYYMMDD-runN (kept 7 days)
 #
 # Settings (repository Settings > Secrets and variables > Actions):
 #   secret   GEMINI_API_KEY     free key from Google AI Studio: writes each script and keeps
 #                               topics.csv stocked with new topics, so the daily run never runs dry
+#   secret   TELEGRAM_BOT_TOKEN optional: token of your bot from @BotFather
+#   secret   TELEGRAM_CHAT_ID   optional: your numeric Telegram user id (press Start in your bot first)
 #   variable VIDEOS_PER_DAY     optional, default 3
-#   variable TOPIC_THEMES       optional: themes for new topics, e.g. "AI tools; money math; space"
+#   variable TOPIC_THEMES       optional: the channel niche for new topics (default: AI & tech explained)
 #   secret   RCLONE_CONF        optional: also upload to Google Drive (see README)
 #   variable DRIVE_DEST         optional: the Drive folder for that upload, e.g. gdrive:Shorts/review
 #   variable TOPICS_SHEET_URL   optional: Google Sheet "publish to web" CSV link with a `topic` column
@@ -37,6 +41,8 @@ jobs:
   produce:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
+    env:
+      ZIP_URL: ${{ github.server_url }}/${{ github.repository }}/releases/latest/download/reels-latest.zip
     steps:
       - uses: actions/checkout@v4
 
@@ -92,6 +98,35 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: .venv/bin/python -m shorts batch --count "$COUNT" --date "$DATE"
 
+      - name: Pack zip
+        if: always()
+        run: |
+          shopt -s nullglob
+          files=(output/"$DATE"/*.mp4 output/"$DATE"/*.txt)
+          if [ ${#files[@]} -gt 0 ]; then zip -q -0 -j reels-latest.zip "${files[@]}" && ls -l reels-latest.zip; fi
+
+      - name: Always-current zip link (GitHub release)
+        if: always() && hashFiles('reels-latest.zip') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="reels-$DATE-run${{ github.run_number }}"
+          gh release create "$tag" reels-latest.zip --target "$GITHUB_SHA" --latest --title "Reels $DATE" \
+            --notes "The day's videos and caption files. Always-current link: $ZIP_URL"
+          gh release list --limit 100 --json tagName --jq '.[].tagName' | grep '^reels-' | tail -n +8 \
+            | while read -r t; do gh release delete "$t" --cleanup-tag --yes; done
+
+      - name: Telegram (optional)
+        if: always()
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          PY=.venv/bin/python; [ -x "$PY" ] || PY=python
+          "$PY" -m shorts notify --date "$DATE" --zip reels-latest.zip --zip-url "$ZIP_URL" --run-url "$RUN_URL"
+
       - name: Videos zip (download it from this run's Artifacts)
         if: always()
         uses: actions/upload-artifact@v4
@@ -121,8 +156,8 @@ jobs:
           {
             echo "### Reels for $DATE"
             if ls output/*/*.mp4 >/dev/null 2>&1; then
-              echo "Download them under **Artifacts** at the bottom of this page:"
-              echo "\`reels-$DATE-run${{ github.run_number }}\` is a zip with each video and its caption .txt."
+              echo "Download the zip (each video with its caption .txt): [reels-latest.zip]($ZIP_URL),"
+              echo "or under **Artifacts** at the bottom of this page (\`reels-$DATE-run${{ github.run_number }}\`)."
               echo "Check the fact notes in each .txt and turn on the platform's AI label before posting."
               echo
               ls -1 output/*/*.mp4 | sed 's|.*/|- |'
