@@ -154,8 +154,9 @@ function fmtNum(p, q) {
 
 /* shapes */
 function rr(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2)); }
+let MEASURING = false;                 /* set while the engine measures layouts: soft glows don't count */
 function glow(g, x, y, r, color, a) {
-  if (a <= 0.003) return;
+  if (a <= 0.003 || MEASURING) return;
   const gr = g.createRadialGradient(x, y, 0, x, y, r);
   gr.addColorStop(0, rgba(color, a)); gr.addColorStop(0.45, rgba(color, a * 0.35)); gr.addColorStop(1, rgba(color, 0));
   g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r);

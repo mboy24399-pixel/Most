@@ -40,8 +40,11 @@ The channel niche is **AI & tech explained**: how AI works, everyday tech, inter
 computing concepts and tech history, explained as concepts that stay true (no product reviews, prices or
 company news). Change it with the repository variable `TOPIC_THEMES`. The best free Flash model is picked
 automatically and the run falls back to Flash-Lite when Flash's small free daily quota is used up.
-Scripts are 70-85 spoken words (about 30 seconds) and open with a specific, surprising hook that the
-first card also shows, readable at the very first frame; one concrete example carries the explanation.
+A busy or hanging model is retried at most once and then tried last for the rest of the run, and each
+topic gets at most 15 minutes of Gemini time, so a slow day for Gemini can't stall the daily run.
+Scripts are 70-85 spoken words (about 30 seconds) in 6-8 short beats, so the picture changes every few
+seconds, and open with a specific, surprising hook that the first card also shows, readable at the very
+first frame; one concrete example carries the explanation.
 Every video uses the same narrator, Kokoro's `af_heart` (its clearest voice), at a brisk ~160 words a minute with short
 pauses, so the page has one recognisable voice and a brisk pace.
 Before a script is used, a second Gemini call fact-checks it: every claim and number in the voiceover,
@@ -162,6 +165,10 @@ Commands: `python -m shorts preview specs/x.json` (card stills in `work/x/previe
    - every element enters on the word that names it (placeholders show at once and light up when spoken);
    - nine transitions (whip, push, zoom, iris, diagonal wipe, glitch, flash, spin, blinds) with motion
      trails, a camera that drifts and punches on emphasised words, light sweeps, vignette and film grain;
+   - a long beat never sits still: every ~2.6 s the camera re-frames with a quick punch-in on a spoken
+     word, then settles before the next scene;
+   - every scene is measured before rendering: one that would spill out of the frame (say a long label)
+     is shrunk to fit, and the punch-ins are limited so nothing gets cropped;
    - word-by-word kinetic captions (box, colour or pop style);
    - optional real footage: with a free `PEXELS_API_KEY`, the hook and one more beat get a portrait stock
      clip behind the animation (credited in the `.txt`).

@@ -14,7 +14,9 @@ differ from each other. Every spec is validated before use and tagged "review": 
 """
 from __future__ import annotations
 
+import contextlib
 import copy
+import http.client
 import importlib.util
 import json
 import os
@@ -188,7 +190,8 @@ SYSTEM = """You write scripts for original 25-35 second vertical explainer video
 text cards, AI voiceover, word-by-word captions). You return one JSON object that matches the schema.
 
 Script rules
-- 5 to 7 beats. 70 to 85 spoken words in total (about 30 seconds). Short sentences, spoken style.
+- 6 to 8 beats, one idea each and at most 15 spoken words per beat, so the picture changes every few
+  seconds. 70 to 85 spoken words in total (about 30 seconds). Short sentences, spoken style.
 - Beat 1 is the hook. It must land in the first two seconds, so keep it to 10 words and make it specific
   and surprising: a concrete fact, a popular belief that turns out to be wrong, or an everyday moment the
   viewer knows. Never open with a greeting, the topic's name, "In this video", or a broad question such
@@ -384,7 +387,11 @@ def build_spec(row: dict, data: dict, preset: str, by: str = CLAUDE_MODEL) -> tu
             problems += card_problems(i, b["card"], b["say"])
         except (ValueError, TypeError) as e:
             problems.append(f"beat {i + 1}: {e}")
-    words = sum(len(t.spoken) for i, b in enumerate(beats) for t in parse_say(b["say"], i)) if not problems else 0
+    per_beat = [] if problems else [sum(len(t.spoken) for t in parse_say(b["say"], i)) for i, b in enumerate(beats)]
+    for i, n in enumerate(per_beat):
+        if n > 22:
+            problems.append(f"beat {i + 1} has {n} spoken words; split it so no beat is longer than 15")
+    words = sum(per_beat)
     if words and not 60 <= words <= 95:
         problems.append(f"{words} spoken words; aim for 70-85")
     return spec, problems
@@ -542,7 +549,39 @@ def _write_spec_claude(row: dict, attempts: int = 3) -> Path | None:
 
 
 # --------------------------------------------------------------------------- Gemini (free tier)
-def _gemini_call(path: str, body: dict | None = None, timeout: float = 240) -> dict:
+# Time limits: a slow or overloaded provider must never stall the daily run (the job stops at 120 min).
+def _env_s(name: str, default: float) -> float:
+    try:
+        return max(30.0, float(os.environ.get(name, "").strip() or default))
+    except ValueError:
+        return default
+
+
+WRITER_BUDGET_S = _env_s("WRITER_BUDGET_S", 900)   # one topic: every script attempt plus the fact check
+WALK_BUDGET_S = _env_s("GEMINI_WALK_S", 600)       # one request, across every model it tries
+CALL_TIMEOUT_S = 150.0                             # one HTTP call; a reply normally takes 10-60 s
+_deadline: float | None = None
+_demoted: list[str] = []                           # models that failed or hung this run: tried last
+
+
+@contextlib.contextmanager
+def _budget(seconds: float):
+    """Inside this block, Gemini calls give up when the time is up (nested budgets keep the earlier end)."""
+    global _deadline
+    old = _deadline
+    end = time.time() + seconds
+    _deadline = end if old is None else min(old, end)
+    try:
+        yield
+    finally:
+        _deadline = old
+
+
+def _time_left() -> float:
+    return float("inf") if _deadline is None else _deadline - time.time()
+
+
+def _gemini_call(path: str, body: dict | None = None, timeout: float = CALL_TIMEOUT_S) -> dict:
     req = urllib.request.Request(
         f"{GEMINI_API}/{path}", data=None if body is None else json.dumps(body).encode("utf-8"),
         method="GET" if body is None else "POST",
@@ -606,42 +645,70 @@ def gemini_models() -> list[str]:
     return _models_cache
 
 
+def _gemini_order() -> list[str]:
+    models = [m for m in gemini_models() if m not in _dead_models]
+    return [m for m in models if m not in _demoted] + [m for m in _demoted if m in models]
+
+
+def _demote(model: str) -> None:
+    if model in _demoted:
+        _demoted.remove(model)
+    _demoted.append(model)
+
+
 def _gemini_generate(system: str, contents: list[dict], temperature: float = 0.9) -> tuple[str, dict, str, str]:
     """One JSON reply: (text, the model turn to send back on a retry, model name, finish reason).
 
-    Walks the model list: waits out a per-minute limit, moves on when a model's free daily quota
-    is used up or it is unavailable. Raises RuntimeError for a bad key or when no model answers."""
+    Walks the model list: waits out a short per-minute limit, retries an overloaded model once, and
+    moves on when a model's free daily quota is used up, it keeps failing or it hangs (that model is
+    then tried last for the rest of the run). Gives up after WALK_BUDGET_S or the caller's budget.
+    Raises RuntimeError for a bad key or when no model answers in time."""
     body = {"systemInstruction": {"parts": [{"text": system}]}, "contents": contents,
             "generationConfig": {"responseMimeType": "application/json", "temperature": temperature,
                                  "maxOutputTokens": 16384}}
     tried: list[str] = []
-    for model in gemini_models():
-        if model in _dead_models:
-            continue
+    stop = time.time() + WALK_BUDGET_S
+    if _deadline is not None:
+        stop = min(stop, _deadline)
+    for model in _gemini_order():
         for attempt in range(3):
+            left = stop - time.time()
+            if left < 20:
+                log.warning("writer: Gemini took too long; giving up on this request")
+                raise RuntimeError("Gemini API: out of time (" + ("; ".join(tried)[-400:] or "no reply") + ")")
+            t0 = time.time()
             try:
-                data = _gemini_call(f"models/{model}:generateContent", body)
+                data = _gemini_call(f"models/{model}:generateContent", body, timeout=min(CALL_TIMEOUT_S, left))
             except urllib.error.HTTPError as e:
                 code, status, msg, retry, per_day = _gemini_error(e)
                 if code in (401, 403) or "API key" in msg or "API_KEY" in msg:
                     raise RuntimeError(f"Gemini API key problem ({code} {status}): {msg[:200]}") from None
-                if code == 429 and not per_day and retry <= 90 and attempt < 2:
-                    log.info(f"writer: {model} is rate limited; waiting {retry or 30:.0f}s")
-                    time.sleep((retry or 30) + 1)
+                per_minute, wait = code == 429 and not per_day, (retry or 30) + 1
+                if per_minute and retry <= 90 and attempt < 2 and wait < left - 30:
+                    log.info(f"writer: {model} is rate limited; waiting {wait:.0f}s")
+                    time.sleep(wait)
                     continue
-                if code >= 500 and attempt < 2:
-                    time.sleep(10 * (attempt + 1))
+                if code >= 500 and attempt < 1:
+                    log.info(f"writer: {model} returned {code} {status}; retrying once in 8s")
+                    time.sleep(8)
                     continue
-                if code < 500:
+                if code >= 500 or per_minute:
+                    _demote(model)                       # busy right now: try it again later in the run
+                else:
                     _dead_models.add(model)              # daily quota gone, no free tier, or not found
                 log.info(f"writer: {model} unavailable ({code} {status}); trying the next model")
                 tried.append(f"{model}: {code} {status or msg[:60]}")
                 break                                    # next model
-            except (urllib.error.URLError, TimeoutError, OSError) as e:
-                if attempt < 2:
-                    time.sleep(10 * (attempt + 1))
+            except (urllib.error.URLError, TimeoutError, OSError, http.client.HTTPException, ValueError) as e:
+                hung = isinstance(e, TimeoutError) or "timed out" in str(e).lower()
+                if not hung and attempt < 1:
+                    log.info(f"writer: {model} network error ({type(e).__name__}); retrying once in 5s")
+                    time.sleep(5)
                     continue
-                tried.append(f"{model}: network ({type(e).__name__})")
+                _demote(model)
+                what = f"no reply after {time.time() - t0:.0f}s" if hung else f"network error ({type(e).__name__})"
+                log.info(f"writer: {model} {what}; trying the next model")
+                tried.append(f"{model}: {'timeout' if hung else type(e).__name__}")
                 break
             cand = (data.get("candidates") or [{}])[0]
             content = cand.get("content") or {}
@@ -649,12 +716,17 @@ def _gemini_generate(system: str, contents: list[dict], temperature: float = 0.9
             text = "".join(p.get("text", "") for p in content.get("parts", []) or [] if not p.get("thought"))
             use = data.get("usageMetadata", {})
             log.info(f"writer: gemini {model} finish={finish} tokens in/out="
-                     f"{use.get('promptTokenCount')}/{use.get('candidatesTokenCount')}")
+                     f"{use.get('promptTokenCount')}/{use.get('candidatesTokenCount')} in {time.time() - t0:.0f}s")
             return text, content, model, str(finish)
     raise RuntimeError("Gemini API: no model answered (" + "; ".join(tried)[-500:] + ")")
 
 
 def _write_spec_gemini(row: dict, attempts: int = 3) -> Path | None:
+    with _budget(WRITER_BUDGET_S):
+        return _write_spec_gemini_inner(row, attempts)
+
+
+def _write_spec_gemini_inner(row: dict, attempts: int = 3) -> Path | None:
     preset = pick_preset(str(row.get("id", "0")))
     system = (SYSTEM + "\n\nReturn ONLY one JSON object, no markdown, that matches this JSON Schema exactly "
               "(every listed field is required; use \"\", [] or false for fields you do not use):\n"
