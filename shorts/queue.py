@@ -6,6 +6,7 @@ status values:
   done             passed QA and uploaded to Drive
   needs_script     no spec and no script writer available (re-checked every run)
   failed           exhausted retries (see notes); rerun with --retry-failed
+  skipped          left out on purpose (e.g. off-niche); never produced
 """
 from __future__ import annotations
 

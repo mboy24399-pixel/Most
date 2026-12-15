@@ -683,11 +683,16 @@ with well-established, checkable facts, and that stays true for years.
 Never: news or current events, politics, religion, real living private people, medical, legal or
 financial advice (explaining a concept such as compound interest is fine; telling people what to buy,
 take or do with their money or health is not), or anything that depends on figures you cannot verify.
+Every topic must fit the channel niche described by the themes in the request. For technology, explain
+how things work: no product reviews, prices, version numbers, rankings or company news (they go stale).
 Vary the formats: myth vs fact, how it works, rule of thumb, comparison, surprising number."""
 
-DEFAULT_THEMES = ("AI tools and how everyday technology works; money math and financial concepts "
-                  "(education, not advice); everyday science; space and nature; productivity and habits; "
-                  "psychology and decision-making; surprising history")
+# The channel niche: AI & tech explained. Override with TOPIC_THEMES (repository variable or .env).
+DEFAULT_THEMES = ("how AI works (language models like chatbots, image and voice generators, training, "
+                  "hallucinations, deepfakes - the concepts, not product news); everyday tech explained "
+                  "(phones, batteries, cameras, screens, Wi-Fi, GPS, Bluetooth, chargers); internet and "
+                  "cybersecurity basics (passwords, scams to recognise, encryption, cookies); computing concepts "
+                  "(chips, memory, the cloud, algorithms, compression); surprising tech history")
 
 
 def suggest_topics(existing: list[str], n: int) -> list[dict]:

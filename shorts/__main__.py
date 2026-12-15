@@ -241,6 +241,13 @@ def cmd_preview(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_notify(args: argparse.Namespace) -> int:
+    """Send the day's videos to Telegram; delivery problems are logged, never fatal."""
+    from .notify import send_day
+    send_day(args.date or time.strftime("%Y%m%d"), Path(args.zip) if args.zip else None, args.zip_url, args.run_url)
+    return 0
+
+
 def cmd_status(_: argparse.Namespace) -> int:
     rows = queue.load()
     for r in rows:
@@ -267,12 +274,18 @@ def main(argv: list[str] | None = None) -> int:
     d = sub.add_parser("doctor", help="check/install the toolchain and run smoke tests")
     d.add_argument("--no-install", action="store_true")
     sub.add_parser("status", help="show the topics queue")
+    nt = sub.add_parser("notify", help="send a day's videos to Telegram (needs TELEGRAM_BOT_TOKEN/CHAT_ID)")
+    nt.add_argument("--date", help="YYYYMMDD of the output folder (default: today)")
+    nt.add_argument("--zip", default="", help="zip of the day's files to attach")
+    nt.add_argument("--zip-url", default=os.environ.get("ZIP_URL", ""), help="always-current zip link")
+    nt.add_argument("--run-url", default=os.environ.get("RUN_URL", ""), help="link to this run's log")
     args = p.parse_args(argv)
     setup_logging(args.cmd, args.verbose)
     if args.cmd == "doctor":
         from .doctor import doctor
         return doctor(install=not args.no_install)
-    return {"batch": cmd_batch, "render": cmd_render, "preview": cmd_preview, "status": cmd_status}[args.cmd](args)
+    return {"batch": cmd_batch, "render": cmd_render, "preview": cmd_preview, "status": cmd_status,
+            "notify": cmd_notify}[args.cmd](args)
 
 
 if __name__ == "__main__":
