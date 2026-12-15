@@ -1,0 +1,241 @@
+{
+  "slug": "doubling-rule",
+  "title": "The Rule of 72",
+  "series": "Money Math",
+  "voice": {
+    "engine": "kokoro",
+    "name": "am_michael",
+    "speed": 1.04,
+    "lang": "en-us"
+  },
+  "beats": [
+    {
+      "say": "How fast will your money *double?* One number tells you: the rule of [*72*|seventy two].",
+      "card": {
+        "type": "title",
+        "kicker": "The rule of",
+        "big": "72",
+        "sub": "How fast does your money double?"
+      }
+    },
+    {
+      "say": "Divide [72|seventy two] by your yearly return. That's roughly how many years it takes to double.",
+      "card": {
+        "type": "equation",
+        "kicker": "The shortcut",
+        "parts": [
+          {
+            "text": "72",
+            "cue": "seventy"
+          },
+          {
+            "text": "÷",
+            "cue": "by"
+          },
+          {
+            "text": "Return",
+            "label": "% per year",
+            "cue": "return"
+          },
+          {
+            "text": "=",
+            "cue": "that's"
+          },
+          {
+            "text": "Years",
+            "label": "to double",
+            "accent": true,
+            "cue": "years"
+          }
+        ],
+        "note": "An estimate - and a close one for typical rates.",
+        "note_cue": "double"
+      }
+    },
+    {
+      "say": "Earning [8%|eight percent]? [72|Seventy two] divided by eight is nine. [$10K|Ten thousand dollars] becomes [$20K|twenty thousand] in about nine years.",
+      "card": {
+        "type": "timeline",
+        "parts": [
+          {
+            "text": "72",
+            "cue": "seventy"
+          },
+          {
+            "text": "÷",
+            "cue": "divided"
+          },
+          {
+            "text": "8",
+            "cue": "by"
+          },
+          {
+            "text": "=",
+            "cue": "is"
+          },
+          {
+            "text": "9",
+            "accent": true,
+            "cue": "nine"
+          }
+        ],
+        "cue": "ten",
+        "left": {
+          "label": "Today",
+          "value": "$10K"
+        },
+        "right": {
+          "label": "Year 9",
+          "value": "$20K"
+        }
+      }
+    },
+    {
+      "say": "At [4%|four percent,] it's eighteen years. At [2%|two percent,] [36.|thirty six.] A few points cost you *decades.*",
+      "card": {
+        "type": "bars",
+        "title": "Years to double",
+        "items": [
+          {
+            "label": "8%",
+            "value": 9,
+            "display": "9 yrs"
+          },
+          {
+            "label": "4%",
+            "value": 18,
+            "display": "18 yrs",
+            "cue": "four"
+          },
+          {
+            "label": "2%",
+            "value": 36,
+            "display": "36 yrs",
+            "cue": "two"
+          }
+        ],
+        "highlight": 0
+      }
+    },
+    {
+      "say": "It works on debt too. An unpaid card balance at [24%|twenty four percent] can double in about three years.",
+      "card": {
+        "type": "alert",
+        "kicker": "Works on debt too",
+        "value": "~3 YRS",
+        "cue": "card",
+        "label": "to double an unpaid 24% balance",
+        "sub": "72 ÷ 24 = 3",
+        "label_size": 58
+      }
+    },
+    {
+      "say": "Check your rates. [72|Seventy two] shows which way your money is moving, and how *fast.*",
+      "card": {
+        "type": "stat",
+        "kicker": "Save this",
+        "value": "72 ÷ RATE",
+        "label": "= years to double",
+        "sub": "Works for savings, investments and debt.",
+        "cue": "seventy"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#0A1020",
+      "bg_bottom": "#0F1D36",
+      "accent": "#34E39A",
+      "text": "#F3F6FA",
+      "muted": "#8D9BB4",
+      "font_head": "Montserrat-Black.ttf",
+      "font_body": "Montserrat-Bold.ttf",
+      "pattern": "dots",
+      "panel": "glass",
+      "header": "pill",
+      "radius": 36,
+      "glows": 3
+    },
+    "captions": {
+      "font": "Montserrat-ExtraBold.ttf",
+      "size": 78,
+      "mode": "box",
+      "max_words": 3,
+      "y": 1395,
+      "upper": true,
+      "progress": {
+        "y": 0,
+        "h": 9
+      }
+    },
+    "music": {
+      "key": "D",
+      "bpm": 88,
+      "progression": [
+        [
+          0,
+          "maj7"
+        ],
+        [
+          9,
+          "min7"
+        ],
+        [
+          5,
+          "maj9"
+        ],
+        [
+          7,
+          "sus4"
+        ]
+      ],
+      "plucks": true,
+      "pluck_density": 0.7,
+      "pattern": [
+        0,
+        2,
+        1,
+        3,
+        2,
+        1,
+        0,
+        2
+      ],
+      "brightness": 0.5,
+      "cutoff": 2400,
+      "reverb": 2.6,
+      "wet": 0.33
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "push",
+    "beat_gap": 0.32
+  },
+  "post": {
+    "title": "The Rule of 72: how fast your money doubles",
+    "description": "Divide 72 by your yearly return to estimate how many years your money needs to double. At 8% that's about 9 years; at 4%, 18; at 2%, 36. It works on debt too: an unpaid card balance at 24% APR can double in roughly 3 years. It's an approximation (most accurate around 6-10%). Educational content, not financial advice.",
+    "hashtags": [
+      "#personalfinance",
+      "#investing",
+      "#compoundinterest",
+      "#moneytips",
+      "#ruleof72",
+      "#shorts"
+    ],
+    "sources": [
+      "Rule of 72: years to double ~ 72 / annual rate (%). Exact at 8%: ln2/ln1.08 = 9.01 years.",
+      "$10,000 x 1.08^9 = $19,990 (about $20K).",
+      "Exact doubling times: 4% -> 17.7 years, 2% -> 35.0 years.",
+      "24% APR compounded monthly (2%/month), no payments: ln2/ln1.02 = 35 months (~2.9 years)."
+    ]
+  }
+}

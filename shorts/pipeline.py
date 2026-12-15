@@ -1,0 +1,352 @@
+"""Produce one finished video from a spec, stage by stage, with caching and a QA gate."""
+from __future__ import annotations
+
+import os
+import re
+import shutil
+import time
+import zlib
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy as np
+import soundfile as sf
+
+from . import align, assemble, captions, music, qa, tts, visuals
+from .spec import Spec, load_spec, norm
+from .util import (OUTPUT, ROOT, Stage, W, WORK, file_digest, log, read_json, write_json)
+
+LEAD, TAIL = 0.12, 0.95
+CARD_LEAD = 0.12          # cards switch slightly before their beat's first word
+
+
+def _code(*mods) -> list[str]:
+    return [file_digest(Path(m.__file__)) for m in mods]
+
+
+@dataclass
+class Result:
+    slug: str
+    status: str = "failed"
+    mp4: Path | None = None
+    txt: Path | None = None
+    duration: float = 0.0
+    size_mb: float = 0.0
+    engines: dict = field(default_factory=dict)
+    fallbacks: list[str] = field(default_factory=list)
+    qa: dict = field(default_factory=dict)
+    error: str = ""
+
+
+# --------------------------------------------------------------------------- voice + timing
+def _fade(x: np.ndarray, sr: int, ms: float = 8) -> np.ndarray:
+    n = min(len(x) // 2, int(sr * ms / 1000))
+    if n:
+        x = x.copy()
+        x[:n] *= np.linspace(0, 1, n, dtype=np.float32)
+        x[-n:] *= np.linspace(1, 0, n, dtype=np.float32)
+    return x
+
+
+def stage_voice(spec: Spec, wd: Path, speed: float, res: Result) -> dict:
+    gap = float(spec.style.get("beat_gap", 0.34))
+    timing_mode = os.environ.get("TIMING_ENGINE", "auto")
+    whisper_model = os.environ.get("WHISPER_MODEL", "base.en")
+    st = Stage(wd, "voice", {"beats": [b.tts_text for b in spec.beats], "voice": spec.voice, "speed": speed,
+                             "gap": gap, "timing": timing_mode, "whisper": whisper_model,
+                             "code": _code(tts, align)})
+    if st.done("voice.wav", "timing.json"):
+        log.info(f"[{spec.slug}] voice: cached ({st.info().get('engine')}, timing: {st.info().get('timing_source')})")
+        res.fallbacks += st.info().get("fallbacks", [])
+        return read_json(st.path("timing.json"))
+    st.begin()
+    vname, lang = spec.voice.get("name", "af_heart"), spec.voice.get("lang", "en-us")
+    synths, engine, notes = None, None, []
+    for name in tts.engine_chain(spec.voice.get("engine", "kokoro")):
+        try:
+            eng = tts.ENGINES[name]()
+            t0 = time.time()
+            synths = [eng.synth(b.tts_text, vname, speed, lang) for b in spec.beats]
+            engine = name
+            log.info(f"[{spec.slug}] voice: {name} ({vname}, speed {speed:.2f}) in {time.time() - t0:.1f}s")
+            break
+        except Exception as e:  # noqa: BLE001 - next engine in the chain
+            msg = f"TTS {name} unavailable -> next engine ({str(e).splitlines()[0][:160]})"
+            log.warning(f"[{spec.slug}] FALLBACK: {msg}")
+            notes.append(msg)
+    if synths is None:
+        raise RuntimeError("all TTS engines failed: " + " | ".join(notes))
+    sr = synths[0].sr
+    parts, beats, words = [np.zeros(int(LEAD * sr), np.float32)], [], []
+    cur = LEAD
+    for bi, (b, s) in enumerate(zip(spec.beats, synths)):
+        audio = _fade(s.audio.astype(np.float32), sr)
+        spoken = b.tts_text.split()
+        if s.words and len(s.words) == len(spoken):
+            wt, src = s.words, f"{engine}-durations"
+        else:
+            wt, src = align.proportional(spoken, audio, sr), "proportional"
+        for w in wt:
+            words.append({"word": w.word, "start": round(cur + w.start, 3), "end": round(cur + w.end, 3), "beat": bi,
+                          "src": src})
+        beats.append({"start": round(cur, 3), "end": round(cur + len(audio) / sr, 3)})
+        parts.append(audio)
+        cur += len(audio) / sr
+        if bi < len(spec.beats) - 1:
+            parts.append(np.zeros(int(gap * sr), np.float32))
+            cur += gap
+    parts.append(np.zeros(int(TAIL * sr), np.float32))
+    voice = np.concatenate(parts)
+    peak = float(np.abs(voice).max()) or 1.0
+    voice = voice / peak * 0.89
+    sf.write(st.path("voice.wav"), voice, sr, subtype="PCM_16")
+    duration = len(voice) / sr
+
+    timing_source = words[0]["src"] if words else "none"
+    whisper_note: dict = {}
+    want_whisper = timing_mode == "whisper" or (timing_mode == "auto" and timing_source == "proportional")
+    ok, why = align.whisper_available(whisper_model)
+    if ok:
+        try:
+            all_spoken = [w["word"] for w in words]
+            asr = align.whisper_words(st.path("voice.wav"), whisper_model, " ".join(all_spoken))
+            aligned, ratio = align.align_asr(all_spoken, asr)
+            whisper_note = {"model": whisper_model, "word_match": round(ratio, 3),
+                            "transcript": " ".join(w.word for w in asr)[:600]}
+            if want_whisper:
+                for w, a in zip(words, aligned):
+                    w["start"], w["end"], w["src"] = round(a.start, 3), round(a.end, 3), "faster-whisper"
+                timing_source = "faster-whisper"
+            log.info(f"[{spec.slug}] faster-whisper check: {ratio:.0%} of script words recognised")
+        except Exception as e:  # noqa: BLE001
+            whisper_note = {"error": str(e)[:200]}
+    else:
+        whisper_note = {"unavailable": why}
+        msg = f"faster-whisper model unavailable ({why[:120]}); word timing from {timing_source}"
+        log.warning(f"[{spec.slug}] FALLBACK: {msg}")
+        notes.append(msg)
+    data = {"engine": engine, "voice": vname, "speed": speed, "timing_source": timing_source,
+            "duration": round(duration, 3), "beats": beats, "words": words, "whisper": whisper_note}
+    write_json(st.path("timing.json"), data)
+    st.finish(engine=engine, timing_source=timing_source, fallbacks=notes)
+    res.fallbacks += notes
+    return data
+
+
+def attach_times(spec: Spec, timing: dict) -> list[dict]:
+    """Spread word timings onto caption tokens (a token may span several spoken words)."""
+    words = timing["words"]
+    out, k = [], 0
+    for b in spec.beats:
+        for t in b.tokens:
+            span = words[k:k + len(t.spoken)]
+            k += len(t.spoken)
+            out.append({"display": t.display, "start": span[0]["start"], "end": span[-1]["end"],
+                        "beat": t.beat, "emphasis": t.emphasis})
+    if k != len(words):
+        raise RuntimeError(f"token/word mismatch: {k} spoken tokens vs {len(words)} timed words")
+    return out
+
+
+# --------------------------------------------------------------------------- other stages
+def card_spans(timing: dict) -> list[tuple[float, float]]:
+    beats = timing["beats"]
+    starts = [0.0] + [max(0.0, b["start"] - CARD_LEAD) for b in beats[1:]]
+    ends = starts[1:] + [timing["duration"]]
+    return list(zip(starts, ends))
+
+
+def stage_captions(spec: Spec, wd: Path, tokens: list[dict], timing: dict) -> Path:
+    style, theme = spec.style.get("captions", {}), spec.style["theme"]
+    st = Stage(wd, "captions", {"tokens": tokens, "style": style, "theme": theme, "dur": timing["duration"],
+                                "code": _code(captions)})
+    if not st.done("captions.ass"):
+        st.begin()
+        n = captions.build_ass(tokens, style, theme, timing["duration"], st.path("captions.ass"))
+        st.finish(events=n)
+        log.info(f"[{spec.slug}] captions: {n} events ({style.get('mode', 'box')} style)")
+    else:
+        log.info(f"[{spec.slug}] captions: cached")
+    return st.path("captions.ass")
+
+
+def stage_music(spec: Spec, wd: Path, timing: dict) -> tuple[Path, Path | None]:
+    cfg = spec.style.get("music", {})
+    sfx_cfg = spec.style.get("sfx", {"enabled": True})
+    cuts = [s for s, _ in card_spans(timing)[1:]]
+    seed = zlib.crc32(spec.slug.encode())
+    st = Stage(wd, "music", {"cfg": cfg, "sfx": sfx_cfg, "dur": timing["duration"], "cuts": cuts, "seed": seed,
+                             "code": _code(music)})
+    if not st.done("music.wav"):
+        st.begin()
+        t0 = time.time()
+        bed = music.render_music(timing["duration"], cfg, seed)
+        sf.write(st.path("music.wav"), bed, music.SR, subtype="PCM_24")
+        if sfx_cfg.get("enabled", True) and cuts:
+            fx = music.render_sfx(timing["duration"], cuts, sfx_cfg, seed + 1)
+            sf.write(st.path("sfx.wav"), fx, music.SR, subtype="PCM_24")
+        st.finish(seconds=round(time.time() - t0, 1))
+        log.info(f"[{spec.slug}] music: synthesised {timing['duration']:.1f}s bed in key {cfg.get('key', 'D')} "
+                 f"({time.time() - t0:.1f}s)")
+    else:
+        log.info(f"[{spec.slug}] music: cached")
+    sfx = st.path("sfx.wav")
+    return st.path("music.wav"), (sfx if sfx.exists() else None)
+
+
+def stage_mix(spec: Spec, wd: Path, voice: Path, bed: Path, sfx: Path | None, salt: int) -> dict:
+    cfg = spec.style.get("mix", {})
+    music_db = float(cfg.get("music_db", -20))
+    sfx_db = float(cfg.get("sfx_db", -26))
+    st = Stage(wd, "mix", {"v": file_digest(voice), "m": file_digest(bed), "s": file_digest(sfx) if sfx else None,
+                           "music_db": music_db, "sfx_db": sfx_db, "salt": salt, "code": _code(assemble)})
+    if not st.done("audio.wav", "mix.json"):
+        st.begin()
+        info = assemble.mix_audio(voice, bed, sfx, st.path("audio.wav"), music_db, sfx_db)
+        write_json(st.path("mix.json"), info)
+        st.finish(**{k: v for k, v in info.items() if k != "final"})
+        log.info(f"[{spec.slug}] mix: music {info['music_below_voice_lu']:.0f} LU under voice, final "
+                 f"{info['final']['I']:.1f} LUFS / {info['final']['TP']:.1f} dBTP ({info['loudnorm_type']})")
+    else:
+        log.info(f"[{spec.slug}] mix: cached")
+    return read_json(st.path("mix.json"))
+
+
+def find_broll(spec: Spec) -> Path | None:
+    """Optional user footage: input/broll/<slug>.* or input/broll/<slug>/* (first video file)."""
+    base = ROOT / "input" / "broll"
+    cands = sorted(base.glob(f"{spec.slug}.*")) + sorted((base / spec.slug).glob("*")) if base.exists() else []
+    vids = [p for p in cands if p.suffix.lower() in {".mp4", ".mov", ".mkv", ".webm", ".m4v"}]
+    return vids[0] if vids else None
+
+
+def stage_render(spec: Spec, wd: Path, timing: dict, tokens: list[dict], ass: Path, audio: Path, salt: int,
+                 res: Result) -> Path:
+    theme = spec.style["theme"]
+    spans = card_spans(timing)
+    broll = find_broll(spec)
+    cues = []
+    for bi, (t0, _) in enumerate(spans):
+        cues.append([(norm(w["word"]), round(w["start"] - t0, 3)) for w in timing["words"] if w["beat"] == bi])
+    seed = zlib.crc32(spec.slug.encode())
+    pst = Stage(wd, "plate", {"t": theme, "s": seed, "c": _code(visuals)})
+    if not pst.done("bg.png"):
+        pst.begin()
+        visuals.background_plate(theme, seed).save(pst.path("bg.png"), optimize=False, compress_level=1)
+        pst.finish()
+    plate = pst.path("bg.png")
+    st = Stage(wd, "render", {"cards": [b.card for b in spec.beats], "theme": theme, "series": spec.raw.get("series"),
+                              "spans": spans, "cues": cues, "ass": file_digest(ass), "audio": file_digest(audio),
+                              "plate": file_digest(plate), "broll": str(broll) if broll else None,
+                              "motion": spec.style.get("motion", "push"), "salt": salt,
+                              "code": _code(visuals, assemble)})
+    if st.done("final.mp4"):
+        log.info(f"[{spec.slug}] render: cached")
+        return st.path("final.mp4")
+    st.begin()
+    track = visuals.CardTrack(theme, spec.raw.get("series", ""), [b.card for b in spec.beats], spans, cues,
+                              timing["duration"], broll=broll is not None)
+    prev = st.path("previews")
+    prev.mkdir(exist_ok=True)
+    from PIL import Image
+    bg = Image.open(plate).convert("RGBA").resize((W, int(W * 16 / 9)), Image.LANCZOS)
+    for i in range(len(spans)):
+        Image.alpha_composite(bg, track.still(i)).convert("RGB").save(prev / f"card{i + 1:02d}.jpg", quality=88)
+    if broll:
+        res.engines["visuals"] = f"user b-roll ({broll.name}) + cards"
+    info = assemble.render_video(track.frames(), plate, broll, ass, audio, st.path("final.mp4"), timing["duration"],
+                                 spec.style.get("motion", "push"))
+    st.finish(**info)
+    return st.path("final.mp4")
+
+
+# --------------------------------------------------------------------------- caption .txt
+def caption_text(spec: Spec, timing: dict, mp4_name: str, qa_rep: dict, engines: dict) -> str:
+    post = spec.post
+    tags = " ".join(h if h.startswith("#") else f"#{h}" for h in post.get("hashtags", []))
+    voice_engine = engines.get("tts", "")
+    lines = [
+        f"TITLE: {post.get('title', spec.title)}",
+        "",
+        "DESCRIPTION:",
+        post["description"].strip(),
+        "",
+        tags,
+        "",
+        "AI DISCLOSURE (paste into the description):",
+        "Narration is an AI-generated voice. Script, animation and music are original.",
+        f"  (voice: {voice_engine} text-to-speech)",
+        "",
+        "PLATFORM AI LABEL: ON - the narration is a realistic synthetic voice.",
+        "  YouTube: Altered or synthetic content = Yes | TikTok: AI-generated content = On | "
+        "Instagram/Facebook: Add AI label = On",
+    ]
+    def shown(m: re.Match) -> str:     # display text, keeping punctuation that sat in the spoken part
+        d, s = m.group(1), m.group(2).rstrip()
+        return d + (s[-1] if s[-1:] in ",.;:!?" and d[-1:] not in ",.;:!?" else "")
+    script = [re.sub(r"\[([^\]|]*)\|([^\]]*)\]", shown, b.say).replace("*", "") for b in spec.beats]
+    lines += ["", "VOICEOVER SCRIPT (for the reviewer):"] + [f"  {i + 1}. {t}" for i, t in enumerate(script)]
+    if post.get("sources"):
+        lines += ["", "FACT NOTES (for the reviewer, not for posting):"] + [f"  - {s}" for s in post["sources"]]
+    gen = spec.raw.get("generated")
+    if gen:
+        lines += ["", f"SCRIPT WRITTEN BY: {gen.get('by')} on {gen.get('at')} - check every fact before posting."]
+    lines += ["", f"FILE: {mp4_name} | {qa_rep.get('duration')} s | 1080x1920 | h264/aac | "
+                  f"{qa_rep.get('loudness', {}).get('I', 0):.1f} LUFS",
+              "STATUS: awaiting human review - not posted anywhere."]
+    return "\n".join(lines) + "\n"
+
+
+# --------------------------------------------------------------------------- driver
+def produce(spec_path: Path | dict, n: int, date: str, attempts: int = 3) -> Result:
+    spec = load_spec(spec_path)
+    res = Result(slug=spec.slug)
+    wd = WORK / spec.slug
+    speed = float(spec.voice.get("speed", 1.0))
+    salt = 0
+    for attempt in range(1, attempts + 1):
+        res.fallbacks = []
+        try:
+            log.info(f"[{spec.slug}] attempt {attempt}/{attempts}")
+            timing = stage_voice(spec, wd, speed, res)
+            dur = timing["duration"]
+            if not (qa.MIN_DUR + 0.5 <= dur <= qa.MAX_DUR - 0.5):
+                new = min(1.3, max(0.85, speed * dur / (42.0 if dur > qa.MAX_DUR - 0.5 else 24.0)))
+                if abs(new - speed) < 0.01:
+                    raise RuntimeError(f"voice runs {dur:.1f}s even at speed {speed:.2f}; script needs editing")
+                log.warning(f"[{spec.slug}] voice runs {dur:.1f}s; retrying at speed {new:.2f}")
+                speed = new
+                continue
+            res.engines["tts"] = f"{timing['engine']} ({timing['voice']})"
+            res.engines["timing"] = timing["timing_source"]
+            tokens = attach_times(spec, timing)
+            write_json(wd / "tokens.json", tokens)
+            ass = stage_captions(spec, wd, tokens, timing)
+            bed, sfx = stage_music(spec, wd, timing)
+            stage_mix(spec, wd, Path(wd / "voice" / "voice.wav"), bed, sfx, salt)
+            audio = wd / "mix" / "audio.wav"
+            res.engines.setdefault("visuals", "generated cards (Pillow) + zoompan plate")
+            mp4 = stage_render(spec, wd, timing, tokens, ass, audio, salt, res)
+            rep = qa.check(mp4, timing["duration"], tokens, ass)
+            write_json(wd / "qa.json", rep)
+            res.qa = rep
+            if rep["passed"]:
+                out_dir = OUTPUT / date
+                out_dir.mkdir(parents=True, exist_ok=True)
+                stem = f"{date}_{spec.slug}-{n}"
+                res.mp4 = out_dir / f"{stem}.mp4"
+                res.txt = out_dir / f"{stem}.txt"
+                shutil.copy2(mp4, res.mp4)
+                res.txt.write_text(caption_text(spec, timing, res.mp4.name, rep, res.engines), encoding="utf-8")
+                res.status, res.duration, res.size_mb = "passed", rep["duration"], rep["size_mb"]
+                log.info(f"[{spec.slug}] QA passed: {res.mp4.relative_to(ROOT)} ({rep['duration']}s, {rep['size_mb']} MB)")
+                return res
+            log.warning(f"[{spec.slug}] QA failed: {rep['failures']}")
+            res.error = "; ".join(rep["failures"])
+            salt += 1                      # force fresh mix + render on the next attempt
+        except Exception as e:  # noqa: BLE001 - diagnose, log, retry
+            res.error = f"{type(e).__name__}: {e}"
+            log.exception(f"[{spec.slug}] attempt {attempt} failed: {res.error.splitlines()[0][:300]}")
+            salt += 1
+    res.status = "failed"
+    return res

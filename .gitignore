@@ -1,0 +1,13 @@
+# environment, models and generated media stay out of git (the repo may be public)
+.venv/
+bin/
+models/
+work/
+output/
+logs/
+input/*
+!input/README.md
+__pycache__/
+*.pyc
+.env
+rclone.conf

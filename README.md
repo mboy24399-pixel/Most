@@ -1,0 +1,124 @@
+# Most: faceless vertical shorts pipeline
+
+Turns a row of `topics.csv` into a finished 1080x1920 video (20-45 s) with an AI voiceover, word-by-word
+burned-in captions, animated text cards, a quiet original music bed and a ready-to-paste caption file,
+then uploads both files to Google Drive **for human review. Nothing is ever posted anywhere.**
+
+Everything runs locally with open-source tools: ffmpeg, Pillow, numpy, Kokoro-82M (TTS), faster-whisper,
+rclone. No paid or third-party video-generation service is used.
+
+## Quick start
+
+```bash
+./setup.sh      # installs ffmpeg, rclone, Python venv + packages, downloads models, runs smoke tests
+./run.sh        # makes the next 3 videos from topics.csv and uploads them to Drive
+```
+
+Both scripts are idempotent. `setup.sh` is also run automatically by `run.sh` the first time.
+Output: `output/YYYYMMDD/YYYYMMDD_<slug>-<n>.mp4` plus a `.txt` with the title, description, hashtags,
+AI disclosure, platform AI-label settings, the voiceover script and fact notes for the reviewer.
+
+## Google Drive (one-time, needs your Google account)
+
+1. `rclone config` and create a remote of type `drive` named e.g. `gdrive` (scope `drive`, or
+   `drive.file` if you let rclone create the folder). On a machine without a browser, run
+   `rclone authorize "drive"` on one that has one and paste the token back.
+2. Tell the pipeline where to put files, in the environment or in a git-ignored `.env` file:
+
+   ```bash
+   echo 'DRIVE_DEST=gdrive:Shorts/review' >> .env
+   ```
+
+Uploads go to `DRIVE_DEST/YYYYMMDD/`, are retried 3 times and verified by size. Without a working
+destination the videos are still made, marked `rendered` in `topics.csv`, and uploaded on the next run.
+`python -m shorts doctor` checks the remote. The rclone config and tokens are never printed or logged.
+
+## Daily automation
+
+**cron** (3x a day; `run.sh` loads `.env`):
+
+```cron
+17 6,13,20 * * * cd /path/to/Most && ./run.sh >> logs/cron.log 2>&1
+```
+
+**GitHub Actions**: `.github/workflows/shorts.yml` runs at 06:17, 13:17 and 20:17 UTC (and on demand).
+Add the secret `RCLONE_CONF` (the text of your `rclone.conf`, usually `~/.config/rclone/rclone.conf`)
+and the variable `DRIVE_DEST`. It commits `topics.csv` (queue state) and any generated specs back to the
+repository. Videos are never uploaded as workflow artifacts. If this repository is public, the scripts in
+`specs/` are visible to anyone: make it private if that matters.
+
+A batch is resumable: every stage (voice, captions, music, mix, cards, render) is cached under
+`work/<slug>/` by a hash of its inputs and code, so a re-run after a failure redoes only what changed.
+A lock file stops two batches running at once.
+
+## topics.csv
+
+| column | meaning |
+|---|---|
+| `id`, `topic` | your list of ideas, processed top to bottom |
+| `slug`, `spec` | the spec file for the row (`specs/<slug>.json` is found automatically) |
+| `status` | empty/`pending` -> `rendered` (QA passed, not yet in Drive) -> `done`; also `needs_script`, `failed` |
+| `updated`, `output`, `drive`, `notes` | filled in by the pipeline |
+
+Topics can also come from a Google Sheet: publish it to the web as CSV (File > Share > Publish to web) and
+set `TOPICS_SHEET_URL`. New topics are appended to `topics.csv`, which keeps the progress, so the sheet
+needs no write access.
+
+A row needs a **spec** (the script plus card layout). Write one by hand (see `specs/` for three examples),
+or set `ANTHROPIC_API_KEY` to let the optional script writer draft it with Claude (paid API, off by
+default). Drafted specs are marked `"review": "required"` and the `.txt` says who wrote the script.
+Rows with neither are marked `needs_script` and re-checked on every run.
+
+## Spec format (specs/*.json)
+
+```json
+{
+  "slug": "doubling-rule", "title": "...", "series": "Money Math",
+  "voice": {"engine": "kokoro", "name": "am_michael", "speed": 1.0, "lang": "en-us"},
+  "beats": [
+    {"say": "Divide [72|seventy two] by your yearly *return.*",
+     "card": {"type": "equation", "parts": [{"text": "72", "cue": "seventy"}, {"text": "÷"}, {"text": "RATE"}]}}
+  ],
+  "style": {"theme": {...}, "captions": {...}, "music": {...}, "motion": "push"},
+  "post": {"title": "...", "description": "...", "hashtags": ["#shorts"], "sources": ["fact notes"]}
+}
+```
+
+* `say`: what the voice reads. `[shown|spoken]` shows one text and speaks another; `*word*` is
+  highlighted in the captions. 3-9 beats, 55-135 spoken words.
+* `card.type`: `title`, `stat`, `alert`, `equation`, `bars`, `list`, `pairs`, `compare`, `ring`, `grid`,
+  `timeline`, `spectrum`, `scatter`, `sunset`. A `cue` word makes an element appear when it is spoken.
+* `style`: colours, fonts (in `assets/fonts`, all OFL), pattern, caption mode (`box`, `color`, `pop`),
+  music key/tempo/chords. Vary it per video; the script writer rotates six presets.
+
+Commands: `python -m shorts preview specs/x.json` (card stills in `work/x/preview/`),
+`python -m shorts render specs/x.json` (one video, no upload), `python -m shorts status`,
+`python -m shorts doctor`.
+
+## How each video is made
+
+1. **Voice**: Kokoro-82M (ONNX, CPU). Its duration tensor is exposed so every word gets an exact start
+   and end time. Fallbacks: Piper, then edge-tts (online).
+2. **Timing**: Kokoro's own durations; faster-whisper (`base.en`) transcribes the voice as a check, and
+   provides the timing when the TTS engine has none. Last resort: proportional timing.
+3. **Captions**: karaoke-style `.ass`, one positioned event per word, burned in with libass.
+4. **Visuals**: Pillow renders each card as transparent frames, animated on the spoken cue words, over a
+   slow zoompan background plate (or your own clip from `input/broll/`, see `input/README.md`).
+5. **Music**: an original pad/pluck bed synthesised with numpy, 20 LU under the voice, plus soft whooshes.
+6. **Assembly**: one raw ffmpeg pass: libx264 CRF 18 preset fast, yuv420p, 30 fps, AAC 128k 48 kHz,
+   two-pass loudnorm to -16 LUFS / -1.5 dBTP.
+7. **QA**: ffprobe (1080x1920, h264, aac, fps, duration 20-45 s matches the plan), loudness and true
+   peak, blank-frame scan every 0.5 s, and a pixel check that the captions are really burned in. A video
+   that fails is re-rendered (up to 3 attempts); a failing file is never delivered.
+
+## Compliance
+
+* Scripts, visuals and music are original; the AI voice is disclosed in every `.txt`, which also lists
+  the platform AI-label switches to turn on.
+* Only use footage you have rights to in `input/`.
+* Fact notes in the `.txt` are for the reviewer: check them before posting.
+
+## Logs
+
+`logs/<command>-<timestamp>.log` records every command run (secrets, tokens and rclone config values are
+redacted). `work/<slug>/qa.json` has the full QA report; `work/doctor.json` the environment report.

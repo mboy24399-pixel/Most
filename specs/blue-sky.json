@@ -1,0 +1,218 @@
+{
+  "slug": "blue-sky",
+  "title": "Why is the sky blue?",
+  "series": "Everyday Science",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "beats": [
+    {
+      "say": "Why is the sky *blue?* Hint: it's not reflecting the ocean.",
+      "card": {
+        "type": "title",
+        "headline": "Why is the\nsky blue?",
+        "strike": "It reflects the ocean",
+        "strike_cue": "ocean",
+        "size": 175
+      }
+    },
+    {
+      "say": "Sunlight looks white, but it's every color of the rainbow mixed together.",
+      "card": {
+        "type": "spectrum",
+        "title": "White light",
+        "split_cue": "every",
+        "sub": "= every color, mixed together",
+        "sub_cue": "mixed"
+      }
+    },
+    {
+      "say": "Air molecules scatter short blue waves far more than long red ones. Almost [6×|six times] more.",
+      "card": {
+        "type": "bars",
+        "title": "Scattering strength",
+        "items": [
+          {
+            "label": "Blue",
+            "value": 5.9,
+            "display": "5.9×",
+            "color": "#4AA8FF",
+            "cue": "blue"
+          },
+          {
+            "label": "Red",
+            "value": 1,
+            "display": "1×",
+            "color": "#FF5A4E",
+            "cue": "red"
+          }
+        ],
+        "note": "blue 450 nm vs red 700 nm",
+        "note_cue": "almost"
+      }
+    },
+    {
+      "say": "So blue light bounces all over the sky, and reaches your eyes from every direction.",
+      "card": {
+        "type": "scatter",
+        "title": "Blue comes from everywhere",
+        "rays_cue": "bounces"
+      }
+    },
+    {
+      "say": "Violet scatters even more, but sunlight carries less of it, and our eyes are less sensitive to it.",
+      "card": {
+        "type": "compare",
+        "winner": "right",
+        "verdict": "Blue wins",
+        "verdict_cue": "sensitive",
+        "left": {
+          "title": "Violet",
+          "color": "#A88BFF",
+          "rows": [
+            {
+              "text": "Scatters the most",
+              "good": true,
+              "cue": "violet"
+            },
+            {
+              "text": "Less of it in sunlight",
+              "good": false,
+              "cue": "sunlight"
+            },
+            {
+              "text": "Eyes less sensitive",
+              "good": false,
+              "cue": "eyes"
+            }
+          ]
+        },
+        "right": {
+          "title": "Blue",
+          "rows": [
+            {
+              "text": "Scatters a lot",
+              "good": true,
+              "cue": "violet"
+            },
+            {
+              "text": "Plenty in sunlight",
+              "good": true,
+              "cue": "sunlight"
+            },
+            {
+              "text": "Eyes see it well",
+              "good": true,
+              "cue": "eyes"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "say": "At *sunset,* light crosses nearly forty times more air. The blue is scattered away, leaving reds and oranges.",
+      "card": {
+        "type": "sunset",
+        "value": "~38×",
+        "cue": "forty",
+        "label": "more air at sunset",
+        "sub": "than with the sun straight overhead",
+        "sub_cue": "blue"
+      }
+    },
+    {
+      "say": "Same sun. Same air. Different *angle.*",
+      "card": {
+        "type": "title",
+        "headline": "Same sun.\nSame air.",
+        "sub": "Different angle.",
+        "size": 175
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#070A1A",
+      "bg_bottom": "#141D45",
+      "accent": "#5CC8FF",
+      "text": "#FFFFFF",
+      "muted": "#97A3C7",
+      "font_head": "Anton-Regular.ttf",
+      "font_body": "Poppins-SemiBold.ttf",
+      "pattern": "stars",
+      "panel": "glass",
+      "panel_alpha": 0.05,
+      "header": "plain",
+      "radius": 28,
+      "glows": 2
+    },
+    "captions": {
+      "font": "Poppins-ExtraBold.ttf",
+      "size": 82,
+      "mode": "pop",
+      "max_words": 2,
+      "y": 1365,
+      "upper": true
+    },
+    "music": {
+      "key": "E",
+      "bpm": 72,
+      "progression": [
+        [
+          0,
+          "add9"
+        ],
+        [
+          5,
+          "maj7"
+        ],
+        [
+          9,
+          "min7"
+        ],
+        [
+          7,
+          "sus2"
+        ]
+      ],
+      "plucks": false,
+      "brightness": 0.65,
+      "cutoff": 3200,
+      "reverb": 3.6,
+      "wet": 0.45
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        900,
+        6000
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -28
+    },
+    "motion": "breathe",
+    "beat_gap": 0.3
+  },
+  "post": {
+    "title": "Why is the sky blue? (It's not the ocean)",
+    "description": "Sunlight contains every color. Air molecules scatter short wavelengths far more strongly than long ones (Rayleigh scattering goes as 1/wavelength^4), so blue light (~450 nm) scatters about 6x more than red (~700 nm) and reaches you from every direction. Violet scatters even more, but sunlight carries less of it and our eyes are less sensitive to it. At sunset, light crosses ~38x more atmosphere than with the sun overhead, so most of the blue is scattered out before it reaches you.",
+    "hashtags": [
+      "#science",
+      "#physics",
+      "#sky",
+      "#sunset",
+      "#didyouknow",
+      "#shorts"
+    ],
+    "sources": [
+      "Rayleigh scattering intensity scales as wavelength^-4: (700/450)^4 = 5.86.",
+      "Relative air mass at the horizon is ~38 vs 1 at the zenith (Kasten & Young, 1989).",
+      "The sky is not blue because it reflects the ocean (common myth)."
+    ]
+  }
+}

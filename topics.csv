@@ -1,0 +1,10 @@
+id,topic,slug,spec,status,updated,output,drive,notes
+1,The rule of 72: how fast money doubles,doubling-rule,specs/doubling-rule.json,rendered,2026-12-14 17:11,output/20261214/20261214_doubling-rule-1.mp4,,Drive: no destination: set DRIVE_DEST='remote:folder' or pass --drive remote:folder
+2,Why the sky is blue (and sunsets are red),blue-sky,specs/blue-sky.json,rendered,2026-12-14 17:11,output/20261214/20261214_blue-sky-2.mp4,,Drive: no destination: set DRIVE_DEST='remote:folder' or pass --drive remote:folder
+3,The two-minute rule for procrastination,two-minute-rule,specs/two-minute-rule.json,rendered,2026-12-14 17:12,output/20261214/20261214_two-minute-rule-3.mp4,,Drive: no destination: set DRIVE_DEST='remote:folder' or pass --drive remote:folder
+4,"Why compound interest feels slow, then sudden",compound-curve,,,,,,
+5,How noise-cancelling headphones work,noise-cancelling,,,,,,
+6,Why phone batteries hate heat,battery-heat,,,,,,
+7,The Pomodoro technique in 30 seconds,pomodoro,,,,,,
+8,Why ice floats (and why life depends on it),ice-floats,,,,,,
+9,The 50/30/20 budget rule,budget-50-30-20,,,,,,
