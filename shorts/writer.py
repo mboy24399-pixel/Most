@@ -630,8 +630,11 @@ voiceover script, the text shown on screen for each beat, the post description a
 Check every factual claim and every number, including the arithmetic and the comparisons the words or
 the on-screen text imply ("matches", "more than", "half", "doubles"): recompute them. Report only real
 errors that a careful expert would correct: statements that are false or misleading, and numbers or
-comparisons that do not add up. Do not flag style, wording, harmless simplification or widely taught
-explanations. For each problem say what is wrong and give the correct version.
+comparisons that do not add up. Be especially strict with absolute words (zero, never, always, only,
+exactly, all, nobody): they must hold for what everyday users experience, not just in a narrow technical
+sense ("GPS uses zero data" is misleading when map apps use data). Flag popular origin stories and "facts"
+that are myths. Do not flag style, wording, harmless simplification or widely taught explanations.
+For each problem say what is wrong and give the correct version.
 Return one JSON object: {"ok": true or false, "problems": ["...", ...]} (problems empty when ok)."""
 
 
@@ -685,7 +688,8 @@ financial advice (explaining a concept such as compound interest is fine; tellin
 take or do with their money or health is not), or anything that depends on figures you cannot verify.
 Every topic must fit the channel niche described by the themes in the request. For technology, explain
 how things work: no product reviews, prices, version numbers, rankings or company news (they go stale).
-Vary the formats: myth vs fact, how it works, rule of thumb, comparison, surprising number."""
+If the popular story about a topic is a myth, frame the topic as myth vs fact and give the true story in
+the angle. Vary the formats: myth vs fact, how it works, rule of thumb, comparison, surprising number."""
 
 # The channel niche: AI & tech explained. Override with TOPIC_THEMES (repository variable or .env).
 DEFAULT_THEMES = ("how AI works (language models like chatbots, image and voice generators, training, "
