@@ -24,7 +24,8 @@ class SceneCtx {
   cue(word, fb) {
     if (!word) return fb;
     const w = norm(String(word).split(/\s+/)[0]);
-    for (const [cw, ct] of this.cues) if (cw === w) return Math.max(0, ct - 0.1 + this.off);
+    /* a word spoken right at the end of the beat still gets its moment on screen before the cut */
+    for (const [cw, ct] of this.cues) if (cw === w) return Math.max(0, Math.min(ct - 0.1 + this.off, this.dur - 0.85));
     return fb;
   }
   /* time of the k-th of n items: their cue, else spread over the first 60% of the beat */
@@ -36,6 +37,31 @@ class SceneCtx {
 }
 
 /* ---------- shared blocks ---------- */
+/* a short label that never spills out of its box: one line if it reads well, else two lines, and as a
+   last resort squeezed to the width */
+function boxLabel(g, s, x, y, maxW, o) {
+  s = String(s || '').trim();
+  if (!s) return 0;
+  const fam = o.fam, maxS = o.size || 44, minS = o.min || 22, col = o.color || '#fff';
+  const one = fitSize(g, s, fam, maxW, maxS, minS);
+  if (textW(g, s, fam, one) <= maxW && (one >= Math.min(maxS, 32) || !/\s/.test(s))) {
+    text(g, s, x, y, { fam, size: one, color: col }); return one;
+  }
+  for (let sz = maxS; sz >= minS; sz -= 2) {
+    const lines = wrap(g, s, fam, sz, maxW);
+    if (lines.length <= 2 && lines.every(l => textW(g, l, fam, sz) <= maxW)) {
+      lines.forEach((l, i) => text(g, l, x, y + i * sz * 1.08, { fam, size: sz, color: col }));
+      return sz * (1 + 1.08 * (lines.length - 1));
+    }
+  }
+  const lines = wrap(g, s, fam, minS, maxW).slice(0, 2);
+  lines.forEach((l, i) => {
+    const w = textW(g, l, fam, minS);
+    g.save(); g.translate(x, y + i * minS * 1.08); if (w > maxW) g.scale(maxW / w, 1);
+    text(g, l, 0, 0, { fam, size: minS, color: col }); g.restore();
+  });
+  return minS * (1 + 1.08 * (lines.length - 1));
+}
 function popPill(c, s, x, y, t0, o = {}) {
   if (!s) return 0;
   const q = c.in(t0, 0.42, Ease.outBack, o.kind === undefined ? 'pop' : o.kind);
@@ -178,7 +204,7 @@ function statLike(c, d, alert) {
     y += ls + 46;
   }
   if (subN) subText(c, d.sub, y + 20 + 23, t0 + 0.5);
-  if (alert && c.t > hitT) {             /* red edge pulse */
+  if (alert && c.t > hitT && !MEASURING) {             /* red edge pulse */
     const a = 0.22 * (0.5 + 0.5 * Math.sin(c.t * 5)) * clamp((c.t - hitT) * 3);
     const gr = g.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.75);
     gr.addColorStop(0, rgba(col, 0)); gr.addColorStop(1, rgba(col, a));
@@ -597,8 +623,11 @@ SCENES.flow = (c, d) => {
     g.beginPath(); g.arc(0, 0, R, 0, TAU); g.fillStyle = rgba(mixc(th.bg1, th.accent, 0.12 + 0.25 * hot), 0.96); g.fill();
     g.lineWidth = 5; g.strokeStyle = rgba(th.accent, 0.5 + 0.5 * hot); g.stroke();
     icon(g, st.icon || 'sparkle', 0, 0, R * 1.05, th.text, { lw: 8 });
-    const lab = String(st.label || '').toUpperCase();
-    text(g, lab, 0, R + 58, { fam: th.head, size: fitSize(g, lab, th.head, 340, 46, 24), color: th.text });
+    /* labels share the row without touching and stay inside the frame (outer ones slide inward) */
+    const lab = String(st.label || '').toUpperCase(), lmax = n === 3 ? 280 : 340;
+    const lw = Math.min(lmax, textW(g, lab, th.head, fitSize(g, lab, th.head, lmax, 46, 24)));
+    const lx = clamp(x, SAFE + 10 + lw / 2, W - SAFE - 10 - lw / 2) - x;
+    boxLabel(g, lab, lx / sc, R + 58, lmax, { fam: th.head, size: 46, min: 24, color: th.text });
     g.restore();
     burst(c, x, y, times[i], R + 10, th.accent);
   });
@@ -633,7 +662,7 @@ SCENES.icons = (c, d) => {
     panel(g, th, -S / 2, -S / 2 - 30, S, S, S * 0.24, { a1: 0.13, border: rgba(ql > 0.5 ? th.accent : th.text, ql > 0.5 ? 0.55 : 0.16) });
     icon(g, it.icon || 'sparkle', 0, -30, S * 0.5, rgba(mixc(th.muted, th.accent, clamp(ql)), 1), { lw: 8, glow: ql > 0.5 ? th.accent : '', blur: 18 });
     const lab = String(it.label || '').toUpperCase();
-    text(g, lab, 0, S / 2 + 30, { fam: th.head, size: fitSize(g, lab, th.head, n === 3 ? 262 : 420, n === 3 ? 44 : 50, 22), color: th.text });
+    boxLabel(g, lab, 0, S / 2 + 30, n === 3 ? 280 : 420, { fam: th.head, size: n === 3 ? 44 : 50, min: 22, color: th.text });
     g.restore();
     burst(c, x, y - 30, t0, S * 0.55, th.accent);
   });
@@ -793,7 +822,7 @@ SCENES.phone = (c, d) => {
       gg.beginPath(); gg.arc(x + 80, y + 242 + i * 130, 26, 0, TAU); gg.fillStyle = rgba(th.text, 0.10); gg.fill();
     }
   });
-  if (anyCard) { g.save(); g.globalAlpha = 0.35 * clamp((c.t - times[0]) * 3); g.fillStyle = th.bg1; g.fillRect(0, 0, W, H); g.restore(); }
+  if (anyCard && !MEASURING) { g.save(); g.globalAlpha = 0.35 * clamp((c.t - times[0]) * 3); g.fillStyle = th.bg1; g.fillRect(0, 0, W, H); g.restore(); }
   const cw = 820, chh = 150, top = MID - ((lines.length - 1) * (chh + 26)) / 2 - 10;
   lines.forEach((ln, i) => {
     const qi = c.in(times[i], 0.5, Ease.outBack, 'pop');
@@ -897,7 +926,11 @@ SCENES.reveal = (c, d) => {
     c.eng._mask = mg.getImageData(0, 0, cols, rows).data; c.eng._maskWord = word;
   }
   const mask = c.eng._mask;
-  const t0 = c.cue(d.cue, 0.4), qd = c.in(t0, 1.6, Ease.inOutCubic, 'rise', 1.5);
+  /* the word starts surfacing from the noise at once, snaps clear on its cue, and the payoff always
+     gets a good second on screen before the cut */
+  const t0 = Math.max(0.5, Math.min(c.cue(d.cue, 0.9), c.dur - 1.9));
+  const qe = 0.42 * Ease.inOutSine(c.p(0.35, Math.max(0.3, t0 - 0.35)));
+  const qd = qe + (1 - qe) * c.in(t0, 0.75, Ease.outCubic, 'rise', 0.75);
   const q0 = c.in(0, 0.4, Ease.outCubic, 'glitch', 0.3);
   const frame = Math.floor(c.t * 12);
   g.save(); g.globalAlpha *= q0;
@@ -916,13 +949,14 @@ SCENES.reveal = (c, d) => {
     g.fillStyle = rgba(col, a); g.fillRect(x0 + k * cell + 1, y0 + r * cell + 1, cell - 2, cell - 2);
   }
   g.restore();
-  if (qd >= 1) { const qg = c.in(t0 + 1.6, 0.5, Ease.outCubic, 'impact'); glow(g, W / 2, y0 + gh / 2, 520, th.accent, 0.25 * qg); }
+  const qg = c.in(t0 + 0.75, 0.5, Ease.outCubic, 'impact');
+  if (qg > 0) glow(g, W / 2, y0 + gh / 2, 520, th.accent, 0.25 * qg);
   let y = y0 + gh + 110;
   if (d.label) {
-    const s = String(d.label).toUpperCase(), ql = c.in(t0 + 1.4, 0.5, Ease.outCubic, null);
+    const s = String(d.label).toUpperCase(), ql = c.in(t0 + 0.6, 0.45, Ease.outCubic, null);
     text(g, s, W / 2, y + (1 - ql) * 26, { fam: th.head, size: fitSize(g, s, th.head, CW, 70, 32), color: th.text, alpha: ql }); y += 90;
   }
-  subText(c, d.sub, y, t0 + 1.6, { size: 42 });
+  subText(c, d.sub, y, t0 + 0.85, { size: 42 });
 };
 
 const SCENE_NAMES = Object.keys(SCENES);

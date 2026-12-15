@@ -230,7 +230,8 @@ def render(tl: dict, audio: Path, out: Path, wd: Path, caption_times: list[float
     st = results[0][3]
     log.info(f"  motion engine: {n} frames in {render_s:.1f}s ({n / max(render_s, 1e-6):.1f} fps, {workers} pages), "
              f"background {info.get('bg')}{'' if info.get('webgl') else ' (2D fallback)'}, "
-             f"cuts {', '.join(x for x in info.get('transitions', []) if x)}; per frame (page 1): "
+             f"cuts {', '.join(x for x in info.get('transitions', []) if x)}, "
+             f"{sum(len(c) for c in info.get('cuts', []))} re-framings; per frame (page 1): "
              f"bg {st['bg']:.0f} ms, scenes {st['scene']:.0f}, overlays {st['over']:.0f}, captions {st['cap']:.0f}, "
              f"jpeg {st['enc']:.0f}")
     if errors:

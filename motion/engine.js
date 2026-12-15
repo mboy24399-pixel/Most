@@ -78,7 +78,9 @@ const MOTION = (() => {
     vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.55)');
     V.g.fillStyle = vg; V.g.fillRect(0, 0, W, H); E.vign = V.c;
     await document.fonts.ready;
-    return { ok: true, beats: E.beats.length, bg: E.bg.style, webgl: !!E.bg.gl, transitions: E.beats.map(b => b.transition || ''), errors: E.errors };
+    measure();
+    planCuts(tl.captions.tokens || []);
+    return { ok: true, beats: E.beats.length, bg: E.bg.style, webgl: !!E.bg.gl, transitions: E.beats.map(b => b.transition || ''), cuts: E.beats.map(b => (b.cuts || []).map(c => +(b.span[0] + c.t).toFixed(2))), fit: E.beats.map(b => +b.fit.toFixed(3)), zoom: E.beats.map(b => +b.zoom.toFixed(3)), errors: E.errors };
   }
 
   const beatAt = t => { let k = 0; for (let i = 0; i < E.beats.length; i++) if (t >= E.beats[i].span[0]) k = i; return k; };
@@ -90,10 +92,87 @@ const MOTION = (() => {
     return null;
   }
 
+  /* A long beat never sits still: every ~2.6 s the camera re-frames (a quick punch-in, landing on a
+     spoken word - an emphasised one when close), the way an editor cuts a talking head. It eases back
+     to the wide frame just before the scene changes, so transitions stay smooth. */
+  const FRAMINGS = [{ a: 1, x: 10, y: -6 }, { a: 0.45, x: -9, y: 4 }, { a: 0.8, x: 0, y: -2 }];
+  const CUT_EVERY = 2.6, CUT_EASE = 0.18, SETTLE = 0.45;
+  function planCuts(tokens) {
+    E.beats.forEach((b, k) => {
+      const d = b.span[1] - b.span[0], n = Math.max(0, Math.round((d - 2.0) / CUT_EVERY));
+      const words = tokens.filter(w => w.beat === k || (w.start >= b.span[0] && w.start < b.span[1]));
+      const near = (tc, lim, pred) => words.filter(w => pred(w) && Math.abs(w.start - tc) <= lim)
+        .sort((p, q) => Math.abs(p.start - tc) - Math.abs(q.start - tc))[0];
+      b.cuts = [];
+      for (let i = 1; i <= n; i++) {
+        let tc = b.span[0] + (d * i) / (n + 1);
+        const w = near(tc, 0.6, w => w.emphasis) || near(tc, 0.45, () => true);
+        if (w) tc = w.start;
+        const lt = tc - b.span[0];
+        if (lt < 1.3 || lt > d - TR_IN - SETTLE - 0.5) continue;
+        if (b.cuts.length && lt - b.cuts[b.cuts.length - 1].t < 1.4) continue;
+        const F = FRAMINGS[(k + b.cuts.length) % FRAMINGS.length];
+        b.cuts.push({ t: lt, f: { s: 1 + ((b.zoom || 1.05) - 1) * F.a, x: F.x, y: F.y } });
+      }
+    });
+  }
+  /* Measure each scene's solid content (text, icons, shapes) near the end of its beat. A scene that
+     spills out of the frame - say a long label from the script - is shrunk to fit, and the camera gets
+     a per-beat limit on how far it may punch in without cropping anything. */
+  const KEEP = 455;                                   /* content stays within 455 px of the centre line */
+  function measure() {
+    MEASURING = true;
+    try { measureBeats(); } finally { MEASURING = false; }
+  }
+  function measureBeats() {
+    const g = E.S.g;
+    E.beats.forEach(b => {
+      const d = Math.max(0.6, b.span[1] - b.span[0]);
+      let D = Infinity, up = Infinity, down = Infinity, box = null;
+      /* two looks near the end (the finished layout); the smaller of the two ignores a passing effect */
+      for (const f of [0.88, 0.97]) {
+        g.reset();
+        try { (SCENES[b.card && b.card.type] || SCENES.title)(new SceneCtx(E, b, d * f, g), b.card || {}); }
+        catch (e) { continue; }
+        const px = g.getImageData(0, 0, W, H).data;
+        let x0 = W, x1 = -1, y0 = H, y1 = -1;
+        for (let y = 0; y < H; y += 3) {
+          const row = y * W * 4;
+          for (let x = 0; x < W; x += 3) if (px[row + x * 4 + 3] > 60) {
+            if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+          }
+        }
+        if (x1 < 0) continue;
+        D = Math.min(D, Math.max(W / 2 - x0, x1 + 3 - W / 2, 1));
+        up = Math.min(up, Math.max(1, MID - y0)); down = Math.min(down, Math.max(1, y1 + 3 - MID));
+        box = [x0, y0, x1, y1];
+      }
+      g.reset();
+      if (!box) { b.fit = 1; b.zoom = 1.08; return; }
+      b.fit = clamp(Math.min(KEEP / D, (MID - 140) / up, (1300 - MID) / down), 0.72, 1);
+      const m = 1.064 * b.fit;                        /* slow push-in x emphasis punch */
+      b.zoom = clamp(Math.min((W / 2 - 30) / (D * m), (MID - 110) / (up * m), (1330 - MID) / (down * m)), 1, 1.1);
+      b.box = box;
+    });
+  }
+
+  function framing(b, lt) {
+    const id = { s: 1, x: 0, y: 0 }, cuts = b.cuts || [];
+    let j = -1;
+    for (let i = 0; i < cuts.length; i++) if (lt >= cuts[i].t) j = i;
+    if (j < 0) return id;
+    const from = j > 0 ? cuts[j - 1].f : id, to = cuts[j].f, q = Ease.outCubic(clamp((lt - cuts[j].t) / CUT_EASE));
+    let f = { s: lerp(from.s, to.s, q), x: lerp(from.x, to.x, q), y: lerp(from.y, to.y, q) };
+    const end = b.span[1] - b.span[0] - TR_IN, qs = Ease.inOutSine(clamp((lt - (end - SETTLE)) / SETTLE));
+    if (qs > 0) f = { s: lerp(f.s, 1, qs), x: lerp(f.x, 0, qs), y: lerp(f.y, 0, qs) };
+    return f;
+  }
+
   function camera(t) {
     const k = beatAt(t), b = E.beats[k], lt = t - b.span[0], d = Math.max(0.5, b.span[1] - b.span[0]);
-    let s = 1 + Ease.inOutSine(clamp(lt / d)) * 0.035;
-    let x = Math.sin(t * 0.37 + k) * 10, y = Math.cos(t * 0.29 + k * 1.3) * 8;
+    const f = framing(b, lt);
+    let s = (1 + Ease.inOutSine(clamp(lt / d)) * 0.035) * f.s;
+    let x = Math.sin(t * 0.37 + k) * 10 + f.x, y = Math.cos(t * 0.29 + k * 1.3) * 8 + f.y + (H / 2 - MID) * (f.s - 1);
     const rot = Math.sin(t * 0.21 + k * 2) * 0.004;
     for (const p of E.punches) {
       const dt = t - p;
@@ -128,6 +207,7 @@ const MOTION = (() => {
       }
     }
     const fn = SCENES[b.card && b.card.type] || SCENES.title;
+    if (b.fit && b.fit < 0.999) { g.translate(W / 2, MID); g.scale(b.fit, b.fit); g.translate(-W / 2, -MID); }
     try {
       fn(new SceneCtx(E, b, lt, g), b.card || {});
     } catch (e) {
