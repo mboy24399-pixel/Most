@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Daily entry point: make the next videos from topics.csv and upload them to Drive for review.
+# Daily entry point: make the next videos from topics.csv (and upload them to Drive if configured).
 #   ./run.sh                    -> next 3 topics
 #   COUNT=1 ./run.sh --date 20261224
 # Settings come from the environment or a git-ignored .env file next to this script:
-#   DRIVE_DEST=gdrive:Shorts/review   TOPICS_SHEET_URL=...   ANTHROPIC_API_KEY=... (optional writer)
+#   GEMINI_API_KEY=...  (free script writer + automatic new topics)   DRIVE_DEST=gdrive:Shorts/review
+#   TOPICS_SHEET_URL=...   TOPIC_THEMES=...   ANTHROPIC_API_KEY=... (paid alternative writer)
 set -euo pipefail
 cd "$(dirname "$0")"
 if [ -f .env ]; then set -a; . ./.env; set +a; fi

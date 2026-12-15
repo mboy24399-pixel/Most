@@ -3,12 +3,13 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import sys
 import time
 from pathlib import Path
 
 from . import deliver, queue
-from .util import ROOT, WORK, log, setup_logging
+from .util import ROOT, SPECS, WORK, log, setup_logging
 
 
 def _spec_for(row: dict) -> Path | None:
@@ -18,19 +19,65 @@ def _spec_for(row: dict) -> Path | None:
     return None
 
 
-def _write_spec(row: dict) -> Path | None:
-    """Ask the optional script writer for a spec; None when no writer is configured."""
+def _write_spec(row: dict) -> tuple[Path | None, str]:
+    """Ask the script writer for a spec: (path, "") on success, else (None, why) where why is
+    "none" (no writer configured), "content" (no valid script for this topic) or "api" (the
+    provider itself failed: key, quota or network - not the topic's fault)."""
     from . import writer
     row["slug"] = row.get("slug") or writer.slugify(row["topic"])
     ok, why = writer.available()
     if not ok:
         log.warning(f"row {row['id']}: no spec and no script writer ({why})")
-        return None
+        return None, "none"
     try:
-        return writer.write_spec(row)
+        path = writer.write_spec(row)
     except Exception as e:  # noqa: BLE001 - a writer failure must not stop the batch
         log.error(f"row {row['id']}: script writer failed: {e}")
-        return None
+        return None, "api"
+    return path, "" if path else "content"
+
+
+def _env_int(name: str, default: int) -> int:
+    try:
+        return max(0, int(os.environ.get(name, "").strip() or default))
+    except ValueError:
+        return default
+
+
+def _refill_topics(rows: list[dict]) -> int:
+    """Keep the queue stocked: when fewer than TOPIC_BUFFER rows are waiting, ask the script writer
+    for TOPIC_BATCH new topics and append them to topics.csv. AUTO_TOPICS=0 turns this off."""
+    if os.environ.get("AUTO_TOPICS", "1").strip().lower() in ("0", "false", "no", "off"):
+        return 0
+    from . import writer
+    if not writer.available()[0]:
+        return 0
+    buffer = _env_int("TOPIC_BUFFER", 6)
+    waiting = len(queue.pending(rows, len(rows)))
+    if waiting >= buffer:
+        return 0
+    try:
+        items = writer.suggest_topics([r["topic"] for r in rows], max(buffer - waiting, _env_int("TOPIC_BATCH", 9)))
+    except Exception as e:  # noqa: BLE001 - an empty refill must not stop the batch
+        log.warning(f"topics: could not get new topics ({e})")
+        return 0
+    added = queue.add_topics(rows, items, {p.stem for p in SPECS.glob("*.json")})
+    if added:
+        queue.save(rows)
+    log.info(f"topics: {waiting} waiting, {added} new topic(s) added to topics.csv")
+    return added
+
+
+def _writer_fails(notes: str) -> int:
+    m = re.search(r"script writer failed (\d+)x", notes or "")
+    return int(m.group(1)) if m else 0
+
+
+def _with_marker(row: dict, marker: str) -> str:
+    """Keep the row's own notes (e.g. a topic's angle) and add a [status] marker after them."""
+    from .writer import editor_notes
+    base = editor_notes(row)
+    return f"{base} [{marker}]" if base else marker
 
 
 def _lock(path: Path):
@@ -80,8 +127,11 @@ def cmd_batch(args: argparse.Namespace) -> int:
                 queue.save(rows)
         except Exception as e:  # noqa: BLE001 - fall back to the local queue
             log.warning(f"sheet: could not read the topics sheet ({type(e).__name__}: {e}); using topics.csv as is")
+    from .writer import available as writer_available
+    log.info(f"script writer: {writer_available()[1]}")
+    _refill_topics(rows)
     if not rows:
-        log.error("topics.csv is empty or missing")
+        log.error("topics.csv is empty or missing (and no script writer to suggest topics)")
         return 2
     results: list[dict] = []
 
@@ -96,14 +146,32 @@ def cmd_batch(args: argparse.Namespace) -> int:
 
     # 2) produce the next N producible rows
     made = 0
+    writer_down = False                  # the provider failed (key, quota, network): stop asking it this run
+    content_fails = 0                    # topics the writer could not script this run
     for row in rows:
         if made >= args.count:
             break
         if row not in queue.pending(rows, len(rows), args.retry_failed):
             continue
-        spec = _spec_for(row) or _write_spec(row)
+        spec, why = _spec_for(row), ""
         if spec is None:
-            queue.mark(row, status="needs_script", notes="no spec file and no script writer configured")
+            if writer_down:
+                continue                 # left as it is; retried on the next run
+            spec, why = _write_spec(row)
+        if spec is None:
+            if why == "api":
+                writer_down = True       # not the topic's fault: leave the row untouched for the next run
+                continue
+            if why == "content":
+                content_fails += 1
+                if content_fails >= 2:   # the model keeps failing today: save the free quota for tomorrow
+                    writer_down = True
+                fails = _writer_fails(row.get("notes", "")) + 1
+                queue.mark(row, status="failed" if fails >= 2 else "needs_script",
+                           notes=_with_marker(row, f"script writer failed {fails}x: no valid script, see logs"))
+            else:
+                queue.mark(row, status="needs_script",
+                           notes=_with_marker(row, "no spec file and no script writer configured"))
             queue.save(rows)
             continue
         made += 1
