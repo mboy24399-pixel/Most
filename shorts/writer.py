@@ -138,6 +138,11 @@ def _arr(item: dict) -> dict:
     return {"type": "array", "items": item}
 
 
+# icon names drawn by motion/icons.js (a test keeps the two lists in sync)
+ICON_NAMES = ["phone", "laptop", "screen", "wifi", "lock", "unlock", "key", "chip", "cloud", "battery", "globe", "satellite", "brain", "robot", "camera", "image", "mic", "shield", "warning", "search", "chat", "code", "database", "server", "user", "users", "eye", "bolt", "clock", "check", "cross", "star", "gear", "signal", "bluetooth", "pin", "file", "zip", "mail", "bug", "speaker", "link", "fingerprint", "sparkle", "download", "upload", "bulb", "memory", "disk", "play", "headphones", "sun", "moon", "heart", "hash", "trash", "router", "lightning", "ai", "target", "layers"]
+ICON = {"type": "string", "enum": ICON_NAMES}
+
+
 CARD_SCHEMAS = [
     _obj({"type": {"const": "title"}, "kicker": S, "headline": S, "sub": S, "strike": S}),
     _obj({"type": {"const": "stat"}, "kicker": S, "value": S, "label": S, "sub": S, "cue": S}),
@@ -156,12 +161,26 @@ CARD_SCHEMAS = [
     _obj({"type": {"const": "grid"}, "title": S, "cols": I, "rows": I, "fill": I, "label": S}),
     _obj({"type": {"const": "timeline"}, "parts": _arr(_obj({"text": S, "accent": B, "cue": S})),
           "left": _obj({"label": S, "value": S}), "right": _obj({"label": S, "value": S}), "note": S}),
+    # Motion Engine v2 scenes
+    _obj({"type": {"const": "chat"}, "user": S, "ai": S, "verdict": S, "good": B, "cue": S}),
+    _obj({"type": {"const": "lock"}, "plain": S, "cipher": S, "label": S, "sub": S, "unlock": B, "cue": S}),
+    _obj({"type": {"const": "flow"}, "title": S, "steps": _arr(_obj({"icon": ICON, "label": S, "cue": S})),
+          "packet": S, "note": S}),
+    _obj({"type": {"const": "icons"}, "title": S, "items": _arr(_obj({"icon": ICON, "label": S, "cue": S})), "footer": S}),
+    _obj({"type": {"const": "code"}, "title": S, "lines": _arr(S), "note": S}),
+    _obj({"type": {"const": "neural"}, "label": S, "sub": S, "input": S, "output": S}),
+    _obj({"type": {"const": "globe"}, "label": S, "sub": S}),
+    _obj({"type": {"const": "chip"}, "core": S, "label": S, "sub": S}),
+    _obj({"type": {"const": "phone"}, "app": S, "lines": _arr(S), "label": S, "icon": ICON}),
+    _obj({"type": {"const": "wave"}, "label": S, "sub": S}),
+    _obj({"type": {"const": "kinetic"}, "text": S, "accent": S}),
+    _obj({"type": {"const": "reveal"}, "word": S, "label": S, "sub": S, "cue": S}),
 ]
 SCHEMA = _obj({
     "title": S,
     "series": S,
     "voice": {"type": "string", "enum": [BRAND_VOICE]},
-    "beats": _arr(_obj({"say": S, "card": {"anyOf": CARD_SCHEMAS}})),
+    "beats": _arr(_obj({"say": S, "card": {"anyOf": CARD_SCHEMAS}, "broll": S})),
     "post": _obj({"title": S, "description": S, "hashtags": _arr(S), "fact_notes": _arr(S)}),
 })
 
@@ -179,6 +198,8 @@ Script rules
   of app or device). Cards show that example; never placeholder labels such as "Word A" or "Item 1".
 - Use plain words a 14-year-old knows; explain a technical term in the same sentence or leave it out.
 - No engagement bait ("watch till the end", "comment below", "follow for part two").
+- Keep the pull going: end each beat on something the next beat pays off (a small question, a twist, a
+  number about to be explained), so there is never a slow moment.
 - The last beat is the takeaway: one concrete thing the viewer can do or remember.
 - Every claim must be well established and checkable. No medical, legal or financial advice; no
   invented statistics. If you are not sure of a number, leave it out. In post.fact_notes give one line
@@ -190,8 +211,12 @@ Script rules
   numbers as words. Mark at most one word per beat as *emphasis*. No other markup, no emoji.
 
 Card rules (one card per beat; it shows that beat's idea)
-- Use at least four different card types and no type more than twice. Beat 1 is a title, stat or ring card
-  whose words state the hook, so it reads in the first second even with the sound off.
+- Use at least four different card types and no type more than twice. Beat 1 is a title, stat, ring or
+  kinetic card whose words state the hook, so it reads in the first second even with the sound off.
+- Pick the card that shows the idea: chat for chatbots, lock for encryption and passwords, flow for data
+  moving between devices, chip for hardware, globe for the internet or GPS, phone for apps, messages and
+  scams, code for files and commands, neural for how AI learns, reveal for images and pixels, icons for
+  2-4 tips or parts.
 - On-screen text is short: headline lines of 1-3 words (use \\n between lines, max 3 lines), values of
   8 characters max ("72%", "~3 YRS"), list items and compare rows of 2-5 words, 2-4 items per list,
   2-3 pairs, 2-4 bars, 3-7 equation parts.
@@ -207,6 +232,29 @@ Card rules (one card per beat; it shows that beat's idea)
 - ring: a progress ring with a value inside; sweep is 0-1.
 - grid: cols x rows squares (max 40) with "fill" of them highlighted; label under it.
 - timeline: equation parts on top, then a line from left {label, value} to right {label, value}.
+- chat: an AI chat window: user (the question, under 70 characters), ai (the reply, under 120 characters),
+  verdict (a 1-3 word stamp such as "MADE UP"), good (true when the reply is right).
+- lock: plain (under 16 characters) scrambles into cipher (random-looking, similar length) as a padlock
+  closes; label and sub. unlock=true shows the opposite: a password being cracked as the lock springs open.
+- flow: 2-4 steps, each an icon and a 1-2 word label, joined by arrows; packet (1-2 words) travels along.
+- icons: 2-4 big icons with 1-3 word labels; footer is a short punchline.
+- code: a terminal: 2-5 short lines (under 36 characters) typed out: commands, file sizes, tiny code.
+- neural: a neural network firing; input and output are 1-2 word labels.
+- globe: a 3D globe with satellites and data arcs; label and sub.
+- chip: a glowing processor; core is 2-5 characters ("CPU", "GPU", "AI", "RAM"); label and sub.
+- phone: a phone with 1-3 messages popping out ("Bank: your code is 4821"); label below; icon on them.
+- wave: an animated sound or radio wave; label and sub.
+- kinetic: 3-8 words of big kinetic typography; accent is one of those words to highlight.
+- reveal: a word of up to 8 letters forms out of random pixels, like an AI image appearing from noise.
+- Icon names: phone, laptop, screen, wifi, lock, unlock, key, chip, cloud, battery, globe, satellite,
+  brain, robot, camera, image, mic, shield, warning, search, chat, code, database, server, user, users,
+  eye, bolt, clock, check, cross, star, gear, signal, bluetooth, pin, file, zip, mail, bug, speaker,
+  link, fingerprint, sparkle, download, upload, bulb, memory, disk, play, headphones, sun, moon, heart,
+  hash, trash, router, lightning, ai, target, layers.
+
+Footage: "broll" is optional real stock video behind a beat. For beat 1 and at most one other beat, give
+2-4 plain words for a shot that fits (people, hands, devices, places, e.g. "person scrolling phone at
+night"); never a brand, a logo, a famous person or on-screen text. Use "" for the other beats.
 
 Post: title under 70 characters; description of 2-3 sentences that adds value (no clickbait);
 4-6 lowercase hashtags including #shorts. The series is a 1-3 word channel segment name."""
@@ -267,8 +315,43 @@ def card_problems(i: int, card: dict, say: str) -> list[str]:
         cells = int(card.get("cols", 0)) * int(card.get("rows", 0))
         need(4 <= cells <= 40, "cols x rows must be 4-40")
         need(0 <= int(card.get("fill", 0)) <= cells, "fill must fit the grid")
+    elif t == "chat":
+        need(bool(card.get("user")) and bool(card.get("ai")), "needs user and ai text")
+        short(str(card.get("user", "")), 80, "user")
+        short(str(card.get("ai", "")), 140, "ai")
+        short(str(card.get("verdict", "")), 18, "verdict")
+    elif t == "lock":
+        need(bool(card.get("plain")), "needs plain text")
+        short(str(card.get("plain", "")), 18, "plain")
+        short(str(card.get("cipher", "")), 20, "cipher")
+    elif t in ("flow", "icons"):
+        key = "steps" if t == "flow" else "items"
+        items = card.get(key, [])
+        need(2 <= len(items) <= 4, f"needs 2-4 {key}")
+        for it in items:
+            short(str(it.get("label", "")), 16, "label")
+            if it.get("icon") not in ICON_NAMES:
+                log.info(f"writer: beat {i + 1}: unknown icon {it.get('icon')!r} -> sparkle")
+                it["icon"] = "sparkle"
+    elif t == "code":
+        lines = card.get("lines", [])
+        need(2 <= len(lines) <= 5, "needs 2-5 lines")
+        for ln in lines:
+            short(str(ln), 40, "code line")
+    elif t == "phone":
+        need(1 <= len(card.get("lines", [])) <= 3, "needs 1-3 lines")
+        for ln in card.get("lines", []):
+            short(str(ln), 44, "message")
+        if card.get("icon") and card["icon"] not in ICON_NAMES:
+            card["icon"] = "chat"
+    elif t == "chip":
+        short(str(card.get("core", "")), 6, "core")
+    elif t == "kinetic":
+        need(2 <= len(str(card.get("text", "")).split()) <= 10, "text needs 2-10 words")
+    elif t == "reveal":
+        need(1 <= len(str(card.get("word", "")).strip()) <= 10, "word needs 1-10 characters")
     # cue words must be spoken in this beat; a wrong cue is dropped rather than failing the script
-    for holder in [card, *card.get("items", []), *card.get("parts", [])]:
+    for holder in [card, *card.get("items", []), *card.get("parts", []), *card.get("steps", [])]:
         for key in ("cue", "to_cue"):
             if isinstance(holder, dict) and holder.get(key) and norm(holder[key].split()[0]) not in words:
                 log.info(f"writer: beat {i + 1}: dropping cue {holder[key]!r} (not spoken in the beat)")
@@ -277,7 +360,9 @@ def card_problems(i: int, card: dict, say: str) -> list[str]:
 
 
 def build_spec(row: dict, data: dict, preset: str, by: str = CLAUDE_MODEL) -> tuple[dict, list[str]]:
-    beats = [{"say": b["say"].strip(), "card": _clean(b["card"])} for b in data["beats"]]
+    beats = [{"say": b["say"].strip(), "card": _clean(b["card"]),
+              **({"broll": str(b["broll"]).strip()[:60]} if str(b.get("broll") or "").strip() else {})}
+             for b in data["beats"]]
     voice = BRAND_VOICE                    # the writer's own pick is ignored: one narrator for the page
     post = data["post"]
     spec = {

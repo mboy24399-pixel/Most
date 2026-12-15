@@ -248,6 +248,30 @@ def cmd_notify(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_motion_demo(args: argparse.Namespace) -> int:
+    """Make the built-in demo video with Motion Engine v2 (real voice, music, QA); optionally send it to Telegram."""
+    import json
+    from . import notify
+    from .pipeline import produce
+    from .writer import PRESETS, style_for
+    spec = json.loads((ROOT / "motion" / "demo.json").read_text())
+    preset = args.preset if args.preset in PRESETS else sorted(PRESETS)[0]
+    spec["style"] = style_for(preset)
+    spec["slug"] = f"motion-demo-{preset}"
+    res = produce(spec, 1, args.date or time.strftime("%Y%m%d"))
+    print(summary([{"file": res.mp4.name if res.mp4 else res.slug, "duration": res.duration, "size_mb": res.size_mb,
+                    "qa": "PASS" if res.status == "passed" else "FAIL", "drive": "-",
+                    "notes": "; ".join([f"visuals={res.engines.get('visuals')}"] + res.fallbacks + ([res.error] if res.error else []))}]))
+    engine_ok = res.status == "passed" and "Motion Engine" in res.engines.get("visuals", "")
+    if res.status == "passed" and args.telegram and notify.configured():
+        cap = (f"🎬 Preview: naya Motion Engine v2 ({res.duration:.0f}s, {res.size_mb} MB)\n"
+               "Yeh sirf TEST video hai - post mat karna. Bas dekh ke batao kaisa laga.")
+        notify._ok(notify._call("sendVideo", {"chat_id": os.environ["TELEGRAM_CHAT_ID"].strip(), "caption": cap,
+                                              "supports_streaming": "true", "width": 1080, "height": 1920},
+                                {"video": (res.mp4.name, res.mp4)}), "demo video")
+    return 0 if engine_ok else 1
+
+
 def cmd_status(_: argparse.Namespace) -> int:
     rows = queue.load()
     for r in rows:
@@ -279,13 +303,17 @@ def main(argv: list[str] | None = None) -> int:
     nt.add_argument("--zip", default="", help="zip of the day's files to attach")
     nt.add_argument("--zip-url", default=os.environ.get("ZIP_URL", ""), help="always-current zip link")
     nt.add_argument("--run-url", default=os.environ.get("RUN_URL", ""), help="link to this run's log")
+    md = sub.add_parser("motion-demo", help="make the Motion Engine v2 demo video (and send it to Telegram)")
+    md.add_argument("--preset", default="plum-coral", help="look: one of the writer's presets")
+    md.add_argument("--date", help="YYYYMMDD used in the file name (default: today)")
+    md.add_argument("--telegram", action="store_true", help="send the result to Telegram if configured")
     args = p.parse_args(argv)
     setup_logging(args.cmd, args.verbose)
     if args.cmd == "doctor":
         from .doctor import doctor
         return doctor(install=not args.no_install)
     return {"batch": cmd_batch, "render": cmd_render, "preview": cmd_preview, "status": cmd_status,
-            "notify": cmd_notify}[args.cmd](args)
+            "notify": cmd_notify, "motion-demo": cmd_motion_demo}[args.cmd](args)
 
 
 if __name__ == "__main__":

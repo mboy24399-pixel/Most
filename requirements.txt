@@ -11,3 +11,4 @@ piper-tts>=1.3          # TTS 2nd choice: Piper
 edge-tts>=6.1           # TTS last resort (online)
 faster-whisper>=1.0     # ASR word timestamps / intelligibility check
 anthropic>=2.20         # optional script writer (used only if Anthropic credentials are configured)
+playwright>=1.40        # Motion Engine v2: drives headless Chrome (the runner's Google Chrome; Pillow is the fallback)

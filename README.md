@@ -153,15 +153,34 @@ Commands: `python -m shorts preview specs/x.json` (card stills in `work/x/previe
    and end time. Fallbacks: Piper, then edge-tts (online).
 2. **Timing**: Kokoro's own durations; faster-whisper (`base.en`) transcribes the voice as a check, and
    provides the timing when the TTS engine has none. Last resort: proportional timing.
-3. **Captions**: karaoke-style `.ass`, one positioned event per word, burned in with libass.
-4. **Visuals**: Pillow renders each card as transparent frames, animated on the spoken cue words, over a
-   slow zoompan background plate (or your own clip from `input/broll/`, see `input/README.md`).
-5. **Music**: an original pad/pluck bed synthesised with numpy, 20 LU under the voice, plus soft whooshes.
+3. **Visuals: Motion Engine v2** (`motion/`, drawn in headless Chrome, frame by frame, in parallel):
+   - a GLSL shader background per video (aurora, neon grid, bokeh, colour mesh, circuit, light rays, halftone);
+   - 23 scene templates: title, stat, alert, ring, list, pairs, compare, bars, equation, grid, timeline,
+     plus AI-chat window, padlock encryption, data flow with travelling packets, icon sets (61 icons),
+     typing terminal, firing neural network, 3D dot globe with satellites and flight arcs, 3D chip,
+     phone with pop-out messages, sound waves, kinetic typography and pixels that "denoise" into a word;
+   - every element enters on the word that names it (placeholders show at once and light up when spoken);
+   - nine transitions (whip, push, zoom, iris, diagonal wipe, glitch, flash, spin, blinds) with motion
+     trails, a camera that drifts and punches on emphasised words, light sweeps, vignette and film grain;
+   - word-by-word kinetic captions (box, colour or pop style);
+   - optional real footage: with a free `PEXELS_API_KEY`, the hook and one more beat get a portrait stock
+     clip behind the animation (credited in the `.txt`).
+   If Chrome is missing or the engine fails, the video is made with the Pillow cards and `.ass` captions
+   instead (`MOTION_ENGINE=off` forces that), so the daily run never stops.
+   `python -m shorts motion-demo --telegram` makes a demo video; the `motion-check` workflow does that for
+   every pull request that touches the engine.
+4. **Fallback visuals**: Pillow renders each card as transparent frames over a slow zoompan plate (or your
+   own clip from `input/broll/`), with karaoke-style `.ass` captions burned in by libass.
+5. **Music and sound**: an original pad/pluck bed synthesised with numpy, 20 LU under the voice, and
+   synthesised sound effects on the engine's cues: whooshes on cuts, pops on entrances, ticks on counters,
+   typing on text, thumps on stamps.
 6. **Assembly**: one raw ffmpeg pass: libx264 CRF 18 preset fast, yuv420p, 30 fps, AAC 128k 48 kHz,
    two-pass loudnorm to -16 LUFS / -1.5 dBTP.
 7. **QA**: ffprobe (1080x1920, h264, aac, fps, duration 20-45 s matches the plan), loudness and true
-   peak, blank-frame scan every 0.5 s, and a pixel check that the captions are really burned in. A video
-   that fails is re-rendered (up to 3 attempts); a failing file is never delivered.
+   peak, blank-frame scan every 0.5 s, and a pixel check that the captions are really burned in (against
+   the engine's own caption render, or the `.ass` render for Pillow videos). A video that fails is
+   re-rendered (up to 3 attempts; a motion render that fails QA is redone with the Pillow cards); a
+   failing file is never delivered.
 
 ## Compliance
 

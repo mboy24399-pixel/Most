@@ -917,6 +917,49 @@ CARDS: dict[str, Callable[[Ctx, dict], None]] = {
 }
 
 
+def _lines(text: str, width: int = 14, max_lines: int = 3) -> str:
+    lines: list[str] = []
+    cur = ""
+    for w in str(text).split():
+        if cur and len(cur) + 1 + len(w) > width:
+            lines.append(cur)
+            cur = w
+        else:
+            cur = f"{cur} {w}".strip()
+    if cur:
+        lines.append(cur)
+    return "\n".join(lines[:max_lines]) or " "
+
+
+def pillow_card(card: dict) -> dict:
+    """Motion Engine v2 scene types drawn with the nearest Pillow card (used only by the fallback renderer)."""
+    t = card.get("type")
+    if t in CARDS:
+        return card
+    g = card.get
+    if t == "chat":
+        return {"type": "title", "kicker": "AI CHAT", "headline": _lines(g("verdict") or "AI SAYS"), "sub": str(g("ai", ""))[:90]}
+    if t == "lock":
+        return {"type": "pairs", "title": str(g("label", "")), "items": [{"from": str(g("plain", "")), "to": str(g("cipher", ""))}]}
+    if t in ("flow", "neural"):
+        names = [s.get("label", "") for s in g("steps", [])] if t == "flow" else [g("input") or "INPUT", "AI", g("output") or "OUTPUT"]
+        parts: list[dict] = []
+        for i, nm in enumerate(names[:4]):
+            if i:
+                parts.append({"text": ">", "accent": False})
+            parts.append({"text": str(nm)[:10], "label": "", "accent": i == len(names[:4]) - 1})
+        return {"type": "equation", "kicker": str(g("title") or g("label") or ""), "parts": parts, "note": str(g("note") or g("sub") or "")}
+    if t in ("icons", "code", "phone"):
+        src = [i.get("label", "") for i in g("items", [])] if t == "icons" else list(g("lines", []))
+        return {"type": "list", "title": str(g("title") or g("label") or g("app") or ""),
+                "items": [{"text": str(x)[:40], "strike": False} for x in src[:4]], "footer": str(g("footer") or g("note") or "")}
+    if t == "kinetic":
+        return {"type": "title", "kicker": "", "headline": _lines(g("text", "")), "sub": ""}
+    head = g("core") or g("word") or g("label") or ""
+    return {"type": "title", "kicker": str(g("label", "")) if (g("core") or g("word")) else "", "headline": _lines(head),
+            "sub": str(g("sub", ""))}
+
+
 # --------------------------------------------------------------------------- header + renderer
 def header_layer(theme: dict, series: str) -> Image.Image:
     img = Image.new("RGBA", (W, H))
