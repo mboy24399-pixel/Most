@@ -24,7 +24,8 @@ from .util import FPS, ROOT, log
 
 ENGINE = ROOT / "motion"
 JS_FILES = ["core.js", "icons.js", "bg.js", "space.js", "scenes.js", "engine.js", "engine.html"]
-CHROME_ARGS = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--disable-background-networking",
+CHROME_ARGS = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--disable-accelerated-2d-canvas",
+               "--disable-gpu-rasterization", "--disable-background-networking",
                "--disable-component-update", "--disable-sync", "--no-first-run", "--disable-default-apps",
                "--disable-extensions", "--mute-audio", "--hide-scrollbars", "--metrics-recording-only",
                "--disable-features=Translate,OptimizationHints,MediaRouter,AutofillServerCommunication"]
@@ -203,8 +204,9 @@ def render(tl: dict, audio: Path, out: Path, wd: Path, caption_times: list[float
                                 p_.write_bytes(base64.b64decode(data.split(",", 1)[1]))
                                 refs.append((t, str(p_)))
                         errs += await page.evaluate("MOTION.errors()")
+                        stats = await page.evaluate("MOTION.stats()")
                         await page.close()
-                        return info, errs, refs
+                        return info, errs, refs, stats
                     return await asyncio.gather(*(worker(k) for k in range(workers)))
                 finally:
                     await browser.close()
@@ -225,10 +227,43 @@ def render(tl: dict, audio: Path, out: Path, wd: Path, caption_times: list[float
         raise RuntimeError(f"joining chunks failed: {r.stderr[-800:]}")
     for c in chunks:
         c.unlink(missing_ok=True)
+    st = results[0][3]
     log.info(f"  motion engine: {n} frames in {render_s:.1f}s ({n / max(render_s, 1e-6):.1f} fps, {workers} pages), "
              f"background {info.get('bg')}{'' if info.get('webgl') else ' (2D fallback)'}, "
-             f"cuts {', '.join(x for x in info.get('transitions', []) if x)}")
+             f"cuts {', '.join(x for x in info.get('transitions', []) if x)}; per frame (page 1): "
+             f"bg {st['bg']:.0f} ms, scenes {st['scene']:.0f}, overlays {st['over']:.0f}, captions {st['cap']:.0f}, "
+             f"jpeg {st['enc']:.0f}")
     if errors:
         log.warning(f"  motion engine reported {len(errors)} problem(s): {'; '.join(errors)[:600]}")
     return {"frames": n, "seconds": round(render_s, 1), "workers": workers, "errors": errors, "bg": info.get("bg"),
             "webgl": info.get("webgl"), "refs": results[0][2]}
+
+
+def bench(tl: dict, frames: int = 90, pages: tuple[int, ...] = (1, 2, 4)) -> list[dict]:
+    """Frames per second for a few page counts (no encoding), with the engine's per-phase timing."""
+    from playwright.async_api import async_playwright
+    out = []
+
+    async def go():
+        with _Server() as url:
+            tlu = _with_base(tl, url)
+            async with async_playwright() as p:
+                browser = await _launch(p)
+                try:
+                    for k in pages:
+                        pgs = [await _open(browser, url, tlu) for _ in range(k)]
+                        t0 = time.time()
+
+                        async def run(page, a):
+                            for i in range(a, frames, k):
+                                await page.evaluate("i => MOTION.frame(i)", i)
+                        await asyncio.gather(*(run(pg[0], a) for a, pg in enumerate(pgs)))
+                        dt = time.time() - t0
+                        st = await pgs[0][0].evaluate("MOTION.stats()")
+                        out.append({"pages": k, "fps": round(frames / dt, 1), **{x: round(v, 1) for x, v in st.items()}})
+                        for pg in pgs:
+                            await pg[0].close()
+                finally:
+                    await browser.close()
+    asyncio.run(go())
+    return out

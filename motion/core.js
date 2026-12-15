@@ -208,6 +208,8 @@ function bump(x, tau = 0.07) { return x < 0 ? 0 : (x / tau) * Math.exp(1 - x / t
 /* an offscreen canvas */
 function layer(w = W, h = H) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
-  const g = c.getContext('2d');
+  /* willReadFrequently keeps the canvas in CPU memory: each page rasterises on its own core instead of
+     queueing behind the shared (software) GPU process, and toDataURL needs no read-back */
+  const g = c.getContext('2d', { willReadFrequently: true });
   return { c, g };
 }

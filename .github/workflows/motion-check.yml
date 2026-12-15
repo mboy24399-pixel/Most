@@ -54,6 +54,10 @@ jobs:
       - name: Doctor (models, smoke tests)
         run: .venv/bin/python -m shorts doctor
 
+      - name: Engine speed on this runner
+        continue-on-error: true
+        run: .venv/bin/python -m shorts motion-bench --frames 120 --pages 1,2,4
+
       - name: Demo video
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}

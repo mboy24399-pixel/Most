@@ -9,6 +9,7 @@ const MOTION = (() => {
   const E = {
     tl: null, th: null, beats: [], chunks: [], cap: null, recording: false, recorded: [], errors: [],
     main: null, A: null, B: null, bg: null, grain: [], vign: null, imgs: new Map(), punches: [],
+    stats: { n: 0, bg: 0, scene: 0, over: 0, cap: 0, enc: 0 },
   };
   const fam = f => String(f || '').replace(/\.(ttf|otf|woff2?)$/i, '');
   const toHex = c => '#' + hexRgb(c).map(v => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, '0')).join('');
@@ -67,7 +68,7 @@ const MOTION = (() => {
     E.chunks = buildChunks(tl.captions.tokens || [], E.cap.maxWords);
     E.punches = (tl.captions.tokens || []).filter(t => t.emphasis).map(t => t.start);
     E.bg = new Background(E.th, tl.bgStyle || pick(r, BG_STYLES), tl.seed || 1);
-    E.main = layer(); E.A = layer(); E.B = layer(); E.S = layer(); E.BG = layer();
+    E.main = layer(); E.A = layer(); E.B = layer(); E.S = layer(); E.BG = layer(); E.bgCPU = layer(540, 960);
     E.grain = [0, 1, 2].map(k => {
       const L = layer(360, 640), img = L.g.createImageData(360, 640), rr2 = rng((tl.seed || 1) + k * 101);
       for (let i = 0; i < img.data.length; i += 4) { const v = 110 + rr2() * 145; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
@@ -137,7 +138,7 @@ const MOTION = (() => {
   }
 
   function blit(g, c, cam, o = {}) {
-    g.save();
+    g.save(); g.imageSmoothingQuality = 'medium';
     g.globalAlpha = o.alpha ?? 1;
     g.translate(W / 2 + cam.x + (o.dx || 0), H / 2 + cam.y + (o.dy || 0));
     g.rotate(cam.rot + (o.rot || 0));
@@ -302,16 +303,24 @@ const MOTION = (() => {
   }
 
   async function frame(i) {
-    const t = i / FPS, g = E.main.g;
+    const t = i / FPS, g = E.main.g, S = E.stats, now = () => performance.now();
+    let t0 = now();
     g.reset();
     const tr = transitionAt(t), cam = camera(t);
     const pulse = tr ? Math.sin(Math.PI * tr.q) : 0;
-    const bgc = E.bg.draw(t, pulse);
-    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    /* the shader background moves slowly: draw it at 15 fps and keep a CPU copy (one GPU read-back) */
+    if (E.bgT === undefined || i - E.bgT >= 2 || i < E.bgT || pulse > 0.01) {
+      const glc = E.bg.draw(t, pulse);
+      E.bgCPU.g.drawImage(glc, 0, 0);
+      E.bgT = i;
+    }
+    const bgc = E.bgCPU.c;
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'medium';
     const bs = 1.03 + (cam.s - 1) * 0.35, bgg = E.BG.g;
-    bgg.reset(); bgg.imageSmoothingQuality = 'high';
+    bgg.reset(); bgg.imageSmoothingQuality = 'low';
     bgg.translate(W / 2 + cam.x * 0.3, H / 2 + cam.y * 0.3); bgg.scale(bs, bs); bgg.drawImage(bgc, -W / 2, -H / 2, W, H);
     g.drawImage(E.BG.c, 0, 0);
+    S.bg += now() - t0; t0 = now();
     if (tr) {
       await drawScene(E.A, tr.k - 1, t);
       await drawScene(E.B, tr.k, t);
@@ -320,9 +329,14 @@ const MOTION = (() => {
       await drawScene(E.A, beatAt(t), t);
       blit(g, E.A.c, cam);
     }
+    S.scene += now() - t0; t0 = now();
     overlays(g, t, tr);
+    S.over += now() - t0; t0 = now();
     drawCaptions(g, t);
-    return E.main.c.toDataURL('image/jpeg', 0.93);
+    S.cap += now() - t0; t0 = now();
+    const url = E.main.c.toDataURL('image/jpeg', 0.93);
+    S.enc += now() - t0; S.n++;
+    return url;
   }
 
   /* sound cues for the mixer: cuts, entrances, counters, typing, stamps */
@@ -355,6 +369,7 @@ const MOTION = (() => {
     return E.S.c.toDataURL('image/jpeg', 0.95);
   }
 
-  return { init, frame, events, captionRef, errors: () => E.errors, _E: E };
+  const stats = () => { const S = E.stats, n = Math.max(1, S.n); return { frames: S.n, bg: S.bg / n, scene: S.scene / n, over: S.over / n, cap: S.cap / n, enc: S.enc / n }; };
+  return { init, frame, events, captionRef, stats, errors: () => E.errors, _E: E };
 })();
 window.MOTION = MOTION;

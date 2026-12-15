@@ -33,7 +33,7 @@ VOICES = ["af_heart", "af_bella", "am_michael", "am_fenrir", "am_puck", "bf_emma
 # Every video uses one narrator: a steady voice is part of the page's identity, and af_heart is the
 # clearest Kokoro voice (grade A in Kokoro's VOICES.md; most others are C or C+).
 BRAND_VOICE = "af_heart"
-VOICE_SPEED = 1.1                          # brisk short-form pace (the measured rate at 1.0 was ~2.3 words/s)
+VOICE_SPEED = 1.0                          # af_heart at 1.0 speaks ~2.7 words/s: a brisk short-form pace
 
 GEMINI_API = "https://generativelanguage.googleapis.com/v1beta"
 # Free-tier text models, best first. Used after the live list (see gemini_models) or when it cannot
@@ -188,7 +188,7 @@ SYSTEM = """You write scripts for original 25-35 second vertical explainer video
 text cards, AI voiceover, word-by-word captions). You return one JSON object that matches the schema.
 
 Script rules
-- 5 to 7 beats. 65 to 80 spoken words in total (about 30 seconds). Short sentences, spoken style.
+- 5 to 7 beats. 70 to 85 spoken words in total (about 30 seconds). Short sentences, spoken style.
 - Beat 1 is the hook. It must land in the first two seconds, so keep it to 10 words and make it specific
   and surprising: a concrete fact, a popular belief that turns out to be wrong, or an everyday moment the
   viewer knows. Never open with a greeting, the topic's name, "In this video", or a broad question such
@@ -385,8 +385,8 @@ def build_spec(row: dict, data: dict, preset: str, by: str = CLAUDE_MODEL) -> tu
         except (ValueError, TypeError) as e:
             problems.append(f"beat {i + 1}: {e}")
     words = sum(len(t.spoken) for i, b in enumerate(beats) for t in parse_say(b["say"], i)) if not problems else 0
-    if words and not 55 <= words <= 92:
-        problems.append(f"{words} spoken words; aim for 65-80")
+    if words and not 60 <= words <= 95:
+        problems.append(f"{words} spoken words; aim for 70-85")
     return spec, problems
 
 
@@ -777,7 +777,7 @@ TOPIC_SYSTEM = """You choose topics for original 25-35 second faceless explainer
 cards, AI voiceover, word-by-word captions) for an English-speaking audience, mainly in the US, UK, \
 Canada and Australia. Return one JSON object: {"topics": [{"topic": "...", "angle": "..."}]}.
 
-A good topic is one clear idea with a surprising hook that can be explained in about 75 spoken words
+A good topic is one clear idea with a surprising hook that can be explained in about 80 spoken words
 with well-established, checkable facts, and that stays true for years.
 - topic: a plain title, at most 70 characters.
 - angle: one sentence for the scriptwriter: the hook and the takeaway.

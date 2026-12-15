@@ -2,7 +2,7 @@
   "slug": "motion-demo",
   "title": "Why AI chatbots make things up",
   "series": "AI explained",
-  "voice": {"engine": "kokoro", "name": "af_heart", "speed": 1.1, "lang": "en-us"},
+  "voice": {"engine": "kokoro", "name": "af_heart", "speed": 1.0, "lang": "en-us"},
   "beats": [
     {"say": "Ask a chatbot who first walked on Mars, and it might *name* someone.",
      "card": {"type": "title", "kicker": "AI CHATBOTS", "headline": "WHO WALKED\nON MARS?", "strike": "AI checks facts"}},
