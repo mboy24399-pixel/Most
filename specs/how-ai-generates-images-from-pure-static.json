@@ -1,0 +1,225 @@
+{
+  "slug": "how-ai-generates-images-from-pure-static",
+  "title": "How AI Generates Images from Pure Static",
+  "series": "AI Explained",
+  "voice": {
+    "engine": "kokoro",
+    "name": "am_michael",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "beats": [
+    {
+      "say": "How does AI turn *pure* static into a detailed photo?",
+      "card": {
+        "type": "title",
+        "kicker": "DIFFUSION MODELS",
+        "headline": "STATIC TO\nPICTURES",
+        "sub": "How AI creates images",
+        "strike": "Blank canvas"
+      }
+    },
+    {
+      "say": "During training, engineers take a clear photo of something like a cat and add random *noise* until it becomes pure static.",
+      "card": {
+        "type": "pairs",
+        "title": "NOISE PROCESS",
+        "items": [
+          {
+            "from": "Clear Photo",
+            "to": "Mild Noise",
+            "cue": "clear",
+            "to_cue": "photo"
+          },
+          {
+            "from": "Mild Noise",
+            "to": "Heavy Noise",
+            "cue": "random",
+            "to_cue": "noise"
+          },
+          {
+            "from": "Heavy Noise",
+            "to": "Pure Static",
+            "cue": "pure",
+            "to_cue": "static"
+          }
+        ]
+      }
+    },
+    {
+      "say": "The AI learns to predict exactly how much static was added at each tiny *step*.",
+      "card": {
+        "type": "equation",
+        "kicker": "STEP BY STEP",
+        "parts": [
+          {
+            "text": "Noise",
+            "label": "Input",
+            "accent": false,
+            "cue": "predict"
+          },
+          {
+            "text": "-",
+            "label": "Subtract",
+            "accent": true,
+            "cue": "predict"
+          },
+          {
+            "text": "AI",
+            "label": "Predictor",
+            "accent": false,
+            "cue": "added"
+          },
+          {
+            "text": "=",
+            "label": "Result",
+            "accent": false,
+            "cue": "step"
+          }
+        ],
+        "note": "Reversing the noise process"
+      }
+    },
+    {
+      "say": "When you prompt it, the AI starts with a grid of completely random, *unfiltered* noise.",
+      "card": {
+        "type": "grid",
+        "title": "STARTING POINT",
+        "cols": 5,
+        "rows": 5,
+        "fill": 25,
+        "label": "Pure random noise"
+      }
+    },
+    {
+      "say": "Step by step, it subtracts predicted static, slowly revealing textures, shapes, and final *details*.",
+      "card": {
+        "type": "bars",
+        "title": "DENOISING PROGRESS",
+        "items": [
+          {
+            "label": "Start",
+            "value": 10,
+            "display": "10%",
+            "cue": "subtracts"
+          },
+          {
+            "label": "Midway",
+            "value": 50,
+            "display": "50%",
+            "cue": "revealing"
+          },
+          {
+            "label": "Final",
+            "value": 100,
+            "display": "100%",
+            "cue": "details"
+          }
+        ],
+        "note": "Iterative noise removal"
+      }
+    },
+    {
+      "say": "So AI art isn't painting on a blank canvas; it's *sculpting* an image out of static.",
+      "card": {
+        "type": "ring",
+        "kicker": "THE RESULT",
+        "value": "100%",
+        "label": "SCULPTED",
+        "sub": "Carved from static",
+        "sweep": 1.0
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#0E1319",
+      "bg_bottom": "#1B2430",
+      "accent": "#7CC4FF",
+      "text": "#F4F7FB",
+      "muted": "#94A2B4",
+      "font_head": "Anton-Regular.ttf",
+      "font_body": "Montserrat-SemiBold.ttf",
+      "pattern": "lines",
+      "panel": "glass",
+      "header": "plain",
+      "radius": 26,
+      "glows": 2
+    },
+    "captions": {
+      "font": "Poppins-ExtraBold.ttf",
+      "size": 80,
+      "mode": "pop",
+      "max_words": 2,
+      "y": 1370,
+      "upper": true,
+      "progress": {
+        "y": 0,
+        "h": 8
+      }
+    },
+    "music": {
+      "key": "E",
+      "bpm": 72,
+      "progression": [
+        [
+          0,
+          "add9"
+        ],
+        [
+          5,
+          "maj7"
+        ],
+        [
+          9,
+          "min7"
+        ],
+        [
+          7,
+          "sus2"
+        ]
+      ],
+      "plucks": false,
+      "brightness": 0.65,
+      "cutoff": 3200,
+      "reverb": 3.6,
+      "wet": 0.45
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "pull",
+    "beat_gap": 0.3
+  },
+  "post": {
+    "title": "How AI Generates Images from Pure Static",
+    "description": "Modern image generators like Stable Diffusion don't draw on a blank canvas. They start with a screen full of pure visual static and systematically carve out an image by removing noise step by step.",
+    "hashtags": [
+      "#shorts",
+      "#ai",
+      "#tech",
+      "#explained",
+      "#diffusionmodels",
+      "#techtok"
+    ],
+    "sources": [
+      "Denoising diffusion probabilistic models (DDPM) work by learning to reverse a gradual noise addition process (Ho et al., 2020).",
+      "Image generation starts with pure Gaussian noise and iteratively subtracts predicted noise at each step until a clear visual image emerges."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3.6-flash",
+    "at": "2026-12-15 07:37:09",
+    "preset": "slate-sky",
+    "review": "required",
+    "fact_check": "passed"
+  }
+}

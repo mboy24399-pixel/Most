@@ -1,0 +1,277 @@
+{
+  "slug": "why-ai-chatbots-make-things-up",
+  "title": "Why AI Chatbots Make Things Up",
+  "series": "Tech Explained",
+  "voice": {
+    "engine": "kokoro",
+    "name": "bm_george",
+    "speed": 1.0,
+    "lang": "en-gb"
+  },
+  "beats": [
+    {
+      "say": "Why do [AI|A I] chatbots lie with such *absolute* confidence?",
+      "card": {
+        "type": "title",
+        "kicker": "LARGE LANGUAGE MODELS",
+        "headline": "WHY AI\nLIES",
+        "sub": "Confident, but completely wrong",
+        "strike": "AI knows facts"
+      }
+    },
+    {
+      "say": "It is not trying to deceive you. A chatbot simply cannot *understand* facts.",
+      "card": {
+        "type": "pairs",
+        "title": "BEHIND THE SCREEN",
+        "items": [
+          {
+            "from": "Understands reality",
+            "to": "Predicts text",
+            "cue": "deceive",
+            "to_cue": "understand"
+          },
+          {
+            "from": "Knows truth",
+            "to": "Matches patterns",
+            "cue": "chatbot",
+            "to_cue": "facts"
+          }
+        ]
+      }
+    },
+    {
+      "say": "Large language models are essentially autocomplete on *steroids*, trained on massive libraries of text.",
+      "card": {
+        "type": "equation",
+        "kicker": "HOW IT WORKS",
+        "parts": [
+          {
+            "text": "PROMPT",
+            "label": "Your input",
+            "accent": false,
+            "cue": "autocomplete"
+          },
+          {
+            "text": "+",
+            "accent": false,
+            "cue": "steroids"
+          },
+          {
+            "text": "DATA",
+            "label": "Billions of texts",
+            "accent": false,
+            "cue": "massive"
+          },
+          {
+            "text": "=",
+            "accent": false,
+            "cue": "libraries"
+          },
+          {
+            "text": "NEXT WORD",
+            "label": "Best match",
+            "accent": true,
+            "cue": "text"
+          }
+        ],
+        "note": "Pattern matching, not reasoning"
+      }
+    },
+    {
+      "say": "Given your prompt, the model calculates mathematical probabilities for whichever word should come *next*.",
+      "card": {
+        "type": "bars",
+        "title": "NEXT-TOKEN ODDS",
+        "items": [
+          {
+            "label": "Word A",
+            "value": 72,
+            "display": "72%",
+            "cue": "calculates"
+          },
+          {
+            "label": "Word B",
+            "value": 18,
+            "display": "18%",
+            "cue": "probabilities"
+          },
+          {
+            "label": "Word C",
+            "value": 10,
+            "display": "10%",
+            "cue": "next"
+          }
+        ],
+        "note": "Model chooses by probability"
+      }
+    },
+    {
+      "say": "It prioritizes what sounds natural over what is true, generating plausible fiction called a *hallucination*.",
+      "card": {
+        "type": "alert",
+        "kicker": "KNOWN FAILURE MODE",
+        "value": "FICTION",
+        "label": "AI hallucination",
+        "sub": "Plausible, but completely made up",
+        "cue": "hallucination"
+      }
+    },
+    {
+      "say": "Because it optimizes for fluency, incorrect answers look just as polished as *accurate* ones.",
+      "card": {
+        "type": "compare",
+        "left": {
+          "title": "FLUENCY",
+          "rows": [
+            {
+              "text": "Smooth grammar",
+              "good": true
+            },
+            {
+              "text": "High confidence",
+              "good": true
+            }
+          ]
+        },
+        "right": {
+          "title": "ACCURACY",
+          "rows": [
+            {
+              "text": "Real world truth",
+              "good": true
+            },
+            {
+              "text": "Fact verification",
+              "good": false
+            }
+          ]
+        },
+        "verdict": "Fluency does not mean truth"
+      }
+    },
+    {
+      "say": "Treat chatbots as creative drafting tools, but *always* verify factual claims with primary sources.",
+      "card": {
+        "type": "list",
+        "title": "SAFE USAGE",
+        "items": [
+          {
+            "text": "Use for drafting",
+            "strike": false,
+            "cue": "drafting"
+          },
+          {
+            "text": "Use for summarizing",
+            "strike": false,
+            "cue": "tools"
+          },
+          {
+            "text": "Verify all claims",
+            "strike": false,
+            "cue": "verify"
+          }
+        ],
+        "footer": "Always check primary sources"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#160B1E",
+      "bg_bottom": "#2A1433",
+      "accent": "#FF7A6B",
+      "text": "#FFF5F2",
+      "muted": "#B79DB5",
+      "font_head": "Montserrat-Black.ttf",
+      "font_body": "Poppins-SemiBold.ttf",
+      "pattern": "arcs",
+      "panel": "glass",
+      "header": "pill",
+      "radius": 30,
+      "glows": 3
+    },
+    "captions": {
+      "font": "Poppins-Black.ttf",
+      "size": 78,
+      "mode": "box",
+      "max_words": 2,
+      "y": 1380,
+      "upper": true
+    },
+    "music": {
+      "key": "F",
+      "bpm": 80,
+      "progression": [
+        [
+          0,
+          "maj9"
+        ],
+        [
+          9,
+          "min9"
+        ],
+        [
+          5,
+          "6"
+        ],
+        [
+          7,
+          "sus4"
+        ]
+      ],
+      "plucks": true,
+      "pluck_density": 0.55,
+      "pattern": [
+        0,
+        2,
+        3,
+        1,
+        2,
+        0,
+        1,
+        3
+      ],
+      "brightness": 0.55,
+      "cutoff": 2800,
+      "reverb": 3.0,
+      "wet": 0.38
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "breathe",
+    "beat_gap": 0.3
+  },
+  "post": {
+    "title": "Why AI Chatbots Make Things Up",
+    "description": "Large language models do not check facts; they predict the most statistically probable next word in a sequence. Because fluent grammar sounds authoritative, their made-up answers often seem completely convincing.",
+    "hashtags": [
+      "#ai",
+      "#techtok",
+      "#chatgpt",
+      "#llm",
+      "#shorts"
+    ],
+    "sources": [
+      "Large language models generate text via autoregressive next-token prediction over learned probability distributions (Vaswani et al., 2017).",
+      "AI hallucinations occur because models optimize for linguistic plausibility and coherence rather than factual verification.",
+      "Standard LLM architectures lack native ground-truth verification mechanisms unless augmented by external retrieval (RAG)."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3.8-flash",
+    "at": "2026-12-15 07:26:26",
+    "preset": "plum-coral",
+    "review": "required",
+    "fact_check": "passed"
+  }
+}
