@@ -1,0 +1,245 @@
+{
+  "slug": "noise-cancelling",
+  "title": "How Noise-Cancelling Headphones Actually Work",
+  "series": "How It Works",
+  "voice": {
+    "engine": "kokoro",
+    "name": "am_michael",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "beats": [
+    {
+      "say": "Can you erase sound by playing *more* sound?",
+      "card": {
+        "type": "title",
+        "kicker": "ACOUSTICS",
+        "headline": "Can Sound\nErase Sound?",
+        "sub": "How ANC works"
+      }
+    },
+    {
+      "say": "Active noise-cancelling headphones do not just block sound. They constantly *create* opposing waves.",
+      "card": {
+        "type": "pairs",
+        "title": "THE ANC SECRET",
+        "items": [
+          {
+            "from": "Block outside sound",
+            "to": "Create opposing sound",
+            "cue": "block",
+            "to_cue": "create"
+          },
+          {
+            "from": "Passive barrier",
+            "to": "Active anti-waves",
+            "cue": "sound",
+            "to_cue": "waves"
+          }
+        ]
+      }
+    },
+    {
+      "say": "Every sound wave travels through air as alternating high and low *pressure* peaks.",
+      "card": {
+        "type": "list",
+        "title": "SOUND ANATOMY",
+        "items": [
+          {
+            "text": "High pressure crests",
+            "strike": false,
+            "cue": "high"
+          },
+          {
+            "text": "Low pressure troughs",
+            "strike": false,
+            "cue": "low"
+          }
+        ],
+        "footer": "Waves of vibrating air pressure"
+      }
+    },
+    {
+      "say": "An outward-facing microphone samples ambient noise and calculates an exact *inverted* duplicate.",
+      "card": {
+        "type": "equation",
+        "kicker": "DESTRUCTIVE INTERFERENCE",
+        "parts": [
+          {
+            "text": "NOISE",
+            "label": "incoming",
+            "accent": false,
+            "cue": "ambient"
+          },
+          {
+            "text": "+",
+            "accent": false,
+            "cue": "calculates"
+          },
+          {
+            "text": "ANTI-NOISE",
+            "label": "inverted",
+            "accent": true,
+            "cue": "inverted"
+          },
+          {
+            "text": "=",
+            "accent": false,
+            "cue": "duplicate"
+          },
+          {
+            "text": "0",
+            "label": "silence",
+            "accent": true
+          }
+        ],
+        "note": "Mirroring peaks and troughs"
+      }
+    },
+    {
+      "say": "Internal speakers broadcast that anti-wave [180°|one hundred eighty degrees] out of *phase* with the original.",
+      "card": {
+        "type": "stat",
+        "kicker": "PHASE SHIFT",
+        "value": "180°",
+        "label": "OUT OF PHASE",
+        "sub": "Opposite wave sent to ear",
+        "cue": "phase"
+      }
+    },
+    {
+      "say": "When crest meets trough, destructive interference cancels both, slashing *drone* by up to [90%|ninety percent].",
+      "card": {
+        "type": "ring",
+        "kicker": "NOISE REDUCTION",
+        "value": "-90%",
+        "label": "LOW FREQUENCIES",
+        "sub": "Jet engines and transit hums",
+        "sweep": 0.9
+      }
+    },
+    {
+      "say": "Next time you fly, remember: you are not hearing silence, you are hearing two sounds *colliding*.",
+      "card": {
+        "type": "compare",
+        "left": {
+          "title": "Steady Hum",
+          "rows": [
+            {
+              "text": "Predictable wave",
+              "good": true
+            },
+            {
+              "text": "Cancelled easily",
+              "good": true
+            }
+          ]
+        },
+        "right": {
+          "title": "Sudden Voice",
+          "rows": [
+            {
+              "text": "Fast transient",
+              "good": false
+            },
+            {
+              "text": "Slips through",
+              "good": false
+            }
+          ]
+        },
+        "winner": "left",
+        "verdict": "Predictability wins"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#0E1319",
+      "bg_bottom": "#1B2430",
+      "accent": "#7CC4FF",
+      "text": "#F4F7FB",
+      "muted": "#94A2B4",
+      "font_head": "Anton-Regular.ttf",
+      "font_body": "Montserrat-SemiBold.ttf",
+      "pattern": "lines",
+      "panel": "glass",
+      "header": "plain",
+      "radius": 26,
+      "glows": 2
+    },
+    "captions": {
+      "font": "Poppins-ExtraBold.ttf",
+      "size": 80,
+      "mode": "pop",
+      "max_words": 2,
+      "y": 1370,
+      "upper": true,
+      "progress": {
+        "y": 0,
+        "h": 8
+      }
+    },
+    "music": {
+      "key": "E",
+      "bpm": 72,
+      "progression": [
+        [
+          0,
+          "add9"
+        ],
+        [
+          5,
+          "maj7"
+        ],
+        [
+          9,
+          "min7"
+        ],
+        [
+          7,
+          "sus2"
+        ]
+      ],
+      "plucks": false,
+      "brightness": 0.65,
+      "cutoff": 3200,
+      "reverb": 3.6,
+      "wet": 0.45
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "pull",
+    "beat_gap": 0.3
+  },
+  "post": {
+    "title": "How Noise-Cancelling Headphones Actually Work",
+    "description": "Active noise cancellation doesn't block incoming noise—it fights sound with sound. By generating an exact anti-phase replica of ambient rumble, headphones wipe out background drone using destructive interference.",
+    "hashtags": [
+      "#science",
+      "#headphones",
+      "#techexplained",
+      "#physics",
+      "#shorts"
+    ],
+    "sources": [
+      "180 degrees out of phase: Phase inversion (anti-phase) inverts crests into troughs for destructive interference.",
+      "90% noise reduction: Consumer ANC headphones routinely achieve 20 dB reduction in low frequencies (100-500 Hz), which corresponds to a 90% reduction in sound pressure level."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3.8-flash",
+    "at": "2026-12-15 05:58:55",
+    "preset": "slate-sky",
+    "review": "required"
+  }
+}

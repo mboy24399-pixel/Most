@@ -1,0 +1,250 @@
+{
+  "slug": "compound-curve",
+  "title": "Why Compounding Feels Slow, Then Sudden",
+  "series": "Mental Models",
+  "voice": {
+    "engine": "kokoro",
+    "name": "am_michael",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "beats": [
+    {
+      "say": "Why does compound growth feel like nothing is happening for *years*?",
+      "card": {
+        "type": "title",
+        "kicker": "EXPONENTIAL CURVE",
+        "headline": "SLOW,\nTHEN SUDDEN",
+        "sub": "Why compounding feels broken",
+        "strike": "Steady progress"
+      }
+    },
+    {
+      "say": "Our brains evolved to expect linear results, where equal effort brings equal reward every season.",
+      "card": {
+        "type": "compare",
+        "left": {
+          "title": "LINEAR MIND",
+          "rows": [
+            {
+              "text": "effort equals output",
+              "good": false
+            },
+            {
+              "text": "flat addition",
+              "good": false
+            }
+          ]
+        },
+        "right": {
+          "title": "EXPONENTIAL",
+          "rows": [
+            {
+              "text": "gains earn gains",
+              "good": true
+            },
+            {
+              "text": "accelerating base",
+              "good": true
+            }
+          ]
+        },
+        "winner": "right",
+        "verdict": "snowball effect"
+      }
+    },
+    {
+      "say": "Compounding is geometric. Your returns do not just grow; the gains themselves generate new gains.",
+      "card": {
+        "type": "pairs",
+        "title": "GROWTH SHIFT",
+        "items": [
+          {
+            "from": "Linear addition",
+            "to": "Compound scale",
+            "cue": "geometric",
+            "to_cue": "returns"
+          },
+          {
+            "from": "Flat baseline",
+            "to": "Snowball effect",
+            "cue": "generate",
+            "to_cue": "gains"
+          }
+        ]
+      }
+    },
+    {
+      "say": "Suppose an initial [$10K|ten thousand dollars] doubles every decade over [30|thirty] years.",
+      "card": {
+        "type": "bars",
+        "title": "COMPOUNDING $10K",
+        "items": [
+          {
+            "label": "YR 10",
+            "value": 20,
+            "display": "$20K",
+            "cue": "doubles"
+          },
+          {
+            "label": "YR 20",
+            "value": 40,
+            "display": "$40K",
+            "cue": "decade"
+          },
+          {
+            "label": "YR 30",
+            "value": 80,
+            "display": "$80K",
+            "cue": "years"
+          }
+        ],
+        "note": "Doubling every 10 years"
+      }
+    },
+    {
+      "say": "At year twenty, two thirds in, you possess only *half* your ending balance.",
+      "card": {
+        "type": "ring",
+        "kicker": "YEAR 20 OF 30",
+        "value": "50%",
+        "label": "OF TOTAL WEALTH",
+        "sub": "67% of timeline elapsed",
+        "sweep": 0.5
+      }
+    },
+    {
+      "say": "That final stretch creates [$40K|forty thousand dollars], matching the first two decades combined.",
+      "card": {
+        "type": "stat",
+        "kicker": "YEARS 20 TO 30",
+        "value": "+$40K",
+        "label": "DECADE THREE GAIN",
+        "sub": "matches first 20 years",
+        "cue": "combined"
+      }
+    },
+    {
+      "say": "The lesson is simple: do not interrupt the process early. Exponential payoffs belong to the *patient*.",
+      "card": {
+        "type": "list",
+        "title": "THE TAKEAWAY",
+        "items": [
+          {
+            "text": "Early progress feels invisible",
+            "strike": false,
+            "cue": "lesson"
+          },
+          {
+            "text": "Doubling builds at the end",
+            "strike": false,
+            "cue": "early"
+          },
+          {
+            "text": "Protect your time horizon",
+            "strike": false,
+            "cue": "patient"
+          }
+        ],
+        "footer": "Time does the heavy lifting"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#160B1E",
+      "bg_bottom": "#2A1433",
+      "accent": "#FF7A6B",
+      "text": "#FFF5F2",
+      "muted": "#B79DB5",
+      "font_head": "Montserrat-Black.ttf",
+      "font_body": "Poppins-SemiBold.ttf",
+      "pattern": "arcs",
+      "panel": "glass",
+      "header": "pill",
+      "radius": 30,
+      "glows": 3
+    },
+    "captions": {
+      "font": "Poppins-Black.ttf",
+      "size": 78,
+      "mode": "box",
+      "max_words": 2,
+      "y": 1380,
+      "upper": true
+    },
+    "music": {
+      "key": "F",
+      "bpm": 80,
+      "progression": [
+        [
+          0,
+          "maj9"
+        ],
+        [
+          9,
+          "min9"
+        ],
+        [
+          5,
+          "6"
+        ],
+        [
+          7,
+          "sus4"
+        ]
+      ],
+      "plucks": true,
+      "pluck_density": 0.55,
+      "pattern": [
+        0,
+        2,
+        3,
+        1,
+        2,
+        0,
+        1,
+        3
+      ],
+      "brightness": 0.55,
+      "cutoff": 2800,
+      "reverb": 3.0,
+      "wet": 0.38
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "breathe",
+    "beat_gap": 0.3
+  },
+  "post": {
+    "title": "Why Compounding Feels Slow, Then Sudden",
+    "description": "Exponential growth is inherently counterintuitive because human intuition expects linear progress. When an investment doubles every decade, half of all total gains arrive in the final stretch.",
+    "hashtags": [
+      "#shorts",
+      "#personalfinance",
+      "#investing",
+      "#math",
+      "#wealth"
+    ],
+    "sources": [
+      "Doubling sequence: $10,000 at Year 0 doubles to $20,000 (Yr 10), $40,000 (Yr 20), and $80,000 (Yr 30) under a constant ~7.2% annual growth rate.",
+      "At year 20 (66.7% through a 30-year window), the portfolio holds $40,000 out of $80,000 final value, exactly 50%.",
+      "Decade 3 gain: $80,000 - $40,000 = $40,000, which equals the entire cumulative portfolio value generated across the first 20 years."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3.8-flash",
+    "at": "2026-12-15 05:55:18",
+    "preset": "plum-coral",
+    "review": "required"
+  }
+}

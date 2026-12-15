@@ -1,0 +1,227 @@
+{
+  "slug": "battery-heat",
+  "title": "Why Heat Destroys Your Phone Battery",
+  "series": "Tech Explained",
+  "voice": {
+    "engine": "kokoro",
+    "name": "am_michael",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "beats": [
+    {
+      "say": "Is your smartphone feeling unusually *warm* in your hand today?",
+      "card": {
+        "type": "title",
+        "kicker": "BATTERY HEALTH",
+        "headline": "WHY HEAT\nKILLS IT",
+        "sub": "The hidden chemical trap",
+        "strike": "Cold is the worst enemy"
+      }
+    },
+    {
+      "say": "Inside a lithium ion battery, tiny ions *move* back and forth between electrodes to store and deliver energy.",
+      "card": {
+        "type": "pairs",
+        "title": "BATTERY STATE",
+        "items": [
+          {
+            "from": "Charging",
+            "to": "Ions to Anode",
+            "cue": "move",
+            "to_cue": "store"
+          },
+          {
+            "from": "Discharging",
+            "to": "Ions to Cathode",
+            "cue": "deliver",
+            "to_cue": "energy"
+          }
+        ]
+      }
+    },
+    {
+      "say": "Heat acts as an accelerator, speeding up unwanted *side* reactions that breakdown the liquid electrolyte inside.",
+      "card": {
+        "type": "alert",
+        "kicker": "CHEMICAL IMPACT",
+        "value": "HEAT",
+        "label": "ACCELERATES DAMAGE",
+        "sub": "Electrolyte breakdown",
+        "cue": "side"
+      }
+    },
+    {
+      "say": "Exposing your phone to temperatures above [95°F|ninety five degrees Fahrenheit] permanently reduces its total energy *storage*.",
+      "card": {
+        "type": "stat",
+        "kicker": "DANGER ZONE",
+        "value": "95°F",
+        "label": "THRESHOLD",
+        "sub": "Permanent capacity loss",
+        "cue": "storage"
+      }
+    },
+    {
+      "say": "Fast charging while playing games or leaving your phone in direct sunlight creates a *thermal* double whammy.",
+      "card": {
+        "type": "compare",
+        "left": {
+          "title": "Cool Use",
+          "rows": [
+            {
+              "text": "Standard charge",
+              "good": true
+            },
+            {
+              "text": "Ambient room temp",
+              "good": true
+            }
+          ]
+        },
+        "right": {
+          "title": "Hot Use",
+          "rows": [
+            {
+              "text": "Fast charge + gaming",
+              "good": false
+            },
+            {
+              "text": "Direct sun heat",
+              "good": false
+            }
+          ]
+        },
+        "winner": "left",
+        "verdict": "Cool stays healthy longer"
+      }
+    },
+    {
+      "say": "To save your battery, take off thick phone cases during fast charging and never *leave* it in a hot car.",
+      "card": {
+        "type": "list",
+        "title": "PROTECT YOUR BATTERY",
+        "items": [
+          {
+            "text": "Remove case when charging",
+            "strike": false,
+            "cue": "charging"
+          },
+          {
+            "text": "Keep out of hot cars",
+            "strike": false,
+            "cue": "car"
+          },
+          {
+            "text": "Avoid sun while charging",
+            "strike": false
+          }
+        ],
+        "footer": "Keep it cool to last longer"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#121212",
+      "bg_bottom": "#211C15",
+      "accent": "#FFB23F",
+      "text": "#FAF7F2",
+      "muted": "#A8A194",
+      "font_head": "ArchivoBlack-Regular.ttf",
+      "font_body": "Poppins-SemiBold.ttf",
+      "pattern": "lines",
+      "panel": "stripe",
+      "panel_alpha": 0.07,
+      "header": "solid",
+      "radius": 18,
+      "glows": 2,
+      "glow": false
+    },
+    "captions": {
+      "font": "Poppins-Black.ttf",
+      "size": 76,
+      "mode": "color",
+      "max_words": 3,
+      "y": 1400,
+      "upper": true,
+      "progress": {
+        "y": 0,
+        "h": 10
+      }
+    },
+    "music": {
+      "key": "A",
+      "bpm": 100,
+      "progression": [
+        [
+          0,
+          "min7"
+        ],
+        [
+          8,
+          "maj7"
+        ],
+        [
+          3,
+          "maj"
+        ],
+        [
+          10,
+          "sus2"
+        ]
+      ],
+      "plucks": true,
+      "pluck_density": 0.85,
+      "pattern": [
+        0,
+        1,
+        2,
+        1,
+        3,
+        2,
+        1,
+        2
+      ],
+      "brightness": 0.45,
+      "cutoff": 2200,
+      "reverb": 2.2,
+      "wet": 0.3
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "pull",
+    "beat_gap": 0.3
+  },
+  "post": {
+    "title": "Why Heat Destroys Your Phone Battery",
+    "description": "Ever wondered why your phone gets hot and dies faster? Lithium-ion batteries rely on delicate chemical reactions that degrade permanently under high heat. Here is why heat damages your battery and how to protect it.",
+    "hashtags": [
+      "#shorts",
+      "#tech",
+      "#battery",
+      "#smartphone",
+      "#gadgets"
+    ],
+    "sources": [
+      "Lithium-ion batteries operate via lithium ion movement between cathode and anode during charge/discharge cycles.",
+      "Heat speeds up parasitic chemical reactions including solid electrolyte interphase (SEI) growth and electrolyte degradation.",
+      "Major smartphone manufacturers (like Apple and Samsung) state 35°C (95°F) is the upper ambient temperature threshold before permanent battery capacity loss occurs."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3.6-flash",
+    "at": "2026-12-15 06:06:22",
+    "preset": "charcoal-amber",
+    "review": "required"
+  }
+}
