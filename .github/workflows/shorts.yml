@@ -1,17 +1,25 @@
-# Makes the next 3 videos from topics.csv three times a day and uploads them to Google Drive for
-# human review. It never posts anywhere. Videos are NOT uploaded as workflow artifacts (on a public
-# repository anyone could download them before review); only logs are.
+# Makes the next videos from topics.csv once a day and hands them to you as a zip: open
+# Actions > the latest "shorts" run > Artifacts > reels-YYYYMMDD-runN (each .mp4 with its caption
+# .txt). It never posts anywhere.
 #
 # Settings (repository Settings > Secrets and variables > Actions):
-#   secret   RCLONE_CONF        contents of an rclone.conf that has your Drive remote (see README)
-#   variable DRIVE_DEST         e.g. gdrive:Shorts/review
+#   secret   GEMINI_API_KEY     free key from Google AI Studio: writes each script and keeps
+#                               topics.csv stocked with new topics, so the daily run never runs dry
+#   variable VIDEOS_PER_DAY     optional, default 3
+#   variable TOPIC_THEMES       optional: themes for new topics, e.g. "AI tools; money math; space"
+#   secret   RCLONE_CONF        optional: also upload to Google Drive (see README)
+#   variable DRIVE_DEST         optional: the Drive folder for that upload, e.g. gdrive:Shorts/review
 #   variable TOPICS_SHEET_URL   optional: Google Sheet "publish to web" CSV link with a `topic` column
-#   secret   ANTHROPIC_API_KEY  optional: lets the pipeline write scripts for rows that have no spec
+#   secret   ANTHROPIC_API_KEY  optional, paid alternative to Gemini for the script writer
+#
+# The zip is a workflow artifact. On a PUBLIC repository anyone signed in to GitHub can download it
+# and the scripts in specs/ are public too; make the repository private if that matters (private
+# repositories have a monthly quota of free Actions minutes and 500 MB of artifact storage).
 name: shorts
 
 on:
   schedule:
-    - cron: "17 6,13,20 * * *"     # 06:17, 13:17, 20:17 UTC
+    - cron: "17 1 * * *"           # once a day at 01:17 UTC (06:47 in India)
   workflow_dispatch:
     inputs:
       count:
@@ -31,6 +39,9 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+
+      - name: Date
+        run: echo "DATE=$(date -u +%Y%m%d)" >> "$GITHUB_ENV"
 
       - uses: actions/setup-python@v5
         with:
@@ -53,7 +64,7 @@ jobs:
           python -m venv .venv
           .venv/bin/pip install --disable-pip-version-check -q -r requirements.txt
 
-      - name: rclone config from secret
+      - name: rclone config from secret (optional Drive upload)
         env:
           RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
         run: |
@@ -63,7 +74,7 @@ jobs:
             chmod 600 "$RUNNER_TEMP/rclone/rclone.conf"
             echo "RCLONE_CONFIG=$RUNNER_TEMP/rclone/rclone.conf" >> "$GITHUB_ENV"
           else
-            echo "::warning::RCLONE_CONF secret not set - videos will be made but not uploaded"
+            echo "::notice::No RCLONE_CONF secret - the videos go to this run's zip only (no Drive upload)"
           fi
 
       - name: Doctor (install fallbacks, download models, smoke tests)
@@ -71,13 +82,27 @@ jobs:
           DRIVE_DEST: ${{ vars.DRIVE_DEST }}
         run: .venv/bin/python -m shorts doctor
 
-      - name: Produce and upload
+      - name: Produce
         env:
-          COUNT: ${{ inputs.count || '3' }}
+          COUNT: ${{ inputs.count || vars.VIDEOS_PER_DAY || '3' }}
           DRIVE_DEST: ${{ vars.DRIVE_DEST }}
           TOPICS_SHEET_URL: ${{ vars.TOPICS_SHEET_URL }}
+          TOPIC_THEMES: ${{ vars.TOPIC_THEMES }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: .venv/bin/python -m shorts batch --count "$COUNT"
+        run: .venv/bin/python -m shorts batch --count "$COUNT" --date "$DATE"
+
+      - name: Videos zip (download it from this run's Artifacts)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reels-${{ env.DATE }}-run${{ github.run_number }}
+          path: |
+            output/**/*.mp4
+            output/**/*.txt
+          if-no-files-found: warn
+          retention-days: 7
+          compression-level: 0
 
       - name: Save queue state
         if: always()
@@ -89,6 +114,23 @@ jobs:
             git commit -m "Update topics queue [skip ci]"
             for i in 1 2 3 4; do git push && break; sleep $((i * 5)); git pull --rebase; done
           fi
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Reels for $DATE"
+            if ls output/*/*.mp4 >/dev/null 2>&1; then
+              echo "Download them under **Artifacts** at the bottom of this page:"
+              echo "\`reels-$DATE-run${{ github.run_number }}\` is a zip with each video and its caption .txt."
+              echo "Check the fact notes in each .txt and turn on the platform's AI label before posting."
+              echo
+              ls -1 output/*/*.mp4 | sed 's|.*/|- |'
+            else
+              echo "No new videos this run. Open the **Produce** step log to see why"
+              echo "(usually: the GEMINI_API_KEY secret is missing, or the free daily quota is used up)."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Logs
         if: always()

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import csv
 import io
+import re
 import time
 import urllib.request
 from pathlib import Path
@@ -18,6 +19,38 @@ from pathlib import Path
 from .util import TOPICS, log
 
 FIELDS = ["id", "topic", "slug", "spec", "status", "updated", "output", "drive", "notes"]
+_SLUG = re.compile(r"[^a-z0-9]+")
+
+
+def slugify(topic: str) -> str:
+    return _SLUG.sub("-", topic.lower()).strip("-")[:40].strip("-") or "video"
+
+
+def add_topics(rows: list[dict], items: list[dict], taken_slugs: set[str] | None = None) -> int:
+    """Append new topics ({"topic", optional "angle"}) as waiting rows; returns how many were added.
+
+    The angle goes in `notes`, where the script writer reads it. Duplicate topics are skipped and
+    slugs are made unique against the queue and existing spec files."""
+    next_id = max([int(r["id"]) for r in rows if str(r.get("id", "")).isdigit()] or [0]) + 1
+    slugs = {r["slug"] for r in rows if r.get("slug")} | set(taken_slugs or ())
+    topics = {r["topic"].strip().lower() for r in rows}
+    added = 0
+    for item in items:
+        topic = " ".join(str(item.get("topic", "")).split())
+        if not topic or topic.lower() in topics:
+            continue
+        base = slugify(topic)
+        slug, k = base, 2
+        while slug in slugs:
+            slug, k = f"{base}-{k}", k + 1
+        row = {f: "" for f in FIELDS}
+        row.update({"id": str(next_id), "topic": topic, "slug": slug, "notes": str(item.get("angle", ""))[:300]})
+        rows.append(row)
+        slugs.add(slug)
+        topics.add(topic.lower())
+        next_id += 1
+        added += 1
+    return added
 
 
 def load(path: Path = TOPICS) -> list[dict]:

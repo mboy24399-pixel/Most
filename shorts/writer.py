@@ -1,10 +1,14 @@
-"""Optional script writer: turns a topics.csv row with no spec into specs/<slug>.json.
+"""Script writer: turns a topics.csv row with no spec into specs/<slug>.json, and keeps the
+queue stocked with new topics.
 
-It is OFF unless Anthropic credentials are present (ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN or an
-`ant auth login` profile) and SCRIPT_WRITER is not "none". It is a paid API, so it never runs by
-surprise: without it, rows lacking a spec are marked needs_script and skipped.
+Providers (SCRIPT_WRITER=auto, the default, uses the first one that is configured):
+  gemini  Google Gemini API on its FREE tier: set GEMINI_API_KEY (a free key from Google AI Studio).
+          The best free Flash model is picked from the live model list, falling back to Flash-Lite
+          when a model's free daily quota is used up.
+  claude  Anthropic API (paid): ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN or an `ant auth login` profile.
+  none    SCRIPT_WRITER=none: rows lacking a spec are marked needs_script and skipped.
 
-Claude writes only the content (beats, card text, post copy, fact notes) through a strict JSON
+The model writes only the content (beats, card text, post copy, fact notes) to a strict JSON
 schema; the look (fonts, colours, music, caption style) comes from a rotating preset so videos
 differ from each other. Every spec is validated before use and tagged "review": "required".
 """
@@ -16,13 +20,27 @@ import json
 import os
 import re
 import time
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 from .spec import norm, parse_say, validate
 from .util import SPECS, log, write_json
 
-MODEL = os.environ.get("SCRIPT_MODEL", "claude-opus-5-5")
+CLAUDE_MODEL = os.environ.get("SCRIPT_MODEL", "claude-opus-5-5")
+MODEL = CLAUDE_MODEL                       # kept for older imports
 VOICES = ["af_heart", "af_bella", "am_michael", "am_fenrir", "am_puck", "bf_emma", "bm_george"]
+
+GEMINI_API = "https://generativelanguage.googleapis.com/v1beta"
+# Free-tier text models, best first. Used after the live list (see gemini_models) or when it cannot
+# be read. Flash has a small free daily quota; Flash-Lite a much larger one.
+GEMINI_MODELS = ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash",
+                 "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash", "gemini-2.5-flash-lite"]
+_NOT_TEXT = re.compile(r"tts|live|image|audio|embed|omni|transcri|decision|robot|computer|native|vision|"
+                       r"nano|veo|imagen|exp", re.I)
+_DECLINED = {"SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "IMAGE_SAFETY"}
+_models_cache: list[str] | None = None
+_dead_models: set[str] = set()             # free quota used up / not available: skipped for the rest of the run
 
 # --------------------------------------------------------------------------- look presets
 _MUSIC = {
@@ -245,16 +263,18 @@ def card_problems(i: int, card: dict, say: str) -> list[str]:
     return bad
 
 
-def build_spec(row: dict, data: dict, preset: str) -> tuple[dict, list[str]]:
+def build_spec(row: dict, data: dict, preset: str, by: str = CLAUDE_MODEL) -> tuple[dict, list[str]]:
     beats = [{"say": b["say"].strip(), "card": _clean(b["card"])} for b in data["beats"]]
+    voice = data.get("voice") if data.get("voice") in VOICES else VOICES[sum(map(ord, row["slug"])) % len(VOICES)]
+    post = data["post"]
     spec = {
-        "slug": row["slug"], "title": data["title"], "series": data["series"],
-        "voice": {"engine": "kokoro", "name": data["voice"], "speed": 1.0,
-                  "lang": "en-gb" if data["voice"].startswith("b") else "en-us"},
+        "slug": row["slug"], "title": data["title"], "series": data.get("series") or "Explained",
+        "voice": {"engine": "kokoro", "name": voice, "speed": 1.0,
+                  "lang": "en-gb" if voice.startswith("b") else "en-us"},
         "beats": beats, "style": style_for(preset),
-        "post": {"title": data["post"]["title"], "description": data["post"]["description"],
-                 "hashtags": data["post"]["hashtags"], "sources": data["post"]["fact_notes"]},
-        "generated": {"by": MODEL, "at": time.strftime("%Y-%m-%d %H:%M:%S"), "preset": preset,
+        "post": {"title": post["title"], "description": post["description"],
+                 "hashtags": post.get("hashtags") or ["#shorts"], "sources": post.get("fact_notes") or []},
+        "generated": {"by": by, "at": time.strftime("%Y-%m-%d %H:%M:%S"), "preset": preset,
                       "review": "required"},
     }
     problems = validate(spec)
@@ -272,17 +292,90 @@ def build_spec(row: dict, data: dict, preset: str) -> tuple[dict, list[str]]:
     return spec, problems
 
 
-# --------------------------------------------------------------------------- API
-def available() -> tuple[bool, str]:
-    if os.environ.get("SCRIPT_WRITER", "auto").lower() == "none":
-        return False, "SCRIPT_WRITER=none"
+# --------------------------------------------------------------------------- providers
+def _gemini_key() -> str:
+    return (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or "").strip()
+
+
+def _claude_ready() -> tuple[bool, str]:
     if importlib.util.find_spec("anthropic") is None:
         return False, "the anthropic package is not installed"
     profile_dir = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "anthropic"
     if not (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")
             or os.environ.get("ANTHROPIC_PROFILE") or profile_dir.is_dir()):
         return False, "no Anthropic credentials (ANTHROPIC_API_KEY or `ant auth login`)"
-    return True, f"Claude ({MODEL})"
+    return True, f"Claude ({CLAUDE_MODEL})"
+
+
+def provider() -> tuple[str | None, str]:
+    """The script writer to use: ("gemini" | "claude" | None, a reason for the log)."""
+    want = os.environ.get("SCRIPT_WRITER", "auto").strip().lower()
+    if want in ("none", "off", "false", "0"):
+        return None, "SCRIPT_WRITER=none"
+    if want in ("auto", "gemini", "google"):
+        if _gemini_key():
+            return "gemini", "Gemini API (free tier)"
+        if want != "auto":
+            return None, "GEMINI_API_KEY is not set (free key: Google AI Studio > Get API key)"
+    ok, why = _claude_ready()
+    if ok and want in ("auto", "claude", "anthropic"):
+        return "claude", why
+    if want in ("claude", "anthropic"):
+        return None, why
+    return None, "no script writer: set GEMINI_API_KEY (free, from Google AI Studio) or Anthropic credentials"
+
+
+def available() -> tuple[bool, str]:
+    name, why = provider()
+    return name is not None, why
+
+
+_MARK = re.compile(r"\s*\[[^\]]*\]\s*$")
+_STATUS_NOTE = re.compile(r"^(no spec|script writer|drive:|in progress)", re.I)
+
+
+def editor_notes(row: dict) -> str:
+    """The row's notes for the writer (e.g. a topic's angle), minus status text the pipeline wrote."""
+    notes = _MARK.sub("", str(row.get("notes", ""))).strip()
+    return "" if not notes or _STATUS_NOTE.match(notes) else notes
+
+
+def _recent_titles(limit: int = 150) -> list[str]:
+    titles: list[str] = []
+    for p in sorted(SPECS.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True)[:limit]:
+        try:
+            titles.append(str(json.loads(p.read_text(encoding="utf-8")).get("title", "")))
+        except (OSError, ValueError):
+            continue
+    return sorted(t for t in titles if t)
+
+
+def _prompt(row: dict) -> str:
+    notes = editor_notes(row)
+    return (f"Topic: {row['topic']}\nSlug: {row['slug']}\n"
+            + (f"Notes from the editor: {notes}\n" if notes else "")
+            + f"Existing videos (do not repeat their angle): {'; '.join(_recent_titles()) or 'none'}\n"
+            "Write the video.")
+
+
+def _json_from(text: str) -> dict:
+    """Parse the JSON object in a model reply (tolerates code fences or text around it)."""
+    t = text.strip()
+    if t.startswith("```"):
+        t = re.sub(r"^```[a-zA-Z]*\s*|\s*```$", "", t).strip()
+    try:
+        data = json.loads(t)
+    except json.JSONDecodeError:
+        i, j = t.find("{"), t.rfind("}")
+        if i < 0 or j <= i:
+            raise
+        data = json.loads(t[i:j + 1])
+    if not isinstance(data, dict):
+        raise ValueError("the reply is not a JSON object")
+    return data
+
+
+# --------------------------------------------------------------------------- Claude (paid)
 
 
 def _ask(client, messages: list[dict]):
@@ -311,17 +404,11 @@ def _ask(client, messages: list[dict]):
         raise RuntimeError("Claude API: network error") from e
 
 
-def write_spec(row: dict, attempts: int = 3) -> Path | None:
-    """Generate, validate and save specs/<slug>.json for a row; None if it never validates."""
+def _write_spec_claude(row: dict, attempts: int = 3) -> Path | None:
     import anthropic
     client = anthropic.Anthropic()
     preset = pick_preset(str(row.get("id", "0")))
-    taken = sorted({json.loads(p.read_text()).get("title", "") for p in SPECS.glob("*.json")})
-    prompt = (f"Topic: {row['topic']}\nSlug: {row['slug']}\n"
-              + (f"Notes from the editor: {row['notes']}\n" if row.get("notes") else "")
-              + f"Existing videos (do not repeat their angle): {'; '.join(taken) or 'none'}\n"
-              "Write the video.")
-    messages: list[dict] = [{"role": "user", "content": prompt}]
+    messages: list[dict] = [{"role": "user", "content": _prompt(row)}]
     for attempt in range(1, attempts + 1):
         resp = _ask(client, messages)
         log.info(f"writer: {row['slug']} attempt {attempt}: stop={resp.stop_reason} "
@@ -351,6 +438,213 @@ def write_spec(row: dict, attempts: int = 3) -> Path | None:
                                {"role": "user", "content": "Fix these problems and return the whole JSON again:\n- "
                                 + "\n- ".join(problems)}]
     return None
+
+
+# --------------------------------------------------------------------------- Gemini (free tier)
+def _gemini_call(path: str, body: dict | None = None, timeout: float = 240) -> dict:
+    req = urllib.request.Request(
+        f"{GEMINI_API}/{path}", data=None if body is None else json.dumps(body).encode("utf-8"),
+        method="GET" if body is None else "POST",
+        headers={"x-goog-api-key": _gemini_key(), "Content-Type": "application/json"})  # key never in the URL
+    with urllib.request.urlopen(req, timeout=timeout) as resp:                          # honours HTTPS_PROXY
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def _gemini_error(e: urllib.error.HTTPError) -> tuple[int, str, str, float, bool]:
+    """(code, status, message, retry-after seconds, daily quota hit) from a Gemini API error."""
+    try:
+        err = json.loads(e.read().decode("utf-8", "replace")).get("error", {})
+    except (ValueError, OSError, AttributeError):
+        err = {}
+    retry, per_day = 0.0, False
+    for d in err.get("details", []) or []:
+        if str(d.get("@type", "")).endswith("RetryInfo"):
+            m = re.match(r"([\d.]+)s", str(d.get("retryDelay", "")))
+            retry = float(m.group(1)) if m else 0.0
+        for v in d.get("violations", []) or []:
+            if "PerDay" in str(v.get("quotaId", "")) or "per_day" in str(v.get("quotaMetric", "")).lower():
+                per_day = True
+    msg = str(err.get("message") or e.reason)
+    if "limit: 0" in msg:
+        per_day = True                                   # this model has no free quota at all
+    return e.code, str(err.get("status", "")), msg, retry, per_day
+
+
+def _version(name: str) -> float:
+    m = re.search(r"gemini-(\d+(?:\.\d+)?)", name)
+    return float(m.group(1)) if m else 0.0
+
+
+def gemini_models() -> list[str]:
+    """Text models to try, best first: $GEMINI_MODEL (comma list) or the live list of Flash models."""
+    global _models_cache
+    if _models_cache is not None:
+        return _models_cache
+    forced = [m.strip() for m in os.environ.get("GEMINI_MODEL", "").split(",") if m.strip()]
+    if forced:
+        _models_cache = forced
+        return forced
+    found: list[str] = []
+    try:
+        token = ""
+        for _ in range(5):
+            data = _gemini_call("models?pageSize=1000" + (f"&pageToken={token}" if token else ""), timeout=60)
+            for m in data.get("models", []):
+                name = str(m.get("name", "")).removeprefix("models/")
+                if ("generateContent" in m.get("supportedGenerationMethods", []) and name.startswith("gemini-")
+                        and "flash" in name and not _NOT_TEXT.search(name)):
+                    found.append(name)
+            token = data.get("nextPageToken", "")
+            if not token:
+                break
+    except Exception as e:  # noqa: BLE001 - the built-in list still works
+        log.warning(f"writer: could not list Gemini models ({type(e).__name__}); using the built-in list")
+    ranked = sorted(set(found), key=lambda n: ("lite" in n, "preview" in n, -_version(n), n))
+    _models_cache = (ranked + [m for m in GEMINI_MODELS if m not in ranked])[:10]
+    log.info(f"writer: Gemini models to try: {', '.join(_models_cache)}")
+    return _models_cache
+
+
+def _gemini_generate(system: str, contents: list[dict], temperature: float = 0.9) -> tuple[str, dict, str, str]:
+    """One JSON reply: (text, the model turn to send back on a retry, model name, finish reason).
+
+    Walks the model list: waits out a per-minute limit, moves on when a model's free daily quota
+    is used up or it is unavailable. Raises RuntimeError for a bad key or when no model answers."""
+    body = {"systemInstruction": {"parts": [{"text": system}]}, "contents": contents,
+            "generationConfig": {"responseMimeType": "application/json", "temperature": temperature,
+                                 "maxOutputTokens": 16384}}
+    tried: list[str] = []
+    for model in gemini_models():
+        if model in _dead_models:
+            continue
+        for attempt in range(3):
+            try:
+                data = _gemini_call(f"models/{model}:generateContent", body)
+            except urllib.error.HTTPError as e:
+                code, status, msg, retry, per_day = _gemini_error(e)
+                if code in (401, 403) or "API key" in msg or "API_KEY" in msg:
+                    raise RuntimeError(f"Gemini API key problem ({code} {status}): {msg[:200]}") from None
+                if code == 429 and not per_day and retry <= 90 and attempt < 2:
+                    log.info(f"writer: {model} is rate limited; waiting {retry or 30:.0f}s")
+                    time.sleep((retry or 30) + 1)
+                    continue
+                if code >= 500 and attempt < 2:
+                    time.sleep(10 * (attempt + 1))
+                    continue
+                if code < 500:
+                    _dead_models.add(model)              # daily quota gone, no free tier, or not found
+                tried.append(f"{model}: {code} {status or msg[:60]}")
+                break                                    # next model
+            except (urllib.error.URLError, TimeoutError, OSError) as e:
+                if attempt < 2:
+                    time.sleep(10 * (attempt + 1))
+                    continue
+                tried.append(f"{model}: network ({type(e).__name__})")
+                break
+            cand = (data.get("candidates") or [{}])[0]
+            content = cand.get("content") or {}
+            finish = (data.get("promptFeedback") or {}).get("blockReason") or cand.get("finishReason", "")
+            text = "".join(p.get("text", "") for p in content.get("parts", []) or [] if not p.get("thought"))
+            use = data.get("usageMetadata", {})
+            log.info(f"writer: gemini {model} finish={finish} tokens in/out="
+                     f"{use.get('promptTokenCount')}/{use.get('candidatesTokenCount')}")
+            return text, content, model, str(finish)
+    raise RuntimeError("Gemini API: no model answered (" + "; ".join(tried)[-500:] + ")")
+
+
+def _write_spec_gemini(row: dict, attempts: int = 3) -> Path | None:
+    preset = pick_preset(str(row.get("id", "0")))
+    system = (SYSTEM + "\n\nReturn ONLY one JSON object, no markdown, that matches this JSON Schema exactly "
+              "(every listed field is required; use \"\", [] or false for fields you do not use):\n"
+              + json.dumps(SCHEMA, ensure_ascii=False, separators=(",", ":")))
+    contents: list[dict] = [{"role": "user", "parts": [{"text": _prompt(row)}]}]
+    for attempt in range(1, attempts + 1):
+        text, content, model, finish = _gemini_generate(system, contents)
+        if finish in _DECLINED:
+            log.warning(f"writer: {row['slug']}: Gemini declined ({finish}); leaving the row for a human")
+            return None
+        if finish == "MAX_TOKENS":
+            log.warning(f"writer: {row['slug']}: output hit the token limit; retrying")
+            continue
+        try:
+            data = _json_from(text)
+            spec, problems = build_spec(row, data, preset, by=f"gemini/{model}")
+        except (json.JSONDecodeError, KeyError, TypeError, ValueError, AttributeError) as e:
+            problems, spec = [f"unusable output ({type(e).__name__}: {e})"], None
+        if finish == "RECITATION":
+            problems.append("the reply was too close to existing text: write everything in your own words")
+        if not problems and spec is not None:
+            path = SPECS / f"{row['slug']}.json"
+            write_json(path, spec)
+            log.info(f"writer: wrote {path.name} with {model} (preset {preset}); human review required before posting")
+            return path
+        log.warning(f"writer: {row['slug']} attempt {attempt} invalid: {'; '.join(problems)[:400]}")
+        parts = [p for p in content.get("parts", []) or [] if not p.get("thought")] or [{"text": text or "{}"}]
+        contents = contents + [{"role": "model", "parts": parts},
+                               {"role": "user", "parts": [{"text": "Fix these problems and return the whole "
+                                                           "JSON again:\n- " + "\n- ".join(problems)}]}]
+    return None
+
+
+# --------------------------------------------------------------------------- entry points
+def write_spec(row: dict, attempts: int = 3) -> Path | None:
+    """Generate, validate and save specs/<slug>.json for a row; None if it never validates.
+
+    Raises RuntimeError when the provider itself fails (bad key, quota used up, network)."""
+    name, why = provider()
+    if name == "gemini":
+        return _write_spec_gemini(row, attempts)
+    if name == "claude":
+        return _write_spec_claude(row, attempts)
+    raise RuntimeError(f"no script writer ({why})")
+
+
+TOPIC_SYSTEM = """You choose topics for original 30-40 second faceless explainer reels (animated text \
+cards, AI voiceover, word-by-word captions) for an English-speaking audience, mainly in the US, UK, \
+Canada and Australia. Return one JSON object: {"topics": [{"topic": "...", "angle": "..."}]}.
+
+A good topic is one clear idea with a surprising hook that can be explained in about 90 spoken words
+with well-established, checkable facts, and that stays true for years.
+- topic: a plain title, at most 70 characters.
+- angle: one sentence for the scriptwriter: the hook and the takeaway.
+Never: news or current events, politics, religion, real living private people, medical, legal or
+financial advice (explaining a concept such as compound interest is fine; telling people what to buy,
+take or do with their money or health is not), or anything that depends on figures you cannot verify.
+Vary the formats: myth vs fact, how it works, rule of thumb, comparison, surprising number."""
+
+DEFAULT_THEMES = ("AI tools and how everyday technology works; money math and financial concepts "
+                  "(education, not advice); everyday science; space and nature; productivity and habits; "
+                  "psychology and decision-making; surprising history")
+
+
+def suggest_topics(existing: list[str], n: int) -> list[dict]:
+    """New topics not already in the queue, as [{"topic": ..., "angle": ...}] (at most n)."""
+    name, why = provider()
+    if name is None:
+        raise RuntimeError(f"no script writer ({why})")
+    themes = os.environ.get("TOPIC_THEMES", "").strip() or DEFAULT_THEMES
+    prompt = (f"Suggest {n} new topics. Spread them across these themes: {themes}.\n"
+              "Do not repeat or closely overlap any of these existing topics:\n- "
+              + "\n- ".join(existing[-200:] or ["(none yet)"]))
+    if name == "gemini":
+        text, _, _, _ = _gemini_generate(TOPIC_SYSTEM, [{"role": "user", "parts": [{"text": prompt}]}],
+                                         temperature=1.1)
+    else:
+        import anthropic
+        resp = anthropic.Anthropic().messages.create(
+            model=CLAUDE_MODEL, max_tokens=4000, system=TOPIC_SYSTEM,
+            messages=[{"role": "user", "content": prompt + "\nReturn only the JSON object."}])
+        text = "".join(b.text for b in resp.content if b.type == "text")
+    seen = {t.strip().lower() for t in existing}
+    out: list[dict] = []
+    for item in _json_from(text).get("topics", []):
+        if not isinstance(item, dict):
+            continue
+        topic = " ".join(str(item.get("topic", "")).split())[:90].strip()
+        if topic and topic.lower() not in seen:
+            seen.add(topic.lower())
+            out.append({"topic": topic, "angle": " ".join(str(item.get("angle", "")).split())[:300]})
+    return out[:n]
 
 
 _SLUG = re.compile(r"[^a-z0-9]+")

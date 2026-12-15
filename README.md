@@ -2,16 +2,34 @@
 
 Turns a row of `topics.csv` into a finished 1080x1920 video (20-45 s) with an AI voiceover, word-by-word
 burned-in captions, animated text cards, a quiet original music bed and a ready-to-paste caption file,
-then uploads both files to Google Drive **for human review. Nothing is ever posted anywhere.**
+then hands both files to you **for human review**: as a zip to download from GitHub Actions, and/or in
+Google Drive. **Nothing is ever posted anywhere.**
 
-Everything runs locally with open-source tools: ffmpeg, Pillow, numpy, Kokoro-82M (TTS), faster-whisper,
-rclone. No paid or third-party video-generation service is used.
+Everything runs with open-source tools: ffmpeg, Pillow, numpy, Kokoro-82M (TTS), faster-whisper, rclone.
+No paid or third-party video-generation service is used. Scripts and new topics come from the Google
+Gemini API on its free tier (optional; you can also write scripts by hand).
+
+## Fully automatic and free (phone only)
+
+1. Get a free Gemini API key: Google AI Studio (aistudio.google.com) > **Get API key**.
+2. In this repository: **Settings > Secrets and variables > Actions > New repository secret**,
+   name `GEMINI_API_KEY`, paste the key.
+3. That's it. Every day at 06:47 India time (01:17 UTC) GitHub makes 3 new videos. Open **Actions >
+   shorts > the latest run**, scroll to **Artifacts** and download `reels-YYYYMMDD-runN` (a zip with each
+   video and its caption `.txt`). Artifacts are kept 7 days. To test now: **Actions > shorts > Run workflow**.
+
+Gemini writes each script and, when fewer than 6 topics are waiting, adds 9 new ones to `topics.csv`
+(themes: AI and everyday tech, money math, science, space and nature, productivity, psychology,
+history; change them with the repository variable `TOPIC_THEMES`). The best free Flash model is picked
+automatically and the run falls back to Flash-Lite when Flash's small free daily quota is used up.
+On the free tier Google may use prompts and replies to improve its products, so put nothing private in
+topics or notes. Check the fact notes in each `.txt` before posting.
 
 ## Quick start
 
 ```bash
 ./setup.sh      # installs ffmpeg, rclone, Python venv + packages, downloads models, runs smoke tests
-./run.sh        # makes the next 3 videos from topics.csv and uploads them to Drive
+./run.sh        # makes the next 3 videos from topics.csv (and uploads them to Drive if configured)
 ```
 
 Both scripts are idempotent. `setup.sh` is also run automatically by `run.sh` the first time.
@@ -35,17 +53,20 @@ destination the videos are still made, marked `rendered` in `topics.csv`, and up
 
 ## Daily automation
 
-**cron** (3x a day; `run.sh` loads `.env`):
+**cron** (once a day; `run.sh` loads `.env`):
 
 ```cron
-17 6,13,20 * * * cd /path/to/Most && ./run.sh >> logs/cron.log 2>&1
+17 1 * * * cd /path/to/Most && ./run.sh >> logs/cron.log 2>&1
 ```
 
-**GitHub Actions**: `.github/workflows/shorts.yml` runs at 06:17, 13:17 and 20:17 UTC (and on demand).
-Add the secret `RCLONE_CONF` (the text of your `rclone.conf`, usually `~/.config/rclone/rclone.conf`)
-and the variable `DRIVE_DEST`. It commits `topics.csv` (queue state) and any generated specs back to the
-repository. Videos are never uploaded as workflow artifacts. If this repository is public, the scripts in
-`specs/` are visible to anyone: make it private if that matters.
+**GitHub Actions**: `.github/workflows/shorts.yml` runs once a day at 01:17 UTC (and on demand) and
+makes `VIDEOS_PER_DAY` videos (repository variable, default 3). The finished videos and caption files
+are uploaded as a zip artifact of the run (kept 7 days). Optional Drive upload: add the secret
+`RCLONE_CONF` (the text of your `rclone.conf`, usually `~/.config/rclone/rclone.conf`) and the variable
+`DRIVE_DEST`. It commits `topics.csv` (queue state) and any generated specs back to the repository. If this
+repository is public, anyone signed in to GitHub can download the zip and read the scripts in `specs/`:
+make it private if that matters (private repositories have a monthly quota of free Actions minutes and
+500 MB of artifact storage).
 
 A batch is resumable: every stage (voice, captions, music, mix, cards, render) is cached under
 `work/<slug>/` by a hash of its inputs and code, so a re-run after a failure redoes only what changed.
@@ -64,10 +85,14 @@ Topics can also come from a Google Sheet: publish it to the web as CSV (File > S
 set `TOPICS_SHEET_URL`. New topics are appended to `topics.csv`, which keeps the progress, so the sheet
 needs no write access.
 
-A row needs a **spec** (the script plus card layout). Write one by hand (see `specs/` for three examples),
-or set `ANTHROPIC_API_KEY` to let the optional script writer draft it with Claude (paid API, off by
-default). Drafted specs are marked `"review": "required"` and the `.txt` says who wrote the script.
-Rows with neither are marked `needs_script` and re-checked on every run.
+A row needs a **spec** (the script plus card layout). Write one by hand (see `specs/` for examples), or
+let the script writer draft it: `GEMINI_API_KEY` (free tier, used first) or `ANTHROPIC_API_KEY` (paid).
+`SCRIPT_WRITER=gemini|claude|none` forces a choice and `GEMINI_MODEL` pins a model. Drafted specs are
+marked `"review": "required"` and the `.txt` says who wrote the script. A topic's `notes` are passed to
+the writer as an editor's angle. Rows without a spec are marked `needs_script` and re-checked on every
+run; a topic the writer fails on twice is marked `failed`. If the writer itself is unreachable (bad key,
+quota used up, network), rows are left untouched and retried on the next run. Automatic topics:
+`AUTO_TOPICS=0` turns them off, `TOPIC_BUFFER` (default 6) and `TOPIC_BATCH` (default 9) tune the refill.
 
 ## Spec format (specs/*.json)
 
