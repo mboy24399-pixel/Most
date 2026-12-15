@@ -40,9 +40,9 @@ The channel niche is **AI & tech explained**: how AI works, everyday tech, inter
 computing concepts and tech history, explained as concepts that stay true (no product reviews, prices or
 company news). Change it with the repository variable `TOPIC_THEMES`. The best free Flash model is picked
 automatically and the run falls back to Flash-Lite when Flash's small free daily quota is used up.
-Scripts are 65-80 spoken words (about 30 seconds) and open with a specific, surprising hook that the
+Scripts are 70-85 spoken words (about 30 seconds) and open with a specific, surprising hook that the
 first card also shows, readable at the very first frame; one concrete example carries the explanation.
-Every video uses the same narrator, Kokoro's `af_heart` (its clearest voice), at speed 1.1 with short
+Every video uses the same narrator, Kokoro's `af_heart` (its clearest voice), at a brisk ~160 words a minute with short
 pauses, so the page has one recognisable voice and a brisk pace.
 Before a script is used, a second Gemini call fact-checks it: every claim and number in the voiceover,
 the on-screen text and the fact notes, including comparisons such as "matches" or "more than". Problems
