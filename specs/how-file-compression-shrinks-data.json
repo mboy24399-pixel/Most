@@ -1,0 +1,213 @@
+{
+  "slug": "how-file-compression-shrinks-data",
+  "title": "How File Compression Shrinks Data Without Losing Anything",
+  "series": "How Tech Works",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "beats": [
+    {
+      "say": "A ZIP file *never* deletes any of your data.",
+      "card": {
+        "type": "title",
+        "kicker": "FILE MYTH",
+        "headline": "ZIP FILES\nDELETE\nNOTHING",
+        "sub": "How lossless compression works"
+      },
+      "broll": "hands typing on laptop keyboard"
+    },
+    {
+      "say": "Instead, it hunts for patterns and *repeated* phrases inside the file.",
+      "card": {
+        "type": "code",
+        "title": "document.txt",
+        "lines": [
+          "banana smooth banana split",
+          "banana bread banana shake",
+          "pattern detected: banana"
+        ],
+        "note": "Scanning for repeated patterns"
+      }
+    },
+    {
+      "say": "Imagine the word banana appears [100|one hundred] times in a *document*.",
+      "card": {
+        "type": "stat",
+        "kicker": "REPEATED DATA",
+        "value": "100x",
+        "label": "banana",
+        "sub": "In one document",
+        "cue": "appears"
+      }
+    },
+    {
+      "say": "Compression replaces every repeated word with a tiny number *shortcut*.",
+      "card": {
+        "type": "pairs",
+        "title": "DATA SHORTHAND",
+        "items": [
+          {
+            "from": "banana",
+            "to": "#1",
+            "cue": "repeated",
+            "to_cue": "shortcut"
+          },
+          {
+            "from": "smoothie",
+            "to": "#2",
+            "cue": "word"
+          }
+        ]
+      }
+    },
+    {
+      "say": "It stores one *master* dictionary inside the file to map those shortcuts.",
+      "card": {
+        "type": "flow",
+        "title": "ZIP STRUCTURE",
+        "steps": [
+          {
+            "icon": "file",
+            "label": "Raw Text",
+            "cue": "stores"
+          },
+          {
+            "icon": "code",
+            "label": "Dictionary",
+            "cue": "dictionary"
+          },
+          {
+            "icon": "zip",
+            "label": "ZIP File",
+            "cue": "shortcuts"
+          }
+        ],
+        "packet": "#1 = banana",
+        "note": "Key maps numbers back to text"
+      }
+    },
+    {
+      "say": "When you unZIP, your computer *reconstructs* the exact original file.",
+      "card": {
+        "type": "reveal",
+        "word": "BANANA",
+        "label": "DECOMPRESSED",
+        "sub": "Zero data lost",
+        "cue": "reconstructs"
+      }
+    },
+    {
+      "say": "So files with lots of repeating patterns shrink the *most*.",
+      "card": {
+        "type": "icons",
+        "title": "COMPRESSION EFFICIENCY",
+        "items": [
+          {
+            "icon": "file",
+            "label": "Text Documents",
+            "cue": "patterns"
+          },
+          {
+            "icon": "play",
+            "label": "Compressed Video",
+            "cue": "shrink"
+          }
+        ],
+        "footer": "More repeating data equals smaller ZIPs"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#0E1319",
+      "bg_bottom": "#1B2430",
+      "accent": "#7CC4FF",
+      "text": "#F4F7FB",
+      "muted": "#94A2B4",
+      "font_head": "Anton-Regular.ttf",
+      "font_body": "Montserrat-SemiBold.ttf",
+      "pattern": "lines",
+      "panel": "glass",
+      "header": "plain",
+      "radius": 26,
+      "glows": 2
+    },
+    "captions": {
+      "font": "Poppins-ExtraBold.ttf",
+      "size": 80,
+      "mode": "pop",
+      "max_words": 2,
+      "y": 1370,
+      "upper": true,
+      "progress": {
+        "y": 0,
+        "h": 8
+      }
+    },
+    "music": {
+      "key": "E",
+      "bpm": 72,
+      "progression": [
+        [
+          0,
+          "add9"
+        ],
+        [
+          5,
+          "maj7"
+        ],
+        [
+          9,
+          "min7"
+        ],
+        [
+          7,
+          "sus2"
+        ]
+      ],
+      "plucks": false,
+      "brightness": 0.65,
+      "cutoff": 3200,
+      "reverb": 3.6,
+      "wet": 0.45
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "pull",
+    "beat_gap": 0.18
+  },
+  "post": {
+    "title": "How ZIP Files Shrink Data Without Deleting Anything",
+    "description": "Ever wondered how ZIP files shrink your documents without losing a single character? Lossless compression algorithms like LZ77 find repeated patterns of data and replace them with short numerical pointers, building a master index to restore the original file perfectly.",
+    "hashtags": [
+      "#tech",
+      "#computerscience",
+      "#explained",
+      "#software",
+      "#data",
+      "#shorts"
+    ],
+    "sources": [
+      "Lossless compression algorithms (e.g., LZ77, Huffman coding, DEFLATE used in ZIP format) substitute repeated string occurrences with pointers to a dictionary, allowing 100% exact bit-for-bit reconstruction upon extraction."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3.6-flash",
+    "at": "2026-12-16 09:01:22",
+    "preset": "slate-sky",
+    "review": "required",
+    "fact_check": "passed"
+  }
+}
