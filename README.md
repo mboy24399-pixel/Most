@@ -14,8 +14,10 @@ Gemini API on its free tier (optional; you can also write scripts by hand).
 1. Get a free Gemini API key: Google AI Studio (aistudio.google.com) > **Get API key**.
 2. In this repository: **Settings > Secrets and variables > Actions > New repository secret**,
    name `GEMINI_API_KEY`, paste the key.
-3. That's it. Every day at 06:47 India time (01:17 UTC) GitHub makes 3 new videos. To test now:
-   **Actions > shorts > Run workflow**.
+3. That's it. Every day from 06:47 India time (01:17 UTC) GitHub makes 3 new videos. GitHub's timer
+   is best effort (a run can start hours late or be skipped), so four backup timers follow (08:17,
+   10:47, 14:17 and 17:47 India time); whichever fires first makes the day's videos and the rest stop
+   at once. To make videos right now: **Actions > shorts > Run workflow**.
 
 ### Getting the videos on your phone
 
@@ -89,8 +91,11 @@ destination the videos are still made, marked `rendered` in `topics.csv`, and up
 17 1 * * * cd /path/to/Most && ./run.sh >> logs/cron.log 2>&1
 ```
 
-**GitHub Actions**: `.github/workflows/shorts.yml` runs once a day at 01:17 UTC (and on demand) and
-makes `VIDEOS_PER_DAY` videos (repository variable, default 3). The finished videos and caption files
+**GitHub Actions**: `.github/workflows/shorts.yml` runs once a day from 01:17 UTC (and on demand) and
+makes `VIDEOS_PER_DAY` videos (repository variable, default 3). Backup timers at 02:47, 05:17, 08:47 and
+12:17 UTC cover a skipped or late scheduled run: each run records the day's delivered count (India date)
+in `state/last_batch.txt`, and a timer run makes only what is still missing for the day. A manual run
+always makes the number you ask for (and counts toward the day). The finished videos and caption files
 are uploaded as a zip artifact of the run (kept 7 days). Optional Drive upload: add the secret
 `RCLONE_CONF` (the text of your `rclone.conf`, usually `~/.config/rclone/rclone.conf`) and the variable
 `DRIVE_DEST`. It commits `topics.csv` (queue state) and any generated specs back to the repository. If this
