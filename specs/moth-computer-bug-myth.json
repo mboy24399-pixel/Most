@@ -1,0 +1,255 @@
+{
+  "slug": "moth-computer-bug-myth",
+  "title": "Did a Moth Really Name the Computer Bug?",
+  "series": "Tech Myths",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "beats": [
+    {
+      "say": "A trapped moth did *not* invent the computer bug.",
+      "card": {
+        "type": "title",
+        "kicker": "TECH MYTHS",
+        "headline": "THE 1947\nMOTH",
+        "sub": "Did it name the bug?",
+        "strike": "Coined the term"
+      },
+      "broll": "vintage mainframe computer room"
+    },
+    {
+      "say": "In [1947|nineteen forty-seven], operators taped a moth into a Harvard computer's logbook.",
+      "card": {
+        "type": "code",
+        "title": "HARVARD MARK II LOG",
+        "lines": [
+          "1545 Relay #70 Panel F",
+          "(moth) in relay",
+          "First actual case",
+          "of bug being found"
+        ],
+        "note": "September 9, 1947"
+      }
+    },
+    {
+      "say": "Their note said: first *actual* case of bug being found.",
+      "card": {
+        "type": "alert",
+        "kicker": "LOGBOOK ENTRY",
+        "value": "ACTUAL",
+        "label": "The critical word",
+        "sub": "Why call it the actual case?",
+        "cue": "actual"
+      }
+    },
+    {
+      "say": "That word was a joke, because engineers already used the *slang*.",
+      "card": {
+        "type": "compare",
+        "left": {
+          "title": "The Myth",
+          "rows": [
+            {
+              "text": "Moth started the name",
+              "good": false
+            }
+          ]
+        },
+        "right": {
+          "title": "The Fact",
+          "rows": [
+            {
+              "text": "Already routine slang",
+              "good": true
+            }
+          ]
+        },
+        "winner": "right",
+        "verdict": "OLD JOKE"
+      }
+    },
+    {
+      "say": "Thomas Edison described mechanical flaws as bugs back in [1878|eighteen seventy-eight].",
+      "card": {
+        "type": "timeline",
+        "parts": [
+          {
+            "text": "Edison letter",
+            "accent": true,
+            "cue": "Edison"
+          },
+          {
+            "text": "→",
+            "accent": false
+          },
+          {
+            "text": "Harvard moth",
+            "accent": false
+          }
+        ],
+        "left": {
+          "label": "Edison's bug",
+          "value": "1878"
+        },
+        "right": {
+          "label": "Harvard moth",
+          "value": "1947"
+        },
+        "note": "69 years earlier"
+      }
+    },
+    {
+      "say": "Telegraph operators and radar crews used the term for decades *before* computers.",
+      "card": {
+        "type": "icons",
+        "title": "EARLY BUG HUNTERS",
+        "items": [
+          {
+            "icon": "bolt",
+            "label": "Telegraphs",
+            "cue": "Telegraph"
+          },
+          {
+            "icon": "signal",
+            "label": "Radar crews",
+            "cue": "radar"
+          },
+          {
+            "icon": "gear",
+            "label": "Inventors",
+            "cue": "decades"
+          }
+        ],
+        "footer": "Common industrial slang"
+      }
+    },
+    {
+      "say": "Grace Hopper's crew didn't coin the phrase; they just found the *literal* insect.",
+      "card": {
+        "type": "pairs",
+        "title": "THE TAKEAWAY",
+        "items": [
+          {
+            "from": "New term",
+            "to": "Old slang",
+            "cue": "coin",
+            "to_cue": "phrase"
+          },
+          {
+            "from": "First glitch",
+            "to": "Literal insect",
+            "cue": "found",
+            "to_cue": "literal"
+          }
+        ]
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#121212",
+      "bg_bottom": "#211C15",
+      "accent": "#FFB23F",
+      "text": "#FAF7F2",
+      "muted": "#A8A194",
+      "font_head": "ArchivoBlack-Regular.ttf",
+      "font_body": "Poppins-SemiBold.ttf",
+      "pattern": "lines",
+      "panel": "stripe",
+      "panel_alpha": 0.07,
+      "header": "solid",
+      "radius": 18,
+      "glows": 2,
+      "glow": false
+    },
+    "captions": {
+      "font": "Poppins-Black.ttf",
+      "size": 76,
+      "mode": "color",
+      "max_words": 3,
+      "y": 1400,
+      "upper": true,
+      "progress": {
+        "y": 0,
+        "h": 10
+      }
+    },
+    "music": {
+      "key": "A",
+      "bpm": 100,
+      "progression": [
+        [
+          0,
+          "min7"
+        ],
+        [
+          8,
+          "maj7"
+        ],
+        [
+          3,
+          "maj"
+        ],
+        [
+          10,
+          "sus2"
+        ]
+      ],
+      "plucks": true,
+      "pluck_density": 0.85,
+      "pattern": [
+        0,
+        1,
+        2,
+        1,
+        3,
+        2,
+        1,
+        2
+      ],
+      "brightness": 0.45,
+      "cutoff": 2200,
+      "reverb": 2.2,
+      "wet": 0.3
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "pull",
+    "beat_gap": 0.18
+  },
+  "post": {
+    "title": "Did a Moth Really Name the Computer Bug?",
+    "description": "The famous 1947 moth taped into a Harvard computer logbook is real, but it didn't coin the term 'bug'. Thomas Edison and early telegraph operators were calling technical glitches bugs nearly 70 years earlier.",
+    "hashtags": [
+      "#shorts",
+      "#techhistory",
+      "#computerscience",
+      "#todayilearned",
+      "#stem"
+    ],
+    "sources": [
+      "Thomas Edison used 'bug' to mean a technical fault in an 1878 letter to Western Union.",
+      "The moth incident occurred on September 9, 1947, on Harvard's Mark II computer under Grace Hopper's team.",
+      "The entry 'First actual case of bug being found' was written precisely because the term had already been slang in mechanical and radio engineering for decades."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3.7-flash",
+    "at": "2026-12-16 21:12:59",
+    "preset": "charcoal-amber",
+    "review": "required",
+    "fact_check": "passed"
+  }
+}

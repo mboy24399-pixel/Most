@@ -1,0 +1,221 @@
+{
+  "slug": "how-ai-voice-cloning-copies-a-person",
+  "title": "How AI Voice Cloning Actually Works",
+  "series": "AI Explained",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "beats": [
+    {
+      "say": "AI can clone your voice in just three *seconds*.",
+      "card": {
+        "type": "stat",
+        "kicker": "AUDIO TECH",
+        "value": "3 SEC",
+        "label": "Sample needed",
+        "sub": "To clone a human voice",
+        "cue": "seconds"
+      },
+      "broll": "person speaking into microphone"
+    },
+    {
+      "say": "It does *not* chop up old recordings like a ransom note.",
+      "card": {
+        "type": "pairs",
+        "title": "HOW CLONING WORKS",
+        "items": [
+          {
+            "from": "Cut Audio",
+            "to": "Math Model",
+            "cue": "chop",
+            "to_cue": "recordings"
+          },
+          {
+            "from": "Past Words",
+            "to": "New Speech",
+            "cue": "ransom",
+            "to_cue": "note"
+          }
+        ]
+      }
+    },
+    {
+      "say": "Instead, the model analyzes the unique frequencies of your *tone*.",
+      "card": {
+        "type": "wave",
+        "label": "Acoustic Analysis",
+        "sub": "Pitch, timbre, and harmonic frequencies"
+      }
+    },
+    {
+      "say": "It turns your pitch and rhythm into a mathematical *fingerprint*.",
+      "card": {
+        "type": "code",
+        "title": "SPEAKER EMBEDDING",
+        "lines": [
+          "pitch_f0: 135Hz",
+          "timbre_vector: [0.81, -0.44]",
+          "spectral_tilt: -6.2dB"
+        ],
+        "note": "Numbers capture acoustic style"
+      }
+    },
+    {
+      "say": "Type any new sentence, and a neural network reads the *words*.",
+      "card": {
+        "type": "neural",
+        "label": "Speech Synthesis",
+        "sub": "Generating raw phonemes from text",
+        "input": "Script",
+        "output": "Speech"
+      }
+    },
+    {
+      "say": "Then it filters that speech through your custom mathematical *profile*.",
+      "card": {
+        "type": "flow",
+        "title": "VOICE SYNTHESIS",
+        "steps": [
+          {
+            "icon": "code",
+            "label": "Text",
+            "cue": "Then"
+          },
+          {
+            "icon": "brain",
+            "label": "AI Model",
+            "cue": "speech"
+          },
+          {
+            "icon": "speaker",
+            "label": "Your Voice",
+            "cue": "profile"
+          }
+        ],
+        "packet": "Audio",
+        "note": "New words rendered in your acoustic style"
+      }
+    },
+    {
+      "say": "To spot an imposter, ask a personal question only they *know*.",
+      "card": {
+        "type": "phone",
+        "app": "Messages",
+        "lines": [
+          "Need money urgently!",
+          "What is our secret word?"
+        ],
+        "label": "Verify callers with shared secrets",
+        "icon": "chat"
+      },
+      "broll": "hands typing on phone"
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#0B1712",
+      "bg_bottom": "#12291F",
+      "accent": "#B6F24A",
+      "text": "#F2F7EE",
+      "muted": "#94A89A",
+      "font_head": "ArchivoBlack-Regular.ttf",
+      "font_body": "Montserrat-Bold.ttf",
+      "pattern": "dots",
+      "panel": "stripe",
+      "header": "solid",
+      "radius": 20,
+      "glows": 2,
+      "glow": false
+    },
+    "captions": {
+      "font": "Montserrat-ExtraBold.ttf",
+      "size": 76,
+      "mode": "color",
+      "max_words": 3,
+      "y": 1400,
+      "upper": true,
+      "progress": {
+        "y": 0,
+        "h": 9
+      }
+    },
+    "music": {
+      "key": "A",
+      "bpm": 100,
+      "progression": [
+        [
+          0,
+          "min7"
+        ],
+        [
+          8,
+          "maj7"
+        ],
+        [
+          3,
+          "maj"
+        ],
+        [
+          10,
+          "sus2"
+        ]
+      ],
+      "plucks": true,
+      "pluck_density": 0.85,
+      "pattern": [
+        0,
+        1,
+        2,
+        1,
+        3,
+        2,
+        1,
+        2
+      ],
+      "brightness": 0.45,
+      "cutoff": 2200,
+      "reverb": 2.2,
+      "wet": 0.3
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "push",
+    "beat_gap": 0.18
+  },
+  "post": {
+    "title": "How AI Voice Cloning Actually Works in 30 Seconds",
+    "description": "AI voice clones don't cut and stitch past recordings. They analyze acoustic patterns directly from audio waveforms to build a mathematical speaker profile, applying your unique tone to any written text.",
+    "hashtags": [
+      "#shorts",
+      "#ai",
+      "#tech",
+      "#artificialintelligence",
+      "#cybersecurity"
+    ],
+    "sources": [
+      "Microsoft's VALL-E (2023) demonstrated zero-shot text-to-speech voice synthesis from a 3-second acoustic prompt.",
+      "Voice cloning models extract acoustic speaker embeddings directly from audio waveforms, capturing acoustic features like pitch, timbre, and resonance without physical geometry modeling.",
+      "Neural text-to-speech synthesizers condition acoustic representations on speaker embeddings to speak arbitrary text in the target voice.",
+      "The FTC recommends establishing personal family safe words to verify identity and counter AI voice impersonation scams."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3.7-flash",
+    "at": "2026-12-16 21:17:36",
+    "preset": "forest-lime",
+    "review": "required",
+    "fact_check": "passed"
+  }
+}

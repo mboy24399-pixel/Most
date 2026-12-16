@@ -1,0 +1,231 @@
+{
+  "slug": "why-force-closing-phone-apps-wastes-batt",
+  "title": "Why Force-Closing Phone Apps Drains Your Battery",
+  "series": "Tech Myths",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "beats": [
+    {
+      "say": "Swiping away open apps actually *drains* your phone battery faster.",
+      "card": {
+        "type": "kinetic",
+        "text": "SWIPING APPS DRAINS BATTERY",
+        "accent": "DRAINS"
+      },
+      "broll": "hand swiping apps on phone"
+    },
+    {
+      "say": "Swiping an app forces your phone to shut it down completely.",
+      "card": {
+        "type": "phone",
+        "app": "App Switcher",
+        "lines": [
+          "Swipe up to close",
+          "App terminated"
+        ],
+        "label": "Force Quit",
+        "icon": "trash"
+      }
+    },
+    {
+      "say": "Background apps are not running; your phone *freezes* them in memory.",
+      "card": {
+        "type": "chip",
+        "core": "RAM",
+        "label": "Memory State",
+        "sub": "Apps suspended"
+      }
+    },
+    {
+      "say": "Reopening a closed app forces the processor to reload everything from scratch.",
+      "card": {
+        "type": "flow",
+        "title": "Cold Start Cost",
+        "steps": [
+          {
+            "icon": "disk",
+            "label": "Read Storage",
+            "cue": "reload"
+          },
+          {
+            "icon": "chip",
+            "label": "CPU Load",
+            "cue": "processor"
+          },
+          {
+            "icon": "screen",
+            "label": "Launch App",
+            "cue": "Reopening"
+          }
+        ],
+        "packet": "Power Spike",
+        "note": "High energy cost"
+      }
+    },
+    {
+      "say": "That cold restart burns a quick *spike* of energy every time.",
+      "card": {
+        "type": "compare",
+        "left": {
+          "title": "Frozen in RAM",
+          "rows": [
+            {
+              "text": "Zero CPU draw",
+              "good": true
+            },
+            {
+              "text": "Instant wake",
+              "good": true
+            }
+          ]
+        },
+        "right": {
+          "title": "Cold Restart",
+          "rows": [
+            {
+              "text": "Power spike",
+              "good": false
+            },
+            {
+              "text": "CPU overload",
+              "good": false
+            }
+          ]
+        },
+        "winner": "left",
+        "verdict": "RAM USES LESS POWER"
+      }
+    },
+    {
+      "say": "Modern phone systems were built to manage RAM *automatically* without your help.",
+      "card": {
+        "type": "icons",
+        "title": "Operating Systems",
+        "items": [
+          {
+            "icon": "phone",
+            "label": "iOS System",
+            "cue": "Modern"
+          },
+          {
+            "icon": "phone",
+            "label": "Android OS",
+            "cue": "systems"
+          }
+        ],
+        "footer": "Automated RAM cleanup"
+      }
+    },
+    {
+      "say": "Leave your apps alone unless one is *frozen* or acting glitchy.",
+      "card": {
+        "type": "list",
+        "title": "Rule Of Thumb",
+        "items": [
+          {
+            "text": "Frozen or glitched",
+            "strike": false,
+            "cue": "glitchy"
+          },
+          {
+            "text": "Routine swiping",
+            "strike": true,
+            "cue": "Leave"
+          }
+        ],
+        "footer": "Let the OS do the work"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#070A1A",
+      "bg_bottom": "#141D45",
+      "accent": "#5CC8FF",
+      "text": "#FFFFFF",
+      "muted": "#97A3C7",
+      "font_head": "Anton-Regular.ttf",
+      "font_body": "Poppins-SemiBold.ttf",
+      "pattern": "stars",
+      "panel": "glass",
+      "panel_alpha": 0.05,
+      "header": "plain",
+      "radius": 28,
+      "glows": 2
+    },
+    "captions": {
+      "font": "Poppins-ExtraBold.ttf",
+      "size": 82,
+      "mode": "pop",
+      "max_words": 2,
+      "y": 1365,
+      "upper": true
+    },
+    "music": {
+      "key": "E",
+      "bpm": 72,
+      "progression": [
+        [
+          0,
+          "add9"
+        ],
+        [
+          5,
+          "maj7"
+        ],
+        [
+          9,
+          "min7"
+        ],
+        [
+          7,
+          "sus2"
+        ]
+      ],
+      "plucks": false,
+      "brightness": 0.65,
+      "cutoff": 3200,
+      "reverb": 3.6,
+      "wet": 0.45
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "breathe",
+    "beat_gap": 0.18
+  },
+  "post": {
+    "title": "Why Force-Closing Phone Apps Drains Your Battery",
+    "description": "Swiping background apps closed feels clean, but it actually wastes battery life. Modern mobile operating systems keep background apps suspended in RAM, using zero CPU power until you reopen them. Cold restarting apps from flash memory forces your processor to work harder.",
+    "hashtags": [
+      "#shorts",
+      "#tech",
+      "#iphone",
+      "#android",
+      "#battery"
+    ],
+    "sources": [
+      "Both Apple (Craig Federighi, SVP of Software Engineering) and Google (Hiroshi Lockheimer, VP of Android) have officially confirmed that force-closing apps does not save battery and actually increases energy usage due to CPU cold-starts.",
+      "Suspended background apps in iOS and Android reside in RAM without active CPU execution cycles, consuming negligible incremental battery."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3.6-flash",
+    "at": "2026-12-16 21:21:10",
+    "preset": "midnight-sky",
+    "review": "required",
+    "fact_check": "passed"
+  }
+}
