@@ -25,8 +25,15 @@
 name: shorts
 
 on:
+  # GitHub's timer is best effort: a scheduled run can start hours late or be skipped (more often on
+  # new accounts). So there are backup timers; the first one that fires makes the day's videos and the
+  # rest see state/last_batch.txt and stop within seconds (or make only what is still missing).
   schedule:
-    - cron: "17 1 * * *"           # once a day at 01:17 UTC (06:47 in India)
+    - cron: "17 1 * * *"           # 01:17 UTC = 06:47 in India: the main run
+    - cron: "47 2 * * *"           # 08:17 India: backup
+    - cron: "17 5 * * *"           # 10:47 India: backup
+    - cron: "47 8 * * *"           # 14:17 India: backup
+    - cron: "17 12 * * *"          # 17:47 India: backup
   workflow_dispatch:
     inputs:
       count:
@@ -41,13 +48,52 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Decides how many videos this run should make. A manual run always makes what you ask for; a timer
+  # run makes the day's number minus what earlier runs already delivered today (India date).
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      count: ${{ steps.check.outputs.count }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          ASKED: ${{ inputs.count }}
+          DAILY: ${{ vars.VIDEOS_PER_DAY || '3' }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          [[ "$DAILY" =~ ^[0-9]+$ ]] || DAILY=3
+          if [ "$EVENT" != "schedule" ]; then echo "count=${ASKED:-$DAILY}" >> "$GITHUB_OUTPUT"; exit 0; fi
+          today=$(TZ=Asia/Kolkata date +%F)
+          read -r day made < <(gh api -H "Accept: application/vnd.github.raw" \
+            "repos/$REPO/contents/state/last_batch.txt?ref=$BRANCH" 2>/dev/null | head -1) || true
+          [ "$day" = "$today" ] && [[ "$made" =~ ^[0-9]+$ ]] || made=0
+          left=$(( DAILY - made ))
+          if [ "$left" -le 0 ]; then
+            echo "count=0" >> "$GITHUB_OUTPUT"
+            echo "::notice::Today's $DAILY video(s) for $today were already delivered by an earlier run; nothing to do."
+          else
+            echo "count=$left" >> "$GITHUB_OUTPUT"
+            echo "::notice::Making $left video(s) for $today ($made already delivered today)."
+          fi
+
   produce:
+    needs: gate
+    # runs unless the gate positively says "nothing left today" (if the gate itself breaks, make videos)
+    if: ${{ !cancelled() && (needs.gate.result != 'success' || needs.gate.outputs.count != '0') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
       ZIP_URL: ${{ github.server_url }}/${{ github.repository }}/releases/latest/download/reels-latest.zip
     steps:
+      # the branch as it is now, not as it was when the timer fired: a run that waited behind another
+      # one then starts from that run's saved queue state
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
 
       - name: Date
         run: echo "DATE=$(date -u +%Y%m%d)" >> "$GITHUB_ENV"
@@ -98,7 +144,7 @@ jobs:
 
       - name: Produce
         env:
-          COUNT: ${{ inputs.count || vars.VIDEOS_PER_DAY || '3' }}
+          COUNT: ${{ needs.gate.outputs.count || inputs.count || vars.VIDEOS_PER_DAY || '3' }}
           DRIVE_DEST: ${{ vars.DRIVE_DEST }}
           TOPICS_SHEET_URL: ${{ vars.TOPICS_SHEET_URL }}
           TOPIC_THEMES: ${{ vars.TOPIC_THEMES }}
@@ -153,9 +199,21 @@ jobs:
       - name: Save queue state
         if: always()
         run: |
+          # today's delivered count (India date), read by the backup timers
+          shopt -s nullglob
+          made=(output/"$DATE"/*.mp4)
+          if [ ${#made[@]} -gt 0 ]; then
+            today=$(TZ=Asia/Kolkata date +%F)
+            git fetch -q origin "$GITHUB_REF_NAME" || true
+            read -r day before < <(git show "origin/$GITHUB_REF_NAME:state/last_batch.txt" 2>/dev/null | head -1) || true
+            [ "$day" = "$today" ] && [[ "$before" =~ ^[0-9]+$ ]] || before=0
+            mkdir -p state && echo "$today $(( before + ${#made[@]} ))" > state/last_batch.txt
+            echo "Delivered today ($today): $(( before + ${#made[@]} ))"
+          fi
           git config user.name "shorts-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add topics.csv specs/
+          if [ -d state ]; then git add state/; fi
           if ! git diff --cached --quiet; then
             git commit -m "Update topics queue [skip ci]"
             for i in 1 2 3 4; do git push && break; sleep $((i * 5)); git pull --rebase; done
