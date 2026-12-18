@@ -1,5 +1,5 @@
 {
-  "about": "Weekly series calendar for the 3 daily slots, and the suggested posting times (US Eastern time, for a US/global audience; shown in India time too). The learning loop will tune both from the page's own Insights. Edit freely.",
+  "about": "Weekly series calendar for the 3 daily slots, and the suggested posting times (US Eastern time, for a US/global audience; shown in India time too). Once it has enough numbers, the learning loop re-plans the week from the page's own Insights (content/weights.json): better series get more slots and the best posting time. Edit freely; LEARN=off keeps this week plan.",
   "series": {
     "AI Myth vs Fact": "A belief about AI or tech that many people hold, shown to be wrong (or only half right), and the true story.",
     "How It Works in 30s": "How one everyday piece of technology or AI actually works, step by step, with one concrete example.",

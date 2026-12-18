@@ -1,0 +1,64 @@
+# Learning loop: every 3 hours, reads the Facebook Insights screenshots you sent to your Telegram bot
+# (Telegram keeps a bot's unread messages for 24 hours only), stores the numbers in data/reel_stats.csv,
+# updates content/weights.json (what the content brain favours: series, posting time, hook style, topic
+# source) and, on Sundays (India time), sends a short Hinglish report. Send "report" to the bot, or run
+# this workflow by hand with "Send the weekly report now", to get one sooner.
+# Only messages from TELEGRAM_CHAT_ID are read. Screenshots are never stored, only the numbers; this is
+# a public repository, so those numbers are public too (make it private if that matters).
+name: learn
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+    inputs:
+      report:
+        description: "Send the weekly report now"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write                  # to save data/, content/weights.json and the inbox position
+
+concurrency:
+  group: learn
+  cancel-in-progress: false        # never stop a run between reading the inbox and saving the numbers
+
+jobs:
+  learn:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Read screenshots, learn, report
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          LEARN: ${{ vars.LEARN }}
+          REPORT: ${{ inputs.report }}
+        run: |
+          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then
+            echo "Telegram is not set up (TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID): nothing to read."
+            exit 0
+          fi
+          if [ "$REPORT" = "true" ]; then python -m shorts learn --report; else python -m shorts learn; fi
+
+      - name: Save what was learned
+        if: always()
+        run: |
+          git config user.name "shorts-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in data content/weights.json state/telegram_offset.txt state/last_report.txt; do
+            if [ -e "$f" ]; then git add "$f"; fi
+          done
+          if ! git diff --cached --quiet; then
+            git commit -m "Update learning data [skip ci]"
+            for i in 1 2 3 4; do git push && break; sleep $((i * 5)); git pull --rebase; done
+          fi
