@@ -186,6 +186,10 @@ Commands: `python -m shorts preview specs/x.json` (card stills in `work/x/previe
 
 1. **Voice**: Kokoro-82M (ONNX, CPU). Its duration tensor is exposed so every word gets an exact start
    and end time. Fallback: Piper (edge-tts, an unofficial online client, only with `TTS_EDGE=on`).
+   Pacing (Audio v3): Kokoro's own silence is trimmed from each beat and replaced by pauses that follow
+   the story: 0.16 s after the hook, about 0.24 s between beats, 0.34 s after a question, 0.38 s before
+   the beat that answers the hook's question, 0.32 s before the takeaway. The hook is read 3% faster, the
+   answer and the takeaway 3% slower.
 2. **Timing**: Kokoro's own durations; faster-whisper (`base.en`) transcribes the voice as a check, and
    provides the timing when the TTS engine has none. Last resort: proportional timing.
 3. **Visuals: Motion Engine v3** (`motion/`, drawn in headless Chrome, frame by frame, in parallel):
@@ -221,11 +225,26 @@ Commands: `python -m shorts preview specs/x.json` (card stills in `work/x/previe
    every pull request that touches the engine. All third-party material is listed in `LICENSES.md`.
 4. **Fallback visuals**: Pillow renders each card as transparent frames over a slow zoompan plate (or your
    own clip from `input/broll/`), with karaoke-style `.ass` captions burned in by libass.
-5. **Music and sound**: an original pad/pluck bed synthesised with numpy, 20 LU under the voice, and
-   synthesised sound effects on the engine's cues: whooshes on cuts, pops on entrances, ticks on counters,
-   typing on text, thumps on stamps.
-6. **Assembly**: one raw ffmpeg pass: libx264 CRF 18 preset fast, yuv420p, 30 fps, AAC 128k 48 kHz,
-   two-pass loudnorm to -16 LUFS / -1.5 dBTP.
+5. **Music and sound (Audio v3)**: original music synthesised with numpy (pads, bass, a light rhythm
+   section and plucks; nothing sampled), in a mood per series (playful, curious, tense, upbeat, newsy).
+   - Beat grid: each video gets one tempo and phase, chosen so its scene cuts fall on the music's eighth
+     notes; every cut is then nudged onto the grid (at most ~0.14 s, never into a spoken word). Camera
+     re-framings and flash jolts land on the beat too. QA reports how many cuts are on the beat.
+   - The groove steps back for one bar before the beat that answers the hook's question (a riser leads
+     in) and comes back on it; it stops when the voice ends and the pads ring out.
+   - Ducking: the music sits 19 LU under the voice while it talks and comes up to 11 LU under it in the
+     pauses. It is planned from the word timings, so it dips just before each word run.
+   - Sound effects on every visual event: whooshes on cuts, pops on entrances, ticks on counters,
+     typing on text, thumps on stamps, impacts on jolts, a soft thump on every camera re-framing, and a
+     sting for each series' intro badge. Effects dip 3 dB under speech.
+   - Voice chain: high-pass, less boom, more presence and air, de-esser, gentle compressor.
+   `AUDIO=classic` (repository variable) goes back to the Phase 2 audio: fixed pauses, a flat bed, -16
+   LUFS. If the new music or mix ever fails, that video is made with the classic audio automatically.
+   `python -m shorts audio-demo --telegram` makes the newest script with both audios and sends the two
+   videos and a before/after sheet; the `audio-check` workflow does that for every pull request that
+   touches the audio.
+6. **Assembly**: one raw ffmpeg pass: libx264 CRF 18 preset fast, yuv420p, 30 or 60 fps, AAC 48 kHz,
+   loudness -14 LUFS / -1.5 dBTP (a 4x-oversampled limiter, then a linear loudnorm correction).
 7. **QA**: ffprobe (1080x1920, h264, aac, fps, duration 20-45 s matches the plan), loudness and true
    peak, blank-frame scan every 0.5 s, and a pixel check that the captions are really burned in (against
    the engine's own caption render, or the `.ass` render for Pillow videos). A video that fails is

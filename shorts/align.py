@@ -172,18 +172,49 @@ def audio_16k(wav: Path) -> np.ndarray:
     return np.frombuffer(proc.stdout, dtype=np.float32).copy()
 
 
-def whisper_words(wav: Path, model_name: str, prompt: str = "") -> list[WordTime]:
+def whisper_words(wav: Path, model_name: str, prompt: str = "", vad: bool = False) -> list[WordTime]:
     ok, why = whisper_available(model_name)
     if not ok:
         raise RuntimeError(f"faster-whisper unavailable: {why}")
     segments, _info = _whisper_model.transcribe(  # type: ignore[union-attr]
-        audio_16k(wav), language="en", word_timestamps=True, vad_filter=False, beam_size=5,
+        audio_16k(wav), language="en", word_timestamps=True, vad_filter=vad, beam_size=5,
         initial_prompt=prompt[:800] or None, condition_on_previous_text=False)
     return [WordTime(w.word.strip(), float(w.start), float(w.end)) for s in segments for w in (s.words or [])]
 
 
+_ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
+_TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
+
+
+def number_words(n: int) -> list[str]:
+    """0..9999 as the words a voice reads ("72" -> ["seventy", "two"])."""
+    if n < 20:
+        return [_ONES[n]]
+    if n < 100:
+        return [_TENS[n // 10 - 2]] + ([_ONES[n % 10]] if n % 10 else [])
+    if n < 1000:
+        return [_ONES[n // 100], "hundred"] + (number_words(n % 100) if n % 100 else [])
+    return number_words(n // 1000) + ["thousand"] + (number_words(n % 1000) if n % 1000 else [])
+
+
+def _spell_numbers(asr: Sequence[WordTime]) -> list[WordTime]:
+    """Whisper writes numbers as digits ("72", "8%"); the script has them as spoken words."""
+    out: list[WordTime] = []
+    for w in asr:
+        t = norm(w.word.replace(",", ""))
+        pct = w.word.strip().rstrip(".,!?").endswith("%")
+        if t.isdigit() and len(t) <= 4:
+            words = number_words(int(t)) + (["percent"] if pct else [])
+            step = (w.end - w.start) / len(words)
+            out += [WordTime(x, w.start + i * step, w.start + (i + 1) * step) for i, x in enumerate(words)]
+        else:
+            out.append(w)
+    return out
+
+
 def align_asr(script_words: Sequence[str], asr: Sequence[WordTime]) -> tuple[list[WordTime], float]:
     """Project ASR timings onto the script's words; return (timings, match ratio)."""
+    asr = _spell_numbers(asr)
     a = [norm(w) for w in script_words]
     b = [norm(w.word) for w in asr]
     sm = difflib.SequenceMatcher(None, a, b, autojunk=False)

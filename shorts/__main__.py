@@ -378,6 +378,11 @@ def main(argv: list[str] | None = None) -> int:
     bd.add_argument("--date", help="YYYYMMDD (default: today, India date)")
     bd.add_argument("--slot", type=int, default=1)
     bd.add_argument("--telegram", action="store_true")
+    ad = sub.add_parser("audio-demo", help="audio TEST: one script with the classic and the new audio; "
+                                           "both videos + before/after sheet + report to Telegram")
+    ad.add_argument("--spec", help="spec file (default: the newest script in specs/)")
+    ad.add_argument("--date", help="YYYYMMDD used in the file names (default: today, India date)")
+    ad.add_argument("--telegram", action="store_true")
     mb = sub.add_parser("motion-bench", help="measure Motion Engine v3 speed on this machine")
     mb.add_argument("--frames", type=int, default=90)
     mb.add_argument("--pages", default="1,2,4")
@@ -386,6 +391,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "doctor":
         from .doctor import doctor
         return doctor(install=not args.no_install)
+    if args.cmd == "audio-demo":
+        from .audio_demo import run as audio_run
+        return audio_run(args.spec, args.telegram, args.date)
     if args.cmd == "brain-demo":
         from . import brain
         from .brain_demo import run

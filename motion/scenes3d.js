@@ -201,7 +201,7 @@ SCENES.device3d = (c, d) => {
   c.mark(0, 'whoosh_s');
   const st = T3D.draw(c, 'device3d', d, DEV3D);
   if (!st) return kindFb === 'chip' ? SCENES.chip(c, { core: d.screen || '', label: d.label || '', sub: d.sub || '' }) : kindFb === 'globe' ? SCENES.globe(c, { label: d.label || '', sub: d.sub || '' }) : SCENES.phone(c, { app: d.screen || '', lines: [], label: d.label || '', icon: 'chat' });
-  if (d.label) heading(c, d.label, TOP + 20, 0.3, { size: 80 });
+  if (d.label) { heading(c, d.label, TOP + 20, 0.3, { size: 80 }); c.mark(0.3, 'pop'); }
   if (d.sub) subText(c, d.sub, BOTTOM - 40, 0.7, { size: 46 });
 };
 

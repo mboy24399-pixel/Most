@@ -23,6 +23,9 @@
 #   variable BRAIN              optional: "off" goes back to the old topic queue and script writer (no
 #                               series calendar, hook lab or retention pass); on by default
 #   variable HOOK_LAB           optional: "off" skips the 5-hook contest (saves 2 Gemini calls a video)
+#   variable AUDIO              optional: "classic" goes back to the Phase 2 audio (fixed pauses, flat
+#                               music bed, -16 LUFS); default: story pacing, music on the beat grid with
+#                               ducking, cuts on the beat, voice chain, -14 LUFS
 #
 # The zip is a workflow artifact. On a PUBLIC repository anyone signed in to GitHub can download it
 # and the scripts in specs/ are public too; make the repository private if that matters (private
@@ -160,6 +163,7 @@ jobs:
           MOTION_ENGINE: ${{ vars.MOTION_ENGINE }}
           MOTION_FPS: ${{ vars.MOTION_FPS }}
           BRAIN: ${{ vars.BRAIN }}
+          AUDIO: ${{ vars.AUDIO }}
           HOOK_LAB: ${{ vars.HOOK_LAB }}
           MOTION_WORKERS: "2"
         run: .venv/bin/python -m shorts batch --count "$COUNT" --date "$DATE"

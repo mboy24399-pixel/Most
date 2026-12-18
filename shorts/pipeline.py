@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-from . import align, assemble, broll, captions, motion, music, qa, tts, visuals
+from . import align, assemble, audio, broll, captions, motion, music, qa, tts, visuals
 from .spec import Spec, load_spec, norm
 from .util import (OUTPUT, ROOT, Stage, W, WORK, file_digest, log, read_json, write_json)
 
@@ -36,6 +36,7 @@ class Result:
     fallbacks: list[str] = field(default_factory=list)
     audit: dict | None = None
     interrupts: list | None = None
+    audio: dict | None = None
     qa: dict = field(default_factory=dict)
     error: str = ""
 
@@ -50,13 +51,17 @@ def _fade(x: np.ndarray, sr: int, ms: float = 8) -> np.ndarray:
     return x
 
 
-def stage_voice(spec: Spec, wd: Path, speed: float, res: Result) -> dict:
+def stage_voice(spec: Spec, wd: Path, speed: float, res: Result, v3: bool | None = None) -> dict:
     gap = float(spec.style.get("beat_gap", 0.34))
     timing_mode = os.environ.get("TIMING_ENGINE", "auto")
     whisper_model = os.environ.get("WHISPER_MODEL", "base.en")
+    v3 = audio.enabled() if v3 is None else v3   # Phase 3 pacing: trimmed beats, story-aware pauses and speeds
+    gaps, speeds = audio.pacing(spec) if v3 else ([gap] * (len(spec.beats) - 1), [1.0] * len(spec.beats))
+    lead = audio.LEAD if v3 else LEAD
     st = Stage(wd, "voice", {"beats": [b.tts_text for b in spec.beats], "voice": spec.voice, "speed": speed,
                              "gap": gap, "timing": timing_mode, "whisper": whisper_model,
-                             "code": _code(tts, align)})
+                             "pacing": [gaps, speeds, lead] if v3 else None,
+                             "code": _code(tts, align, audio) if v3 else _code(tts, align)})
     if st.done("voice.wav", "timing.json"):
         log.info(f"[{spec.slug}] voice: cached ({st.info().get('engine')}, timing: {st.info().get('timing_source')})")
         res.fallbacks += st.info().get("fallbacks", [])
@@ -68,7 +73,7 @@ def stage_voice(spec: Spec, wd: Path, speed: float, res: Result) -> dict:
         try:
             eng = tts.ENGINES[name]()
             t0 = time.time()
-            synths = [eng.synth(b.tts_text, vname, speed, lang) for b in spec.beats]
+            synths = [eng.synth(b.tts_text, vname, speed * k, lang) for b, k in zip(spec.beats, speeds)]
             engine = name
             log.info(f"[{spec.slug}] voice: {name} ({vname}, speed {speed:.2f}) in {time.time() - t0:.1f}s")
             break
@@ -79,24 +84,29 @@ def stage_voice(spec: Spec, wd: Path, speed: float, res: Result) -> dict:
     if synths is None:
         raise RuntimeError("all TTS engines failed: " + " | ".join(notes))
     sr = synths[0].sr
-    parts, beats, words = [np.zeros(int(LEAD * sr), np.float32)], [], []
-    cur = LEAD
+    parts, beats, words = [np.zeros(int(lead * sr), np.float32)], [], []
+    cur = lead
     for bi, (b, s) in enumerate(zip(spec.beats, synths)):
-        audio = _fade(s.audio.astype(np.float32), sr)
+        clip = _fade(s.audio.astype(np.float32), sr)
+        cut = 0.0
+        if v3:                               # the engine's own silence out; the planned pause goes in instead
+            clip, cut = audio.trim(clip, sr)
         spoken = b.tts_text.split()
         if s.words and len(s.words) == len(spoken):
             wt, src = s.words, f"{engine}-durations"
         else:
-            wt, src = align.proportional(spoken, audio, sr), "proportional"
+            wt, src = align.proportional(spoken, clip, sr), "proportional"
+        dur = len(clip) / sr
         for w in wt:
-            words.append({"word": w.word, "start": round(cur + w.start, 3), "end": round(cur + w.end, 3), "beat": bi,
+            ws, we = max(0.0, w.start - cut), min(dur, max(0.0, w.end - cut))
+            words.append({"word": w.word, "start": round(cur + ws, 3), "end": round(cur + max(we, ws + 0.02), 3), "beat": bi,
                           "src": src})
-        beats.append({"start": round(cur, 3), "end": round(cur + len(audio) / sr, 3)})
-        parts.append(audio)
-        cur += len(audio) / sr
+        beats.append({"start": round(cur, 3), "end": round(cur + dur, 3)})
+        parts.append(clip)
+        cur += dur
         if bi < len(spec.beats) - 1:
-            parts.append(np.zeros(int(gap * sr), np.float32))
-            cur += gap
+            parts.append(np.zeros(int(gaps[bi] * sr), np.float32))
+            cur += int(gaps[bi] * sr) / sr
     parts.append(np.zeros(int(TAIL * sr), np.float32))
     voice = np.concatenate(parts)
     peak = float(np.abs(voice).max()) or 1.0
@@ -113,6 +123,13 @@ def stage_voice(spec: Spec, wd: Path, speed: float, res: Result) -> dict:
             all_spoken = [w["word"] for w in words]
             asr = align.whisper_words(st.path("voice.wav"), whisper_model, " ".join(all_spoken))
             aligned, ratio = align.align_asr(all_spoken, asr)
+            if ratio < 0.8:                  # a second listen without the prompt, voice-activity split
+                asr2 = align.whisper_words(st.path("voice.wav"), whisper_model, "", vad=True)
+                aligned2, ratio2 = align.align_asr(all_spoken, asr2)
+                log.info(f"[{spec.slug}] faster-whisper: {ratio:.0%} with the script as prompt, {ratio2:.0%} without; "
+                         f"heard: {' '.join(w.word for w in (asr2 if ratio2 > ratio else asr))[:160]}")
+                if ratio2 > ratio:
+                    asr, aligned, ratio = asr2, aligned2, ratio2
             whisper_note = {"model": whisper_model, "word_match": round(ratio, 3),
                             "transcript": " ".join(w.word for w in asr)[:600]}
             if want_whisper:
@@ -128,7 +145,8 @@ def stage_voice(spec: Spec, wd: Path, speed: float, res: Result) -> dict:
         log.warning(f"[{spec.slug}] FALLBACK: {msg}")
         notes.append(msg)
     data = {"engine": engine, "voice": vname, "speed": speed, "timing_source": timing_source,
-            "duration": round(duration, 3), "beats": beats, "words": words, "whisper": whisper_note}
+            "duration": round(duration, 3), "beats": beats, "words": words, "whisper": whisper_note,
+            "pacing": {"gaps": gaps, "speeds": speeds, "lead": lead, "v3": v3}}
     write_json(st.path("timing.json"), data)
     st.finish(engine=engine, timing_source=timing_source, fallbacks=notes)
     res.fallbacks += notes
@@ -241,46 +259,64 @@ def stage_captions(spec: Spec, wd: Path, tokens: list[dict], timing: dict) -> Pa
     return st.path("captions.ass")
 
 
-def stage_music(spec: Spec, wd: Path, timing: dict, events: list[dict] | None = None) -> tuple[Path, Path | None]:
+def stage_music(spec: Spec, wd: Path, timing: dict, events: list[dict] | None = None,
+                plan: dict | None = None) -> tuple[Path, Path | None]:
     cfg = spec.style.get("music", {})
     sfx_cfg = spec.style.get("sfx", {"enabled": True})
-    cuts = [s for s, _ in card_spans(timing)[1:]]
+    cuts = [s for s, _ in (plan["spans"] if plan else card_spans(timing))[1:]]
     seed = zlib.crc32(spec.slug.encode())
+    v3 = {k: plan[k] for k in ("mood", "grid", "drop", "voice_end")} if plan else None
     st = Stage(wd, "music", {"cfg": cfg, "sfx": sfx_cfg, "dur": timing["duration"], "cuts": cuts, "seed": seed,
-                             "events": events, "code": _code(music)})
+                             "events": events, "v3": v3, "code": _code(music)})
     if not st.done("music.wav"):
         st.begin()
         t0 = time.time()
-        bed = music.render_music(timing["duration"], cfg, seed)
+        if v3:
+            bed = music.render_music_v3(timing["duration"], v3["mood"], v3["grid"], seed, v3["drop"], v3["voice_end"])
+        else:
+            bed = music.render_music(timing["duration"], cfg, seed)
         sf.write(st.path("music.wav"), bed, music.SR, subtype="PCM_24")
         if sfx_cfg.get("enabled", True) and events:
-            fx = music.render_sfx_events(timing["duration"], events, sfx_cfg, seed + 1)
+            render = music.render_sfx_events_v3 if v3 else music.render_sfx_events
+            fx = render(timing["duration"], events, sfx_cfg, seed + 1)
             sf.write(st.path("sfx.wav"), fx, music.SR, subtype="PCM_24")
         elif sfx_cfg.get("enabled", True) and cuts:
             fx = music.render_sfx(timing["duration"], cuts, sfx_cfg, seed + 1)
             sf.write(st.path("sfx.wav"), fx, music.SR, subtype="PCM_24")
         st.finish(seconds=round(time.time() - t0, 1))
-        log.info(f"[{spec.slug}] music: synthesised {timing['duration']:.1f}s bed in key {cfg.get('key', 'D')} "
-                 f"({time.time() - t0:.1f}s)")
+        what = (f"{v3['mood']['name']} groove at {v3['grid']['bpm']:.1f} bpm in {v3['mood']['key']}" if v3
+                else f"bed in key {cfg.get('key', 'D')}")
+        log.info(f"[{spec.slug}] music: synthesised {timing['duration']:.1f}s {what} ({time.time() - t0:.1f}s)")
     else:
         log.info(f"[{spec.slug}] music: cached")
     sfx = st.path("sfx.wav")
     return st.path("music.wav"), (sfx if sfx.exists() else None)
 
 
-def stage_mix(spec: Spec, wd: Path, voice: Path, bed: Path, sfx: Path | None, salt: int) -> dict:
+def stage_mix(spec: Spec, wd: Path, voice: Path, bed: Path, sfx: Path | None, salt: int,
+              plan: dict | None = None, timing: dict | None = None) -> dict:
     cfg = spec.style.get("mix", {})
     music_db = float(cfg.get("music_db", -20))
     sfx_db = float(cfg.get("sfx_db", -26))
+    regions = plan["regions"] if plan else None
     st = Stage(wd, "mix", {"v": file_digest(voice), "m": file_digest(bed), "s": file_digest(sfx) if sfx else None,
-                           "music_db": music_db, "sfx_db": sfx_db, "salt": salt, "code": _code(assemble)})
+                           "music_db": music_db, "sfx_db": sfx_db, "salt": salt, "regions": regions,
+                           "code": _code(assemble, audio) if plan else _code(assemble)})
     if not st.done("audio.wav", "mix.json"):
         st.begin()
-        info = assemble.mix_audio(voice, bed, sfx, st.path("audio.wav"), music_db, sfx_db)
+        if plan:
+            info = assemble.mix_audio_v3(voice, bed, sfx, st.path("audio.wav"), regions, sfx_db=sfx_db)
+        else:
+            info = assemble.mix_audio(voice, bed, sfx, st.path("audio.wav"), music_db, sfx_db)
         write_json(st.path("mix.json"), info)
         st.finish(**{k: v for k, v in info.items() if k != "final"})
-        log.info(f"[{spec.slug}] mix: music {info['music_below_voice_lu']:.0f} LU under voice, final "
-                 f"{info['final']['I']:.1f} LUFS / {info['final']['TP']:.1f} dBTP ({info['loudnorm_type']})")
+        if plan:
+            log.info(f"[{spec.slug}] mix: voice chain on, music {info['music_open_lu']:.0f} LU under the voice in the "
+                     f"pauses and {info['music_ducked_lu']:.0f} LU under it while talking, final {info['final']['I']:.1f} LUFS / "
+                     f"{info['final']['TP']:.1f} dBTP ({info['loudnorm_type']})")
+        else:
+            log.info(f"[{spec.slug}] mix: music {info['music_below_voice_lu']:.0f} LU under voice, final "
+                     f"{info['final']['I']:.1f} LUFS / {info['final']['TP']:.1f} dBTP ({info['loudnorm_type']})")
     else:
         log.info(f"[{spec.slug}] mix: cached")
     return read_json(st.path("mix.json"))
@@ -423,6 +459,9 @@ def produce(spec_path: Path | dict, n: int, date: str, attempts: int = 3) -> Res
     speed = float(spec.voice.get("speed", 1.0))
     salt = 0
     use_motion = motion.enabled()
+    v3_audio = audio.enabled()             # Phase 3 audio; any failure falls back to the classic audio
+    dense = False                          # denser camera re-framing, after a render that held still
+    sticky: list[str] = []                 # fallback notes that must survive the per-attempt reset
     if use_motion:
         ok, why = motion.available()
         if not ok:
@@ -430,10 +469,10 @@ def produce(spec_path: Path | dict, n: int, date: str, attempts: int = 3) -> Res
             res.fallbacks.append(f"motion engine unavailable: {why}")
             use_motion = False
     for attempt in range(1, attempts + 1):
-        res.fallbacks = []
+        res.fallbacks = list(sticky)
         try:
             log.info(f"[{spec.slug}] attempt {attempt}/{attempts}")
-            timing = stage_voice(spec, wd, speed, res)
+            timing = stage_voice(spec, wd, speed, res, v3_audio)
             dur = timing["duration"]
             if not (qa.MIN_DUR + 0.5 <= dur <= qa.MAX_DUR - 0.5):
                 new = min(1.3, max(0.85, speed * dur / (42.0 if dur > qa.MAX_DUR - 0.5 else 24.0)))
@@ -448,11 +487,24 @@ def produce(spec_path: Path | dict, n: int, date: str, attempts: int = 3) -> Res
             write_json(wd / "tokens.json", tokens)
             ass = stage_captions(spec, wd, tokens, timing)
             tl, events = None, None
+            plan = None
+            if v3_audio:                     # Phase 3: the music's beat grid, and scene cuts snapped onto it
+                try:
+                    plan = audio.plan(spec, timing, card_spans(timing))
+                    res.audio = {k: plan[k] for k in ("grid", "shifts", "on_grid", "cuts", "drop")} | {"mood": plan["mood"]["name"]}
+                    log.info(f"[{spec.slug}] audio: {plan['mood']['name']} groove at {plan['grid']['bpm']:.1f} bpm, "
+                             f"{plan['on_grid']}/{plan['cuts']} cuts on the beat (moved {max(map(abs, plan['shifts']), default=0):.2f}s at most)")
+                except Exception as e:  # noqa: BLE001 - the classic bed and unsnapped cuts still work
+                    msg = f"audio plan failed -> classic music ({type(e).__name__}: {str(e)[:160]})"
+                    log.warning(f"[{spec.slug}] FALLBACK: {msg}")
+                    res.fallbacks.append(msg)
+                    plan = None
             if use_motion:
                 try:
-                    spans = card_spans(timing)
+                    spans = plan["spans"] if plan else card_spans(timing)
                     clips = stage_broll(spec, wd, spans, res)
-                    tl = motion.build_timeline(spec, timing, tokens, spans, beat_cues(timing, spans), clips)
+                    tl = motion.build_timeline(spec, timing, tokens, spans, beat_cues(timing, spans), clips,
+                                               grid=plan["grid"] if plan else None, dense=dense)
                     tl = stage_audit(spec, wd, tl, res)
                     events = stage_events(spec, wd, tl)
                     if clips:
@@ -462,13 +514,25 @@ def produce(spec_path: Path | dict, n: int, date: str, attempts: int = 3) -> Res
                     log.warning(f"[{spec.slug}] FALLBACK: {msg}")
                     res.fallbacks.append(msg)
                     tl, events = None, None
-            bed, sfx = stage_music(spec, wd, timing, events)
-            stage_mix(spec, wd, Path(wd / "voice" / "voice.wav"), bed, sfx, salt)
-            audio = wd / "mix" / "audio.wav"
-            mp4, refs = stage_render(spec, wd, timing, tokens, ass, audio, salt, res, tl)
+            try:
+                bed, sfx = stage_music(spec, wd, timing, events, plan)
+                stage_mix(spec, wd, Path(wd / "voice" / "voice.wav"), bed, sfx, salt, plan, timing)
+            except Exception as e:  # noqa: BLE001 - the classic bed and mix always work
+                if plan is None:
+                    raise
+                msg = f"new music/mix failed -> classic music and mix ({type(e).__name__}: {str(e).splitlines()[0][:160]})"
+                log.warning(f"[{spec.slug}] FALLBACK: {msg}")
+                res.fallbacks.append(msg)
+                plan = None
+                bed, sfx = stage_music(spec, wd, timing, events, None)
+                stage_mix(spec, wd, Path(wd / "voice" / "voice.wav"), bed, sfx, salt, None, timing)
+            mix_wav = wd / "mix" / "audio.wav"
+            mp4, refs = stage_render(spec, wd, timing, tokens, ass, mix_wav, salt, res, tl)
             rep = qa.check(mp4, timing["duration"], tokens, ass, refs=refs, engine="motion" if refs is not None else "pillow",
                            audit=res.audit if refs is not None else None,
-                           interrupts=res.interrupts if refs is not None else None)
+                           interrupts=res.interrupts if refs is not None else None,
+                           loud_target=assemble.LOUD_I_V3 if plan else assemble.LOUD_I,
+                           beat_grid=(plan["grid"], [s for s, _ in plan["spans"][1:]]) if plan and refs is not None else None)
             write_json(wd / "qa.json", rep)
             res.qa = rep
             if rep["passed"]:
@@ -485,12 +549,22 @@ def produce(spec_path: Path | dict, n: int, date: str, attempts: int = 3) -> Res
             log.warning(f"[{spec.slug}] QA failed: {rep['failures']}")
             res.error = "; ".join(rep["failures"])
             salt += 1                      # force fresh mix + render on the next attempt
-            if refs is not None:           # the engine's render is deterministic: retry with the Pillow cards
-                use_motion = False
-                res.fallbacks.append("motion render failed QA -> Pillow cards")
+            if v3_audio and any(("LUFS" in f or "peak" in f) for f in rep["failures"]):
+                v3_audio = False             # an audio gate failed: the next attempt uses the classic audio
+                sticky.append("new audio failed QA -> classic audio")
+            if refs is not None:           # the engine's render is deterministic: change something before retrying
+                if not dense and all(f.startswith("visual_change_every") for f in rep["failures"]):
+                    dense = True             # it held still too long: once more, re-framing more often
+                    sticky.append("motion render held still -> re-rendered with denser re-framing")
+                else:
+                    use_motion = False
+                    res.fallbacks.append("motion render failed QA -> Pillow cards")
         except Exception as e:  # noqa: BLE001 - diagnose, log, retry
             res.error = f"{type(e).__name__}: {e}"
             log.exception(f"[{spec.slug}] attempt {attempt} failed: {res.error.splitlines()[0][:300]}")
             salt += 1
+            if v3_audio:                     # whatever broke, the next attempt is made with the classic audio
+                v3_audio = False
+                sticky.append(f"attempt {attempt} failed ({type(e).__name__}) -> classic audio")
     res.status = "failed"
     return res
