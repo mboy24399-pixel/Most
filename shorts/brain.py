@@ -44,9 +44,22 @@ _WARNED: set[str] = set()
 _DEFAULT_WEEK = {d: [SERIES[(i + k) % len(SERIES)] for k in range(3)] for i, d in enumerate(_DAYS)}
 
 
-def calendar() -> dict:
+def learned() -> dict:
+    """The learning loop's weights (content/weights.json) once it has enough data; {} otherwise or with
+    LEARN=off."""
+    if os.environ.get("LEARN", "on").strip().lower() in ("0", "off", "no", "false"):
+        return {}
+    try:
+        w = json.loads((CONTENT / "weights.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return w if isinstance(w, dict) and w.get("ready") else {}
+
+
+def calendar(use_learned: bool = True) -> dict:
     """content/calendar.json, checked: a missing, broken or half-edited file never stops the daily run
-    (bad parts fall back to a built-in rotation of the five series and the default posting times)."""
+    (bad parts fall back to a built-in rotation of the five series and the default posting times).
+    Once the learning loop is ready, its weekly plan replaces the file's week (use_learned=False: the file's)."""
     try:
         cal = json.loads((CONTENT / "calendar.json").read_text(encoding="utf-8"))
         if not isinstance(cal, dict):
@@ -59,6 +72,11 @@ def calendar() -> dict:
     week = cal.get("week") if isinstance(cal.get("week"), dict) else {}
     good = {d: [x for x in week.get(d, []) if x in SERIES] if isinstance(week.get(d), list) else [] for d in _DAYS}
     cal["week"] = {d: good[d] or _DEFAULT_WEEK[d] for d in _DAYS}
+    plan = learned().get("week") if use_learned else None
+    if isinstance(plan, dict):
+        days = {d: [x for x in plan.get(d, []) if x in SERIES] if isinstance(plan.get(d), list) else [] for d in _DAYS}
+        if all(len(days[d]) == 3 for d in _DAYS):
+            cal["week"], cal["learned"] = days, True
     series = cal.get("series") if isinstance(cal.get("series"), dict) else {}
     cal["series"] = {k: str(series.get(k) or "") for k in SERIES}
     times = [t for t in cal.get("post_times_et") or [] if isinstance(t, str) and re.fullmatch(r"\d{1,2}:\d{2}", t.strip())]
@@ -222,7 +240,7 @@ def score(cands: list[dict], history: list[str]) -> list[dict]:
     if not cands:
         return []
     if not writer.available()[0]:
-        return [{**c, "score": 50.0} for c in cands]
+        return [learn_adjust({**c, "score": 50.0}) for c in cands]
     lines = [f"{i + 1}. [{c['series']}] {c['topic']} - {c.get('angle', '')}" for i, c in enumerate(cands)]
     prompt = ("Earlier topics (do not repeat):\n- " + "\n- ".join(history[-150:] or ["(none)"]) +
               "\n\nTopics to score:\n" + "\n".join(lines))
@@ -230,7 +248,7 @@ def score(cands: list[dict], history: list[str]) -> list[dict]:
         data = writer._ask_json(SCORE_SYSTEM, prompt, temperature=0.2)
     except Exception as e:  # noqa: BLE001 - unscored topics are still usable
         log.warning(f"brain: topic scoring failed ({e}); using neutral scores")
-        return [{**c, "score": 50.0} for c in cands]
+        return [learn_adjust({**c, "score": 50.0}) for c in cands]
     by_i = {int(s.get("i", 0)): s for s in data.get("scores", []) or [] if isinstance(s, dict) and str(s.get("i", "")).isdigit()}
     out = []
     for i, c in enumerate(cands):
@@ -245,7 +263,30 @@ def score(cands: list[dict], history: list[str]) -> list[dict]:
             log.info(f"brain: dropped repeat: {c['topic']} (~ {s['repeat']})")
             continue
         out.append({**c, "score": _score_value(s), "scores": {k: s.get(k) for k in ("curiosity", "share", "visual", "clarity", "fit", "risk")}})
-    return out
+    return [learn_adjust(c) for c in out]
+
+
+def learn_adjust(c: dict) -> dict:
+    """A topic's score times what its series and its source have earned on the page (learning loop)."""
+    w = learned()
+    if not w:
+        return c
+    src = str(c.get("source") or "")
+    src = "trending" if src.startswith("trending") else src
+    k = float((w.get("series") or {}).get(c.get("series"), 1.0)) * float((w.get("source") or {}).get(src, 1.0))
+    if abs(k - 1) < 1e-6:
+        return c
+    return {**c, "score": round(max(0.0, min(100.0, float(c.get("score", 50)) * k)), 1), "learned_x": round(k, 3)}
+
+
+def hook_bonus(text: str) -> int:
+    """Extra points (of 31) for a hook in a style that has done well on the page (a 1.2x style: +2; a
+    0.8x style: -2); 0 until the learning loop is ready."""
+    w = learned().get("hook_style") or {}
+    if not w:
+        return 0
+    from .learn import hook_style
+    return int(round(10 * (float(w.get(hook_style(text), 1.0)) - 1)))
 
 
 def _history(rows: list[dict]) -> list[str]:

@@ -1272,9 +1272,12 @@ def hook_lab(row: dict, series: str = "") -> dict | None:
         rules = _hook_rules(text)
         true_ok = g("true") >= 8 if sc else True
         total = g("specific") + g("surprising") + g("visual") + (1 if re.search(r"\d", text) or _NUMBER_WORD.search(text) else 0)
+        from . import brain
+        bonus = brain.hook_bonus(text)       # learning loop: hook styles that did well on the page
+        total += bonus
         out.append({"text": text, "visual": str(h.get("visual", ""))[:80], "question": str(h.get("question", ""))[:160],
                     "scores": {k: g(k) for k in ("specific", "surprising", "visual", "true")} if sc else {},
-                    "total": total, "ok": not rules and true_ok,
+                    "total": total, "bonus": bonus, "ok": not rules and true_ok,
                     "why": "; ".join(rules + ([] if true_ok else ["judged not fully true"]) + ([str(sc.get("note", ""))[:100]] if sc.get("note") else []))})
     best = max((h for h in out if h["ok"]), key=lambda h: h["total"], default=None)
     log.info(f"writer: {row.get('slug')}: hooks " + " | ".join(f"{h['total']}{'' if h['ok'] else 'x'} {h['text']}" for h in out))

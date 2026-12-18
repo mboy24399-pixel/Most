@@ -1,0 +1,43 @@
+# Learning loop TEST: whenever a pull request changes the learning loop, Gemini reads a SAMPLE Insights
+# screenshot (clearly marked, made-up numbers), the reading is checked against the numbers drawn into it,
+# and sample stats are turned into weights and next week's plan. The screenshot, a before/after sheet
+# (calendar and weights) and a TEST report go to Telegram. Nothing is saved; the real inbox is not read.
+name: learn-check
+
+on:
+  pull_request:
+    paths:
+      - "shorts/learn.py"
+      - "shorts/learn_demo.py"
+      - ".github/workflows/learn.yml"
+      - ".github/workflows/learn-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: learn-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pillow (for the sample screenshot and the sheet)
+        run: python -m pip install --disable-pip-version-check -q pillow
+
+      - name: Learning loop TEST
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -m shorts learn --demo --telegram

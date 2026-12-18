@@ -90,6 +90,19 @@ def _stamp_slot(spec: Path, date: str, slot: int, row: dict) -> None:
         log.warning(f"could not stamp the posting slot into {spec.name}: {e}")
 
 
+def _stamp_video(spec: Path, res) -> None:
+    """Record what the finished video was like (length, music), for the learning loop."""
+    try:
+        data = json.loads(spec.read_text(encoding="utf-8"))
+        a = res.audio or {}
+        data.setdefault("generated", {})["video"] = {
+            "duration": res.duration, "fps": (res.qa or {}).get("fps"), "mood": a.get("mood", ""),
+            "bpm": (a.get("grid") or {}).get("bpm"), "visuals": "motion" if "Motion Engine" in res.engines.get("visuals", "") else "cards"}
+        spec.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    except Exception as e:  # noqa: BLE001 - a nice-to-have, never a reason to stop
+        log.warning(f"could not stamp the video details into {spec.name}: {e}")
+
+
 def _writer_fails(notes: str) -> int:
     m = re.search(r"script writer failed (\d+)x", notes or "")
     return int(m.group(1)) if m else 0
@@ -205,6 +218,8 @@ def cmd_batch(args: argparse.Namespace) -> int:
         queue.mark(row, status="pending", spec=str(spec.relative_to(ROOT)), notes="in progress")
         queue.save(rows)
         res = produce(spec, made, date)
+        if res.status == "passed":
+            _stamp_video(spec, res)
         entry = {"file": res.mp4.name if res.mp4 else row.get("slug"), "duration": res.duration,
                  "size_mb": res.size_mb, "qa": "PASS" if res.status == "passed" else "FAIL"}
         notes = [f"tts={res.engines.get('tts', '?')}", f"timing={res.engines.get('timing', '?')}"]
@@ -378,6 +393,11 @@ def main(argv: list[str] | None = None) -> int:
     bd.add_argument("--date", help="YYYYMMDD (default: today, India date)")
     bd.add_argument("--slot", type=int, default=1)
     bd.add_argument("--telegram", action="store_true")
+    ln = sub.add_parser("learn", help="learning loop: read Insights screenshots sent to the Telegram bot, update "
+                                      "data/reel_stats.csv and content/weights.json, send the Sunday report")
+    ln.add_argument("--report", action="store_true", help="send the weekly report now")
+    ln.add_argument("--demo", action="store_true", help="TEST with a sample screenshot and sample numbers (nothing saved)")
+    ln.add_argument("--telegram", action="store_true", help="with --demo: send the TEST to Telegram")
     ad = sub.add_parser("audio-demo", help="audio TEST: one script with the classic and the new audio; "
                                            "both videos + before/after sheet + report to Telegram")
     ad.add_argument("--spec", help="spec file (default: the newest script in specs/)")
@@ -391,6 +411,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "doctor":
         from .doctor import doctor
         return doctor(install=not args.no_install)
+    if args.cmd == "learn":
+        if args.demo:
+            from .learn_demo import run as learn_demo
+            return learn_demo(args.telegram)
+        from .learn import run as learn_run
+        return learn_run(True, args.report)
     if args.cmd == "audio-demo":
         from .audio_demo import run as audio_run
         return audio_run(args.spec, args.telegram, args.date)

@@ -131,6 +131,11 @@ def checklist(date: str, items: list[tuple[str, dict]], zip_url: str = "") -> st
         lines += [f"   • {n}" for n in spec.get("post", {}).get("sources", [])[:4]]
     if zip_url:
         lines += ["", f"⬇️ Aaj ki zip (Download folder mein): {zip_url}"]
+    try:                                       # Saturdays: a nudge for the learning loop's Sunday report
+        if time.strptime(date, "%Y%m%d").tm_wday == 5:
+            lines += ["", "📊 Kal Sunday report hai: aaj Facebook Insights > Reels (last 7 days) ka screenshot is bot ko bhej do."]
+    except ValueError:
+        pass
     text = "\n".join(lines)
     return text if len(text) <= TEXT_MAX else text[:TEXT_MAX - 1] + "…"
 

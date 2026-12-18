@@ -156,6 +156,31 @@ an intro badge in the first 3 seconds.
   way and the new way and sends the new video, a before/after sheet and a report to Telegram (the
   `brain-check` workflow runs it on every pull request that changes the writer or the brain).
 
+## Learning loop (Insights screenshots -> what the brain favours)
+
+1. In Facebook, open **Insights > Reels** (last 7 days is fine) and take a screenshot; a single reel's
+   insights page works too. Send the screenshots to your Telegram bot, any time, as photos.
+2. Every 3 hours the `learn` workflow reads them: Gemini reads the numbers (views, average watch time,
+   reactions, comments, shares, follows), each reel is matched to the script that made it by its title,
+   and the numbers go into `data/reel_stats.csv` (page totals into `data/page_stats.csv`). The bot answers
+   with what it read. Only your chat (`TELEGRAM_CHAT_ID`) is read; screenshots are never stored.
+3. Once 6 or more reels have numbers, it works out what does better than the page's average (series,
+   posting slot, hook style, topic source, music mood, length) and writes `content/weights.json`:
+   - topic scores are multiplied by their series' and source's weight;
+   - hooks in a style that did well get bonus points in the hook contest;
+   - next week's calendar gives better series more slots (each series keeps 3-6 a week, so all keep being
+     tested) and puts each day's strongest series at the best posting time.
+   Weights stay between 0.7x and 1.4x and lean towards 1.0 while there are few reels.
+4. Every Sunday morning (India time) a short Hinglish report arrives: top reels, the weakest, the series
+   and hook styles that work, the best time, followers, and what changes next week. Send "report" to the
+   bot (or run the `learn` workflow with "Send the weekly report now") to get one sooner. On Saturdays the
+   daily checklist reminds you to send a screenshot.
+
+`LEARN=off` (repository variable) keeps the weights out of the brain; numbers are still collected.
+`python -m shorts learn --demo --telegram` is the TEST (a SAMPLE screenshot with made-up numbers; nothing
+saved), run by the `learn-check` workflow for pull requests that change the learning loop. This is a
+public repository, so the stored numbers are public too; make it private if that matters.
+
 ## Spec format (specs/*.json)
 
 ```json
