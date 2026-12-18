@@ -122,6 +122,7 @@ const MOTION = (() => {
     measure();
     planCuts(tl.captions.tokens || []);
     planJolts(tl.captions.tokens || []);
+    planHoldFix();
     return { ok: true, fps: E.fps, interrupts: E.interrupts, jolts: E.jolts, series: (tl.series || {}).name || '', beats: E.beats.length, bg: E.bg.style, webgl: !!E.bg.gl, glTransitions: !!E.glt, three: !!window.THREE, looks: E.looks ? E.looks.cfg.name || 'clean' : 'off', transitions: E.beats.map(b => b.transition || ''), cuts: E.beats.map(b => (b.cuts || []).map(c => +(b.span[0] + c.t).toFixed(2))), fit: E.beats.map(b => +b.fit.toFixed(3)), zoom: E.beats.map(b => +b.zoom.toFixed(3)), errors: E.errors };
   }
 
@@ -166,8 +167,10 @@ const MOTION = (() => {
            else a pull-back; within a beat they alternate in and out */
         const room = (b.zoom || 1.05) - 1, prev = b.cuts.length ? b.cuts[b.cuts.length - 1].f.s : 1;
         const goIn = room >= 0.045 && prev <= 1.0;
-        const sc = goIn ? 1 + room : prev > 1 ? 0.97 : 0.94;
-        b.cuts.push({ t: lt, f: { s: sc, x: F.x * (goIn ? 1 : 2), y: F.y * (goIn ? 1 : 2) } });
+        /* a pull-back is followed by the wide frame again (never the same scale twice); dense mode moves more */
+        const sc = goIn ? 1 + room : prev > 1 ? 0.97 : prev < 1 ? 1.0 : (dense ? 0.9 : 0.94);
+        const m = (goIn ? 1 : 2) * (dense ? 1.6 : 1);
+        b.cuts.push({ t: lt, f: { s: sc, x: F.x * m, y: F.y * m } });
       }
     });
   }
@@ -175,6 +178,19 @@ const MOTION = (() => {
      it is due: a white flash and a hard punch-in, on one of the scene's re-frames (or a spoken word),
      with an impact sound. Jolts count as pattern interrupts. */
   const JOLT_MAX = 8, JOLT_EVERY = 6.2;
+  /* QA found a stretch that looked still (tl.holds, from an earlier render): jolts every ~1.1 s inside it */
+  function planHoldFix() {
+    const starts = E.beats.map(b => b.span[0]);
+    for (const [a, z] of (E.tl.holds || [])) {
+      for (let t = a + 1.0; t < z - 0.2; t += 1.1) {
+        const tj = snapGrid(t, 0.12);
+        if (tj > E.tl.duration - 0.8 || starts.some(s0 => Math.abs(s0 - tj) < 0.35) || E.jolts.some(j => Math.abs(j - tj) < 0.6)) continue;
+        E.jolts.push(Math.round(tj * 1000) / 1000);
+      }
+    }
+    E.jolts.sort((p, q) => p - q);
+    E.interrupts = [...new Set([...E.interrupts, ...E.jolts])].sort((p, q) => p - q);
+  }
   /* the nearest point of the music's eighth-note grid within `tol` s (Phase 3), else t itself */
   function snapGrid(t, tol) {
     const G = E.tl && E.tl.grid;

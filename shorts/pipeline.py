@@ -461,6 +461,7 @@ def produce(spec_path: Path | dict, n: int, date: str, attempts: int = 3) -> Res
     use_motion = motion.enabled()
     v3_audio = audio.enabled()             # Phase 3 audio; any failure falls back to the classic audio
     dense = False                          # denser camera re-framing, after a render that held still
+    holds: list[list[float]] = []          # stretches QA saw as still: the engine adds jolts there
     sticky: list[str] = []                 # fallback notes that must survive the per-attempt reset
     if use_motion:
         ok, why = motion.available()
@@ -504,7 +505,7 @@ def produce(spec_path: Path | dict, n: int, date: str, attempts: int = 3) -> Res
                     spans = plan["spans"] if plan else card_spans(timing)
                     clips = stage_broll(spec, wd, spans, res)
                     tl = motion.build_timeline(spec, timing, tokens, spans, beat_cues(timing, spans), clips,
-                                               grid=plan["grid"] if plan else None, dense=dense)
+                                               grid=plan["grid"] if plan else None, dense=dense, holds=holds)
                     tl = stage_audit(spec, wd, tl, res)
                     events = stage_events(spec, wd, tl)
                     if clips:
@@ -554,8 +555,15 @@ def produce(spec_path: Path | dict, n: int, date: str, attempts: int = 3) -> Res
                 sticky.append("new audio failed QA -> classic audio")
             if refs is not None:           # the engine's render is deterministic: change something before retrying
                 if not dense and all(f.startswith("visual_change_every") for f in rep["failures"]):
-                    dense = True             # it held still too long: once more, re-framing more often
-                    sticky.append("motion render held still -> re-rendered with denser re-framing")
+                    dense = True             # it held still too long: once more, re-framing more and jolting there
+                    mv = rep.get("motion") or {}
+                    a, g = float(mv.get("hold_at") or 0), float(mv.get("longest_hold") or 0)
+                    k = next((i for i, b in enumerate((tl or {}).get("beats", [])) if b["span"][0] <= a + 0.5 < b["span"][1]), None)
+                    where = f"beat {k + 1} ({tl['beats'][k]['card'].get('type')})" if k is not None else "?"
+                    if g:
+                        holds.append([a, a + g])
+                    log.warning(f"[{spec.slug}] held still {g:.1f}s from {a:.1f}s in {where}")
+                    sticky.append(f"motion render held still at {a:.1f}s in {where} -> re-rendered with denser re-framing and jolts")
                 else:
                     use_motion = False
                     res.fallbacks.append("motion render failed QA -> Pillow cards")
