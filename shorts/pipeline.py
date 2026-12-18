@@ -123,6 +123,13 @@ def stage_voice(spec: Spec, wd: Path, speed: float, res: Result, v3: bool | None
             all_spoken = [w["word"] for w in words]
             asr = align.whisper_words(st.path("voice.wav"), whisper_model, " ".join(all_spoken))
             aligned, ratio = align.align_asr(all_spoken, asr)
+            if ratio < 0.8:                  # a second listen without the prompt, voice-activity split
+                asr2 = align.whisper_words(st.path("voice.wav"), whisper_model, "", vad=True)
+                aligned2, ratio2 = align.align_asr(all_spoken, asr2)
+                log.info(f"[{spec.slug}] faster-whisper: {ratio:.0%} with the script as prompt, {ratio2:.0%} without; "
+                         f"heard: {' '.join(w.word for w in (asr2 if ratio2 > ratio else asr))[:160]}")
+                if ratio2 > ratio:
+                    asr, aligned, ratio = asr2, aligned2, ratio2
             whisper_note = {"model": whisper_model, "word_match": round(ratio, 3),
                             "transcript": " ".join(w.word for w in asr)[:600]}
             if want_whisper:
@@ -453,6 +460,7 @@ def produce(spec_path: Path | dict, n: int, date: str, attempts: int = 3) -> Res
     salt = 0
     use_motion = motion.enabled()
     v3_audio = audio.enabled()             # Phase 3 audio; any failure falls back to the classic audio
+    dense = False                          # denser camera re-framing, after a render that held still
     sticky: list[str] = []                 # fallback notes that must survive the per-attempt reset
     if use_motion:
         ok, why = motion.available()
@@ -496,7 +504,7 @@ def produce(spec_path: Path | dict, n: int, date: str, attempts: int = 3) -> Res
                     spans = plan["spans"] if plan else card_spans(timing)
                     clips = stage_broll(spec, wd, spans, res)
                     tl = motion.build_timeline(spec, timing, tokens, spans, beat_cues(timing, spans), clips,
-                                               grid=plan["grid"] if plan else None)
+                                               grid=plan["grid"] if plan else None, dense=dense)
                     tl = stage_audit(spec, wd, tl, res)
                     events = stage_events(spec, wd, tl)
                     if clips:
@@ -544,9 +552,13 @@ def produce(spec_path: Path | dict, n: int, date: str, attempts: int = 3) -> Res
             if v3_audio and any(("LUFS" in f or "peak" in f) for f in rep["failures"]):
                 v3_audio = False             # an audio gate failed: the next attempt uses the classic audio
                 sticky.append("new audio failed QA -> classic audio")
-            if refs is not None:           # the engine's render is deterministic: retry with the Pillow cards
-                use_motion = False
-                res.fallbacks.append("motion render failed QA -> Pillow cards")
+            if refs is not None:           # the engine's render is deterministic: change something before retrying
+                if not dense and all(f.startswith("visual_change_every") for f in rep["failures"]):
+                    dense = True             # it held still too long: once more, re-framing more often
+                    sticky.append("motion render held still -> re-rendered with denser re-framing")
+                else:
+                    use_motion = False
+                    res.fallbacks.append("motion render failed QA -> Pillow cards")
         except Exception as e:  # noqa: BLE001 - diagnose, log, retry
             res.error = f"{type(e).__name__}: {e}"
             log.exception(f"[{spec.slug}] attempt {attempt} failed: {res.error.splitlines()[0][:300]}")

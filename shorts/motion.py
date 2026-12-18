@@ -139,7 +139,8 @@ def _series_badge(series: str) -> dict | None:
 
 
 def build_timeline(spec, timing: dict, tokens: list[dict], spans: list[tuple[float, float]],
-                   cues: list[list[tuple[str, float]]], broll: dict | None = None, grid: dict | None = None) -> dict:
+                   cues: list[list[tuple[str, float]]], broll: dict | None = None, grid: dict | None = None,
+                   dense: bool = False) -> dict:
     style = spec.style
     caps = dict(style.get("captions", {}))
     beats = []
@@ -160,6 +161,7 @@ def build_timeline(spec, timing: dict, tokens: list[dict], spans: list[tuple[flo
         "progress": bool(caps.get("progress")),
         # Phase 3: the music's beat grid (eighth notes), so re-framings and jolts land on the beat too
         "grid": {"eighth": grid["eighth"], "phase": grid["phase"], "bpm": grid["bpm"]} if grid else None,
+        "dense": bool(dense),
     }
 
 

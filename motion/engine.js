@@ -138,24 +138,28 @@ const MOTION = (() => {
      spoken word - an emphasised one when close), the way an editor cuts a talking head. It eases back
      to the wide frame just before the scene changes, so transitions stay smooth. */
   const FRAMINGS = [{ a: 1, x: 10, y: -6 }, { a: 0.45, x: -9, y: 4 }, { a: 0.8, x: 0, y: -2 }];
-  const CUT_EVERY = 2.3, CUT_EASE = 0.18, SETTLE = 0.45;
+  const CUT_EASE = 0.18, SETTLE = 0.45;
   function planCuts(tokens) {
+    /* one re-frame every ~2 s (every ~1.5 s in dense mode, used when a render was caught holding still);
+       any beat of 2.4 s or more gets at least one, so short beats never sit still for long */
+    const dense = !!(E.tl && E.tl.dense);
+    const every = dense ? 1.5 : 2.0, gapMin = dense ? 1.1 : 1.4, first = dense ? 1.0 : 1.2;
     E.beats.forEach((b, k) => {
-      const d = b.span[1] - b.span[0], n = Math.max(0, Math.round((d - 2.0) / CUT_EVERY));
+      const d = b.span[1] - b.span[0], lo = first, hi = d - TR_IN - SETTLE - 0.5;
+      const n = hi < lo ? 0 : Math.max(1, Math.round((d - 1.8) / every));
       const words = tokens.filter(w => w.beat === k || (w.start >= b.span[0] && w.start < b.span[1]));
       const near = (tc, lim, pred) => words.filter(w => pred(w) && Math.abs(w.start - tc) <= lim)
         .sort((p, q) => Math.abs(p.start - tc) - Math.abs(q.start - tc))[0];
       b.cuts = [];
       for (let i = 1; i <= n; i++) {
-        let tc = b.span[0] + (d * i) / (n + 1);
+        const tc = b.span[0] + (d * i) / (n + 1);
         const w = near(tc, 0.6, w => w.emphasis) || near(tc, 0.45, () => true);
-        if (w) tc = w.start;
-        let lt = tc - b.span[0];
-        if (lt < 1.3 || lt > d - TR_IN - SETTLE - 0.5) continue;
-        if (b.cuts.length && lt - b.cuts[b.cuts.length - 1].t < 1.4) continue;
+        let lt = (w ? w.start : tc) - b.span[0];
+        if (lt < lo || lt > hi) lt = Math.min(hi, Math.max(lo, tc - b.span[0]));   /* the word was outside: keep the even spot */
+        if (b.cuts.length && lt - b.cuts[b.cuts.length - 1].t < gapMin) continue;
         if (E.tl.grid) {                        /* Phase 3: move the re-frame onto the music's beat when close */
           const g = snapGrid(b.span[0] + lt, 0.12) - b.span[0];
-          if (g >= 1.3 && g <= d - TR_IN - SETTLE - 0.5 && !(b.cuts.length && g - b.cuts[b.cuts.length - 1].t < 1.4)) lt = g;
+          if (g >= lo && g <= hi && !(b.cuts.length && g - b.cuts[b.cuts.length - 1].t < gapMin)) lt = g;
         }
         const F = FRAMINGS[(k + b.cuts.length) % FRAMINGS.length];
         /* every re-frame is a clear change (about 6% or more): a full punch-in when the scene has room,
