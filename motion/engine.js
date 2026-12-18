@@ -1,15 +1,20 @@
 'use strict';
-/* Motion Engine v2 - the compositor. Per frame: shader background -> scene layer(s) with a camera and
-   transitions -> grain/vignette/light -> kinetic captions. Exposed to Python as window.MOTION. */
+/* Motion Engine v3 - the compositor. Per frame: shader background -> scene layer(s) with a camera and
+   transitions (2D or GL shader) -> bloom, light leaks, grade, vignette, grain -> kinetic captions.
+   Exposed to Python as window.MOTION. Any frame renders on its own, so pages work in parallel. */
 
-const TRANSITIONS = ['slide', 'zoom', 'iris', 'wipe', 'glitch', 'flash', 'spin', 'push', 'blinds'];
+const TRANSITIONS = ['slide', 'zoom', 'iris', 'wipe', 'glitch', 'flash', 'spin', 'push', 'blinds', 'focus'];
 const TR_IN = 0.20, TR_OUT = 0.30;           /* transition window around each cut */
+const SCENES_3D = ['device3d', 'globe3d', 'bars3d', 'text3d'];
+const CAP_W = 800;                            /* caption lines stay clear of Facebook's button rail (x > 960) */
+/* scenes framed by their own camera (3D, maps, particles): never auto-shrunk, they may fill the frame */
+const FULL_BLEED = [...SCENES_3D, 'map', 'route', 'warp', 'swarm'];
 
 const MOTION = (() => {
   const E = {
     tl: null, th: null, beats: [], chunks: [], cap: null, recording: false, recorded: [], errors: [],
     main: null, A: null, B: null, bg: null, grain: [], vign: null, imgs: new Map(), punches: [],
-    stats: { n: 0, bg: 0, scene: 0, over: 0, cap: 0, enc: 0 },
+    stats: { n: 0, bg: 0, scene: 0, over: 0, cap: 0, enc: 0 }, fps: 30, glt: null, looks: null, audit: null,
   };
   const fam = f => String(f || '').replace(/\.(ttf|otf|woff2?)$/i, '');
   const toHex = c => '#' + hexRgb(c).map(v => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, '0')).join('');
@@ -43,23 +48,32 @@ const MOTION = (() => {
   }
 
   async function init(tl) {
-    E.tl = tl; E.th = themeFrom(tl); E.errors = [];
+    E.tl = tl; E.th = themeFrom(tl); E.errors = []; E.fps = Number(tl.fps) > 0 ? Number(tl.fps) : 30;
     const capStyle = tl.captions.style || {};
     const files = new Set([tl.theme.font_head, tl.theme.font_body, capStyle.font, 'DejaVuSans-Bold.ttf', 'Poppins-Black.ttf',
-      'Montserrat-Black.ttf', 'Poppins-SemiBold.ttf'].filter(Boolean));
+      'Montserrat-Black.ttf', 'Poppins-SemiBold.ttf', 'Kalam-Bold.ttf', 'IBMPlexMono-Bold.ttf'].filter(Boolean));
     await Promise.all([...files].map(async f => {
       try { const ff = new FontFace(fam(f), `url("${tl.fontBase}/${f}")`); await ff.load(); document.fonts.add(ff); }
       catch (e) { E.errors.push(`font ${f}: ${e}`); }
     }));
-    const r = rng(tl.seed || 1);
+    const r = rng(tl.seed || 1), look = tl.look || {};
     E.beats = tl.beats.map((b, i) => ({ ...b, index: i, seed: hash(`${tl.slug}:${i}`), variant: hash(`${tl.slug}:v${i}`) % 3 }));
+    /* shader transitions when WebGL works (half the cuts), the 2D set otherwise */
+    if (tl.glTransitions !== false) {
+      try { E.glt = new GLTrans(Number(tl.gltW) || 720, Number(tl.gltH) || 1280); if (!E.glt.gl) E.glt = null; }
+      catch (e) { E.glt = null; E.errors.push(`gl transitions: ${e}`); }
+    }
+    const pool2 = (look.transitions2d || TRANSITIONS).filter(x => TRANSITIONS.includes(x));
+    const poolGL = E.glt ? (look.transitionsGL || GL_TRANSITIONS).filter(x => GL_TRANSITIONS.includes(x)) : [];
     /* a transition per cut, never the same twice in a row; the first cut (out of the hook) hits hard */
     let last = '';
     E.beats.forEach((b, i) => {
       if (i === 0) return;
-      let tr = i === 1 ? pick(r, ['zoom', 'flash', 'glitch']) : pick(r, TRANSITIONS);
-      if (tr === last) tr = TRANSITIONS[(TRANSITIONS.indexOf(tr) + 1 + Math.floor(r() * 3)) % TRANSITIONS.length];
-      b.transition = tl.transition || tr; b.dir = r() > 0.5 ? 1 : -1; last = tr;
+      const pool = poolGL.length && (i % 2 === 1) ? poolGL : pool2;
+      let tr = i === 1 ? pick(r, poolGL.length ? ['zoomblur', 'rgbsplit', 'whip'] : ['zoom', 'flash', 'glitch']) : pick(r, pool);
+      if (tr === last) tr = pool[(pool.indexOf(tr) + 1 + Math.floor(r() * 3)) % pool.length];
+      const forced = tl.transition && (TRANSITIONS.includes(tl.transition) || (E.glt && GL_TRANSITIONS.includes(tl.transition))) ? tl.transition : '';
+      b.transition = forced || tr; b.dir = r() > 0.5 ? 1 : -1; last = tr;
     });
     E.cap = {
       fam: fam(capStyle.font || 'Poppins-Black.ttf'), size: Number(capStyle.size || 80) * 1.02, y: Number(capStyle.y || 1390),
@@ -67,8 +81,11 @@ const MOTION = (() => {
     };
     E.chunks = buildChunks(tl.captions.tokens || [], E.cap.maxWords);
     E.punches = (tl.captions.tokens || []).filter(t => t.emphasis).map(t => t.start);
-    E.bg = new Background(E.th, tl.bgStyle || pick(r, BG_STYLES), tl.seed || 1);
+    const bgPool = (look.bg || BG_STYLES).filter(x => BG_STYLES.includes(x));
+    E.bg = new Background(E.th, tl.bgStyle || pick(r, bgPool.length ? bgPool : BG_STYLES), tl.seed || 1, E.beats.map(b => b.span[0]));
     E.main = layer(); E.A = layer(); E.B = layer(); E.S = layer(); E.BG = layer(); E.bgCPU = layer(540, 960);
+    E.FA = layer(); E.FB = layer(); E.small = layer(270, 480);
+    E.looks = tl.looks === false ? null : new Looks(E.th, look, tl.seed || 1, E.beats);
     E.grain = [0, 1, 2].map(k => {
       const L = layer(360, 640), img = L.g.createImageData(360, 640), rr2 = rng((tl.seed || 1) + k * 101);
       for (let i = 0; i < img.data.length; i += 4) { const v = 110 + rr2() * 145; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
@@ -78,9 +95,15 @@ const MOTION = (() => {
     vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.55)');
     V.g.fillStyle = vg; V.g.fillRect(0, 0, W, H); E.vign = V.c;
     await document.fonts.ready;
+    /* 3D scenes need three.js (an ES module, loaded last); map scenes need the world outlines */
+    const types = new Set(E.beats.map(b => b.card && b.card.type));
+    if ([...types].some(x => SCENES_3D.includes(x))) for (let i = 0; i < 100 && !window.THREE; i++) await new Promise(res => setTimeout(res, 50));
+    if ([...types].some(x => ['map', 'route', 'globe3d'].includes(x)) && !window.WORLD) {
+      try { window.WORLD = await (await fetch('data/world.json')).json(); } catch (e) { E.errors.push(`world data: ${e}`); }
+    }
     measure();
     planCuts(tl.captions.tokens || []);
-    return { ok: true, beats: E.beats.length, bg: E.bg.style, webgl: !!E.bg.gl, transitions: E.beats.map(b => b.transition || ''), cuts: E.beats.map(b => (b.cuts || []).map(c => +(b.span[0] + c.t).toFixed(2))), fit: E.beats.map(b => +b.fit.toFixed(3)), zoom: E.beats.map(b => +b.zoom.toFixed(3)), errors: E.errors };
+    return { ok: true, fps: E.fps, beats: E.beats.length, bg: E.bg.style, webgl: !!E.bg.gl, glTransitions: !!E.glt, three: !!window.THREE, looks: E.looks ? E.looks.cfg.name || 'clean' : 'off', transitions: E.beats.map(b => b.transition || ''), cuts: E.beats.map(b => (b.cuts || []).map(c => +(b.span[0] + c.t).toFixed(2))), fit: E.beats.map(b => +b.fit.toFixed(3)), zoom: E.beats.map(b => +b.zoom.toFixed(3)), errors: E.errors };
   }
 
   const beatAt = t => { let k = 0; for (let i = 0; i < E.beats.length; i++) if (t >= E.beats[i].span[0]) k = i; return k; };
@@ -96,7 +119,7 @@ const MOTION = (() => {
      spoken word - an emphasised one when close), the way an editor cuts a talking head. It eases back
      to the wide frame just before the scene changes, so transitions stay smooth. */
   const FRAMINGS = [{ a: 1, x: 10, y: -6 }, { a: 0.45, x: -9, y: 4 }, { a: 0.8, x: 0, y: -2 }];
-  const CUT_EVERY = 2.6, CUT_EASE = 0.18, SETTLE = 0.45;
+  const CUT_EVERY = 2.3, CUT_EASE = 0.18, SETTLE = 0.45;
   function planCuts(tokens) {
     E.beats.forEach((b, k) => {
       const d = b.span[1] - b.span[0], n = Math.max(0, Math.round((d - 2.0) / CUT_EVERY));
@@ -112,7 +135,12 @@ const MOTION = (() => {
         if (lt < 1.3 || lt > d - TR_IN - SETTLE - 0.5) continue;
         if (b.cuts.length && lt - b.cuts[b.cuts.length - 1].t < 1.4) continue;
         const F = FRAMINGS[(k + b.cuts.length) % FRAMINGS.length];
-        b.cuts.push({ t: lt, f: { s: 1 + ((b.zoom || 1.05) - 1) * F.a, x: F.x, y: F.y } });
+        /* every re-frame is a clear change (about 6% or more): a full punch-in when the scene has room,
+           else a pull-back; within a beat they alternate in and out */
+        const room = (b.zoom || 1.05) - 1, prev = b.cuts.length ? b.cuts[b.cuts.length - 1].f.s : 1;
+        const goIn = room >= 0.045 && prev <= 1.0;
+        const sc = goIn ? 1 + room : prev > 1 ? 0.97 : 0.94;
+        b.cuts.push({ t: lt, f: { s: sc, x: F.x * (goIn ? 1 : 2), y: F.y * (goIn ? 1 : 2) } });
       }
     });
   }
@@ -128,6 +156,7 @@ const MOTION = (() => {
     const g = E.S.g;
     E.beats.forEach(b => {
       const d = Math.max(0.6, b.span[1] - b.span[0]);
+      if (FULL_BLEED.includes(b.card && b.card.type)) { b.fit = 1; b.zoom = 1.04; b.box = [W / 2 - 300, MID - 300, W / 2 + 300, MID + 300]; return; }
       let D = Infinity, up = Infinity, down = Infinity, box = null;
       /* two looks near the end (the finished layout); the smaller of the two ignores a passing effect */
       for (const f of [0.88, 0.97]) {
@@ -196,7 +225,7 @@ const MOTION = (() => {
     g.reset();
     const lt = Math.max(0, t - b.span[0]);
     if (b.broll && b.broll.count) {
-      const idx = Math.floor(lt * (b.broll.fps || FPS)) % b.broll.count;
+      const idx = Math.floor(lt * (b.broll.fps || 30)) % b.broll.count;
       const im = await image(`${b.broll.base}/${String(idx + 1).padStart(4, '0')}.jpg`);
       if (im) {
         g.drawImage(im, 0, 0, W, H);
@@ -231,7 +260,7 @@ const MOTION = (() => {
     const sp = Math.hypot(vx, vy);
     if (sp < 300) { blit(g, c, cam, { dx, dy, alpha }); return; }
     /* a short smear behind the layer: about one frame of travel, spread over 6 faint copies */
-    const n = 6, span = Math.min(1 / FPS, 140 / sp);
+    const n = 6, span = Math.min(1 / E.fps, 140 / sp);
     for (let i = n; i >= 1; i--) blit(g, c, cam, { dx: dx - vx * span * (i / n), dy: dy - vy * span * (i / n), alpha: alpha * 0.10 });
     blit(g, c, cam, { dx, dy, alpha: alpha * 0.85 });
   }
@@ -294,7 +323,7 @@ const MOTION = (() => {
         break;
       }
       case 'glitch': {
-        const src = q < 0.45 ? A : B, f = Math.floor(t * FPS), r = rng(f * 31 + 7);
+        const src = q < 0.45 ? A : B, f = Math.floor(t * 30), r = rng(f * 31 + 7);
         blit(g, src, cam);
         const amt = Math.sin(Math.PI * q);
         for (let i = 0; i < 6; i++) {
@@ -306,6 +335,16 @@ const MOTION = (() => {
         }
         break;
       }
+      case 'focus': {      /* rack focus: A drifts out of focus, B comes into it */
+        const qa = clamp(q / 0.5), qb = clamp((q - 0.5) / 0.5);
+        const src = q < 0.5 ? A : B, amt = q < 0.5 ? Ease.inCubic(qa) : 1 - Ease.outCubic(qb);
+        const soft = softCopy(E, src, amt);
+        blit(g, src, cam, { alpha: 1 - amt * 0.85, s: q < 0.5 ? 1 + 0.03 * qa : 1.03 - 0.03 * qb });
+        g.save(); g.globalAlpha = amt; g.imageSmoothingQuality = 'low';
+        g.translate(W / 2 + cam.x, H / 2 + cam.y); g.rotate(cam.rot); g.scale(cam.s * (q < 0.5 ? 1 + 0.03 * qa : 1.03 - 0.03 * qb), cam.s * (q < 0.5 ? 1 + 0.03 * qa : 1.03 - 0.03 * qb));
+        g.drawImage(soft, -W / 2, -H / 2, W, H); g.restore();
+        break;
+      }
       default: {           /* flash */
         const qb = Ease.outCubic(clamp((q - 0.4) / 0.6));
         if (q < 0.4) blit(g, A, cam, { s: 1 + Ease.inCubic(q / 0.4) * 0.08 }); else blit(g, B, cam, { s: lerp(1.08, 1, qb) });
@@ -314,13 +353,17 @@ const MOTION = (() => {
   }
 
   function overlays(g, t, tr) {
-    const f = Math.floor(t * FPS);
-    if (tr) {                               /* light sweep and flash around each cut */
+    const f = Math.floor(t * 30);           /* grain and glitch keep a 30 Hz rhythm at any frame rate */
+    if (tr && !tr.gl) {                     /* light sweep and flash around each 2D cut */
       const a = Math.sin(Math.PI * tr.q);
       g.save(); g.globalCompositeOperation = 'lighter';
       glow(g, lerp(-200, W + 200, tr.q), MID - 200, 700, E.th.accent2, 0.11 * a);
       if (tr.type === 'flash' || tr.type === 'zoom') { g.globalAlpha = 0.45 * bump(tr.q - 0.36, 0.05); g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H); }
       g.restore();
+    }
+    if (E.looks) {
+      try { E.looks.glow(g, E.main.c, t, tr); E.looks.gradePass(g); }
+      catch (e) { if (E.errors.length < 50) E.errors.push(`looks: ${e}`); E.looks = null; }
     }
     g.save(); g.globalAlpha = 1; g.drawImage(E.vign, 0, 0); g.restore();
     /* film grain: subtle, and it only changes every third frame (noise is costly to encode) */
@@ -345,12 +388,12 @@ const MOTION = (() => {
     /* one line if it fits, else two balanced lines; shrink if still too wide */
     let lines = [words.map((_, i) => i)];
     const lineW = idx => idx.reduce((s, i) => s + ws[i], 0) + sp * (idx.length - 1);
-    if (lineW(lines[0]) > 940 && words.length > 1) {
+    if (lineW(lines[0]) > CAP_W && words.length > 1) {
       let best = 1, bestD = 1e9;
       for (let k = 1; k < words.length; k++) { const d = Math.abs(lineW(lines[0].slice(0, k)) - lineW(lines[0].slice(k))); if (d < bestD) { bestD = d; best = k; } }
       lines = [lines[0].slice(0, best), lines[0].slice(best)];
     }
-    const sc = Math.min(1, ...lines.map(l => 940 / Math.max(1, lineW(l))));
+    const sc = Math.min(1, ...lines.map(l => CAP_W / Math.max(1, lineW(l))));
     const lh = size * 1.18 * sc;
     const q0 = Ease.outCubic(clamp((t - ch.start) / 0.18));
     lines.forEach((idx, li) => {
@@ -383,16 +426,20 @@ const MOTION = (() => {
   }
 
   async function frame(i) {
-    const t = i / FPS, g = E.main.g, S = E.stats, now = () => performance.now();
+    const t = i / E.fps, g = E.main.g, S = E.stats, now = () => performance.now();
     let t0 = now();
     g.reset();
     const tr = transitionAt(t), cam = camera(t);
+    if (tr && E.glt && GL_TRANSITIONS.includes(tr.type)) tr.gl = true;
     const pulse = tr ? Math.sin(Math.PI * tr.q) : 0;
-    /* the shader background moves slowly: draw it at 15 fps and keep a CPU copy (one GPU read-back) */
-    if (E.bgT === undefined || i - E.bgT >= 2 || i < E.bgT || pulse > 0.01) {
-      const glc = E.bg.draw(t, pulse);
-      E.bgCPU.g.drawImage(glc, 0, 0);
-      E.bgT = i;
+    /* the shader background moves slowly: draw it at 15 fps (30 around a cut) and keep a CPU copy */
+    /* drawn at the start of its time slot, so every page draws the same background for a frame */
+    const hz = pulse > 0.01 ? 30 : E.bg.hz || 15, bk = Math.floor(t * hz + 1e-6);
+    if (E.bgK !== bk || E.bgP !== (pulse > 0.01)) {
+      const tb = bk / hz, trb = transitionAt(tb);
+      const glc = E.bg.draw(tb, trb ? Math.sin(Math.PI * trb.q) : 0);
+      E.bgCPU.g.drawImage(glc, 0, 0, 540, 960);
+      E.bgK = bk; E.bgP = pulse > 0.01;
     }
     const bgc = E.bgCPU.c;
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'medium';
@@ -401,7 +448,12 @@ const MOTION = (() => {
     bgg.translate(W / 2 + cam.x * 0.3, H / 2 + cam.y * 0.3); bgg.scale(bs, bs); bgg.drawImage(bgc, -W / 2, -H / 2, W, H);
     g.drawImage(E.BG.c, 0, 0);
     S.bg += now() - t0; t0 = now();
-    if (tr) {
+    if (tr && tr.gl) {
+      await drawScene(E.A, tr.k - 1, t);
+      await drawScene(E.B, tr.k, t);
+      try { glComposite(g, tr, cam, t); }
+      catch (e) { if (E.errors.length < 50) E.errors.push(`gl transition ${tr.type}: ${e}`); E.glt = null; composite(g, E.A.c, E.B.c, { ...tr, type: 'zoom' }, cam, t); }
+    } else if (tr) {
       await drawScene(E.A, tr.k - 1, t);
       await drawScene(E.B, tr.k, t);
       composite(g, E.A.c, E.B.c, tr, cam, t);
@@ -419,6 +471,61 @@ const MOTION = (() => {
     return url;
   }
 
+  /* a shader transition: both scenes over their own copy of the background, then the GL pass */
+  function glComposite(g, tr, cam, t) {
+    const a = E.beats[tr.k - 1], b = E.beats[tr.k];
+    for (const [F, L] of [[E.FA, E.A], [E.FB, E.B]]) {
+      F.g.reset(); F.g.drawImage(E.BG.c, 0, 0); blit(F.g, L.c, cam);
+    }
+    const box = a.box || [W / 2 - 200, MID - 200, W / 2 + 200, MID + 200];
+    const out = E.glt.draw(tr.type, E.FA.c, E.FB.c, tr.q, {
+      dir: tr.dir, seed: (b.seed % 997) / 37, acc: E.th.accent, bg: E.th.bg1,
+      cx: clamp((box[0] + box[2]) / 2 / W, 0.25, 0.75), cy: clamp((box[1] + box[3]) / 2 / H, 0.2, 0.7),
+    });
+    g.save(); g.imageSmoothingQuality = 'high'; g.drawImage(out, 0, 0, W, H); g.restore();
+  }
+  function setFps(f) { E.fps = Number(f) > 0 ? Number(f) : 30; return E.fps; }
+
+  /* QA text audit: render the frames at `times` and report every readable text on them, where it lands
+     after the camera, its size, opacity, and its contrast with the pixels behind it */
+  async function audit(times) {
+    const out = [];
+    for (const t0 of times) {
+      const i = Math.round(t0 * E.fps), t = i / E.fps;
+      AUDIT.rec = []; AUDIT.on = true;
+      try { await frame(i); } finally { AUDIT.on = false; }
+      const cam = camera(t), k = beatAt(t);
+      const ct = new DOMMatrix().translate(W / 2 + cam.x, H / 2 + cam.y).rotate(cam.rot * 180 / Math.PI).scale(cam.s).translate(-W / 2, -H / 2);
+      const seen = new Map();
+      for (const r of AUDIT.rec) {
+        const onMain = r.canvas === E.main.c, onScene = r.canvas === E.A.c;
+        if (!onMain && !onScene) continue;
+        const pts = onScene ? r.pts.map(([x, y]) => { const p = ct.transformPoint(new DOMPoint(x, y)); return [p.x, p.y]; }) : r.pts;
+        const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+        const box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+        const key = `${r.s}|${Math.round(box[0] / 6)}|${Math.round(box[1] / 6)}`, prev = seen.get(key);
+        if (prev) {
+          if (r.kind === 'stroke') prev.outlined = true;
+          if (r.kind === 'fill' && !prev.color) prev.color = r.color;
+          prev.alpha = Math.max(prev.alpha, r.alpha); prev.shadow = prev.shadow || r.shadow;
+          continue;
+        }
+        seen.set(key, { s: r.s, box, size: r.size * (onScene ? cam.s : 1), color: r.kind === 'fill' ? r.color : null, alpha: r.alpha,
+          layer: onMain ? 'caption' : 'scene', outlined: r.kind === 'stroke', shadow: r.shadow, additive: r.op !== 'source-over' });
+      }
+      const items = [...seen.values()].filter(it => it.alpha >= 0.6 && !it.additive && it.size >= 6);
+      for (const it of items) {
+        const Lt = it.color ? relLum(it.color) : null;
+        it.contrast = Lt === null ? null : boxContrast(E.main.g, it.box, Lt);
+        if (it.contrast !== null) it.contrast = Math.round(it.contrast * 100) / 100;
+        it.box = it.box.map(v => Math.round(v)); it.size = Math.round(it.size * 10) / 10; it.alpha = Math.round(it.alpha * 100) / 100;
+        delete it.additive;
+      }
+      out.push({ t: Math.round(t * 1000) / 1000, beat: k, type: (E.beats[k].card || {}).type || 'title', transition: !!transitionAt(t), items });
+    }
+    return out;
+  }
+
   /* sound cues for the mixer: cuts, entrances, counters, typing, stamps */
   function events() {
     E.recording = true; E.recorded = [];
@@ -427,7 +534,8 @@ const MOTION = (() => {
       try { const fn = SCENES[b.card && b.card.type] || SCENES.title; fn(new SceneCtx(E, b, b.span[1] - b.span[0] + 2, g), b.card || {}); }
       catch (e) { g.reset(); }
       if (k > 0) {
-        const kind = b.transition === 'glitch' ? 'glitch' : b.transition === 'flash' ? 'impact' : 'whoosh';
+        const tt = b.transition;
+        const kind = (tt === 'glitch' || tt === 'rgbsplit') ? 'glitch' : tt === 'flash' ? 'impact' : tt === 'focus' || tt === 'luma' || tt === 'morph' ? 'whoosh_s' : 'whoosh';
         E.recorded.push({ t: b.span[0] - 0.02, kind, len: 0 });
       }
     });
@@ -450,6 +558,6 @@ const MOTION = (() => {
   }
 
   const stats = () => { const S = E.stats, n = Math.max(1, S.n); return { frames: S.n, bg: S.bg / n, scene: S.scene / n, over: S.over / n, cap: S.cap / n, enc: S.enc / n }; };
-  return { init, frame, events, captionRef, stats, errors: () => E.errors, _E: E };
+  return { init, frame, events, captionRef, stats, setFps, audit, errors: () => E.errors, _E: E };
 })();
 window.MOTION = MOTION;

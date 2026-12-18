@@ -234,6 +234,18 @@ def _sound(kind: str, length: float, rng: np.random.Generator) -> np.ndarray:
             seg = np.sign(_bandnoise(rng, m, 200, 6000)) * 0.25        # crushed
             out[a:a + m] += seg[: max(0, min(m, n - a))]
         return out
+    if kind == "tone":                      # a sorting blip: pitch follows the bar's height (len 0..1)
+        n = int(0.11 * SR)
+        f0 = 330 * 2 ** (2.2 * max(0.0, min(1.0, float(length or 0.5))))
+        tt = np.arange(n) / SR
+        return (np.sin(2 * np.pi * f0 * tt) + 0.3 * np.sin(4 * np.pi * f0 * tt)) * _env(n, 0.003, 0.05) * 0.5
+    if kind == "click":                     # a UI tap
+        n = int(0.03 * SR)
+        return _bandnoise(rng, n, 2500, 7000) * _env(n, 0.0005, 0.008) * 0.8
+    if kind == "ding":                      # a correct answer / done
+        n = int(0.7 * SR)
+        tt = np.arange(n) / SR
+        return (np.sin(2 * np.pi * 1320 * tt) + 0.6 * np.sin(2 * np.pi * 1980 * tt)) * np.exp(-tt * 5) * 0.45
     if kind == "rise":
         dur = max(0.4, min(float(length or 0.8), 1.6))
         n = int(dur * SR)
@@ -249,7 +261,7 @@ def render_sfx_events(duration: float, events: list[dict], cfg: dict, seed: int 
     n = int(round(duration * SR))
     out = np.zeros((n, 2), dtype=np.float32)
     level = {"whoosh": 0.8, "whoosh_s": 0.6, "pop": 0.5, "impact": 1.0, "stamp": 0.9, "swipe": 0.45, "hit": 0.35,
-             "count": 0.45, "type": 0.5, "glitch": 0.5, "rise": 0.45}
+             "count": 0.45, "type": 0.5, "glitch": 0.5, "rise": 0.45, "tone": 0.4, "click": 0.5, "ding": 0.55}
     for ev in events:
         kind = str(ev.get("kind", ""))
         if kind not in level:

@@ -1,9 +1,12 @@
-"""Motion Engine v2: renders a video's visuals in headless Chrome (motion/engine.html) and encodes them.
+"""Motion Engine v3: renders a video's visuals in headless Chrome (motion/engine.html) and encodes them.
 
-The engine draws every frame on canvases (WebGL shader backgrounds, 2.5D objects, 23 scene templates,
-transitions, camera moves, kinetic captions). Python sends it a timeline, asks for frames in parallel
-pages, encodes each chunk with x264, joins the chunks and adds the mixed audio. Anything that fails
-raises, and the pipeline falls back to the Pillow card renderer, so a video is always produced.
+The engine draws every frame on canvases: living shader backgrounds, 50 scene templates (real 3D with
+three.js, Matter.js physics, particles, whiteboard drawing, maps, data stories, tech mock-ups), 2D and GL
+shader transitions, camera moves, bloom/grade/light leaks and kinetic captions. Python sends it a
+timeline, has its text audited (readable, inside the frame, clear of Facebook's buttons), picks 60 fps
+when the time budget allows, asks for frames in parallel pages, encodes each chunk with x264, joins the
+chunks and adds the mixed audio. Anything that fails raises, and the pipeline falls back to the Pillow
+card renderer, so a video is always produced.
 """
 from __future__ import annotations
 
@@ -23,12 +26,31 @@ from pathlib import Path
 from .util import FPS, ROOT, log
 
 ENGINE = ROOT / "motion"
-JS_FILES = ["core.js", "icons.js", "bg.js", "space.js", "scenes.js", "engine.js", "engine.html"]
+JS_FILES = ["core.js", "icons.js", "bg.js", "space.js", "scenes.js", "scenes_tech.js", "scenes_data.js", "scenes_draw.js",
+            "scenes_phys.js", "scenes3d.js", "fx.js", "audit.js", "engine.js", "engine.html",
+            "lib/three/three.module.js", "lib/three/three.core.js", "lib/matter/matter.min.js", "data/world.json"]
 CHROME_ARGS = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--disable-accelerated-2d-canvas",
                "--disable-gpu-rasterization", "--disable-background-networking",
                "--disable-component-update", "--disable-sync", "--no-first-run", "--disable-default-apps",
                "--disable-extensions", "--mute-audio", "--hide-scrollbars", "--metrics-recording-only",
                "--disable-features=Translate,OptimizationHints,MediaRouter,AutofillServerCommunication"]
+
+
+class AuditFailed(RuntimeError):
+    """The engine's text audit still found problems after the repair rounds."""
+
+    def __init__(self, issues: list[dict]):
+        super().__init__(f"text audit: {len(issues)} problem(s): " + "; ".join(
+            f"beat {i['beat'] + 1} {i['type']} {i['kind']} '{i['text']}' ({i['detail']})" for i in issues[:4]))
+        self.issues = issues
+
+
+def target_fps() -> tuple[int, bool]:
+    """MOTION_FPS: 60, 30 or auto (default: 60 when the probe says it fits the time budget, else 30)."""
+    v = os.environ.get("MOTION_FPS", "auto").strip().lower()
+    if v in ("30", "60"):
+        return int(v), False
+    return 60, True
 
 
 def enabled() -> bool:
@@ -37,7 +59,7 @@ def enabled() -> bool:
 
 def code_digest() -> str:
     """Changes whenever an engine file changes (used in stage cache keys)."""
-    h = zlib.crc32(b"motion-v2")
+    h = zlib.crc32(b"motion-v3")
     for f in JS_FILES:
         p = ENGINE / f
         if p.exists():
@@ -117,7 +139,10 @@ def build_timeline(spec, timing: dict, tokens: list[dict], spans: list[tuple[flo
             beat["broll"] = broll[i]
         beats.append(beat)
     return {
-        "slug": spec.slug, "seed": zlib.crc32(spec.slug.encode()), "duration": float(timing["duration"]), "fps": FPS,
+        "slug": spec.slug, "seed": zlib.crc32(spec.slug.encode()), "duration": float(timing["duration"]),
+        "fps": target_fps()[0], "fpsAuto": target_fps()[1], "look": dict(style.get("look", {})),
+        "glTransitions": os.environ.get("MOTION_GL", "on").lower() not in ("0", "off", "no"),
+        "looks": os.environ.get("MOTION_LOOKS", "on").lower() not in ("0", "off", "no"),
         "theme": dict(style.get("theme", {})), "captions": {"tokens": tokens, "style": caps}, "beats": beats,
         "bgStyle": os.environ.get("MOTION_BG") or None, "transition": os.environ.get("MOTION_TRANSITION") or None,
         "progress": bool(caps.get("progress")),
@@ -152,29 +177,36 @@ def events(tl: dict, timeout: float = 120) -> list[dict]:
 
 
 # --------------------------------------------------------------------------- render
-def _encoder(path: Path) -> subprocess.Popen:
+def _encoder(path: Path, fps: int = FPS) -> subprocess.Popen:
+    rate = "9M" if fps > 30 else "7M"       # ~40 MB for 35 s at 60 fps: under Telegram's 50 MB limit
     cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-f", "image2pipe", "-c:v", "mjpeg",
-           "-framerate", str(FPS), "-i", "pipe:0",
+           "-framerate", str(fps), "-i", "pipe:0",
            "-vf", "scale=in_color_matrix=bt601:in_range=full:out_color_matrix=bt709:out_range=tv,format=yuv420p",
-           "-c:v", "libx264", "-preset", "fast", "-crf", "20", "-maxrate", "7M", "-bufsize", "14M",
-           "-pix_fmt", "yuv420p", "-r", str(FPS), "-g", "60",
+           "-c:v", "libx264", "-preset", "fast", "-crf", "20", "-maxrate", rate, "-bufsize", "18M",
+           "-pix_fmt", "yuv420p", "-r", str(fps), "-g", str(2 * fps),
            "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
            str(path)]
     return subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
 
 
 def render(tl: dict, audio: Path, out: Path, wd: Path, caption_times: list[float] | None = None,
-           workers: int | None = None, timeout: float = 1500) -> dict:
-    """Render the timeline to `out` (h264 + aac). Returns info incl. caption reference frames."""
+           workers: int | None = None, timeout: float | None = None) -> dict:
+    """Render the timeline to `out` (h264 + aac). Returns info incl. caption reference frames.
+
+    With fpsAuto, a few frames are timed first: 60 fps is kept only when the whole render is expected to
+    fit MOTION_BUDGET_S (default 300 s, inside the 6-minute budget per video); otherwise 30 fps."""
     from playwright.async_api import async_playwright
 
-    n = int(round(tl["duration"] * FPS))
-    workers = max(1, min(workers or int(os.environ.get("MOTION_WORKERS", 0) or (os.cpu_count() or 2)), 6, n))
+    timeout = timeout or float(os.environ.get("MOTION_RENDER_TIMEOUT", "1200"))
+    budget = float(os.environ.get("MOTION_BUDGET_S", "300"))
+    fps0 = int(tl.get("fps") or FPS)
+    n0 = int(round(tl["duration"] * fps0))
+    workers = max(1, min(workers or int(os.environ.get("MOTION_WORKERS", 0) or (os.cpu_count() or 2)), 6, n0))
     wd.mkdir(parents=True, exist_ok=True)
-    bounds = [round(k * n / workers) for k in range(workers + 1)]
     chunks = [wd / f"chunk{k:02d}.mp4" for k in range(workers)]
     refs_dir = wd / "caption_refs"
     refs_dir.mkdir(exist_ok=True)
+    plan: dict = {"fps": fps0, "estimate": None}
 
     async def go():
         with _Server() as url:
@@ -182,10 +214,35 @@ def render(tl: dict, audio: Path, out: Path, wd: Path, caption_times: list[float
             async with async_playwright() as p:
                 browser = await _launch(p)
                 try:
+                    opened = await asyncio.gather(*(_open(browser, url, tlu) for _ in range(workers)))
+                    pages = [o[0] for o in opened]
+                    if tl.get("fpsAuto") and fps0 > 30:
+                        async def probe(k: int, page) -> float:
+                            """Steady-state cost: three short runs of consecutive frames, first frame of each untimed."""
+                            a, b = round(k * n0 / workers), round((k + 1) * n0 / workers)
+                            spent, cnt = 0.0, 0
+                            for f in (0.15, 0.5, 0.85):
+                                s0 = min(b - 6, a + int((b - a) * f))
+                                await page.evaluate("i => MOTION.frame(i)", s0)
+                                t0 = time.time()
+                                for i in range(s0 + 1, s0 + 5):
+                                    await page.evaluate("i => MOTION.frame(i)", i)
+                                spent, cnt = spent + time.time() - t0, cnt + 4
+                            return spent / max(1, cnt)
+                        per = await asyncio.gather(*(probe(k, pg) for k, pg in enumerate(pages)))
+                        plan["estimate"] = round(max(per) * (n0 / workers) * 1.12 + 10, 1)
+                        if plan["estimate"] > budget:
+                            plan["fps"] = 30
+                            await asyncio.gather(*(pg.evaluate("f => MOTION.setFps(f)", 30) for pg in pages))
+                    fps = plan["fps"]
+                    n = int(round(tl["duration"] * fps))
+                    bounds = [round(k * n / workers) for k in range(workers + 1)]
+                    plan["frames"] = n
+
                     async def worker(k: int):
+                        page, info, errs = opened[k]
                         a, b = bounds[k], bounds[k + 1]
-                        page, info, errs = await _open(browser, url, tlu)
-                        enc = _encoder(chunks[k])
+                        enc = _encoder(chunks[k], fps)
                         try:
                             for i in range(a, b):
                                 data = await page.evaluate("i => MOTION.frame(i)", i)
@@ -203,7 +260,7 @@ def render(tl: dict, audio: Path, out: Path, wd: Path, caption_times: list[float
                                 p_ = refs_dir / f"ref{j:02d}.jpg"
                                 p_.write_bytes(base64.b64decode(data.split(",", 1)[1]))
                                 refs.append((t, str(p_)))
-                        errs += await page.evaluate("MOTION.errors()")
+                        errs = list(errs) + await page.evaluate("MOTION.errors()")
                         stats = await page.evaluate("MOTION.stats()")
                         await page.close()
                         return info, errs, refs, stats
@@ -220,7 +277,7 @@ def render(tl: dict, audio: Path, out: Path, wd: Path, caption_times: list[float
     lst.write_text("".join(f"file '{c.name}'\n" for c in chunks))
     cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst),
            "-i", str(audio), "-map", "0:v", "-map", "1:a", "-c:v", "copy",
-           "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2", "-t", f"{tl['duration']:.3f}",
+           "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2", "-t", f"{tl['duration']:.3f}",
            "-movflags", "+faststart", str(out)]
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode != 0:
@@ -228,16 +285,98 @@ def render(tl: dict, audio: Path, out: Path, wd: Path, caption_times: list[float
     for c in chunks:
         c.unlink(missing_ok=True)
     st = results[0][3]
-    log.info(f"  motion engine: {n} frames in {render_s:.1f}s ({n / max(render_s, 1e-6):.1f} fps, {workers} pages), "
+    n = plan["frames"]
+    log.info(f"  motion engine v3: {n} frames at {plan['fps']} fps in {render_s:.1f}s ({n / max(render_s, 1e-6):.1f} fps, "
+             f"{workers} pages{', estimate ' + str(plan['estimate']) + 's' if plan['estimate'] else ''}), "
              f"background {info.get('bg')}{'' if info.get('webgl') else ' (2D fallback)'}, "
              f"cuts {', '.join(x for x in info.get('transitions', []) if x)}, "
-             f"{sum(len(c) for c in info.get('cuts', []))} re-framings; per frame (page 1): "
-             f"bg {st['bg']:.0f} ms, scenes {st['scene']:.0f}, overlays {st['over']:.0f}, captions {st['cap']:.0f}, "
-             f"jpeg {st['enc']:.0f}")
+             f"{sum(len(c) for c in info.get('cuts', []))} re-framings, 3D {'on' if info.get('three') else 'off'}; "
+             f"per frame (page 1): bg {st['bg']:.0f} ms, scenes {st['scene']:.0f}, overlays {st['over']:.0f}, "
+             f"captions {st['cap']:.0f}, jpeg {st['enc']:.0f}")
     if errors:
         log.warning(f"  motion engine reported {len(errors)} problem(s): {'; '.join(errors)[:600]}")
-    return {"frames": n, "seconds": round(render_s, 1), "workers": workers, "errors": errors, "bg": info.get("bg"),
-            "webgl": info.get("webgl"), "refs": results[0][2]}
+    return {"frames": n, "fps": plan["fps"], "estimate_s": plan["estimate"], "seconds": round(render_s, 1), "workers": workers,
+            "errors": errors, "bg": info.get("bg"), "webgl": info.get("webgl"), "three": info.get("three"),
+            "transitions": [x for x in info.get("transitions", []) if x], "refs": results[0][2]}
+
+
+def audit(tl: dict, timeout: float = 240) -> list[dict]:
+    """The engine's text audit on two frames per beat; returns the problems (empty when all is readable)."""
+    from playwright.async_api import async_playwright
+
+    from . import qa
+
+    async def go():
+        with _Server() as url:
+            async with async_playwright() as p:
+                browser = await _launch(p)
+                try:
+                    page, _, _ = await _open(browser, url, _with_base(tl, url))
+                    times, final = qa.audit_times([tuple(b["span"]) for b in tl["beats"]])
+                    rep = await page.evaluate("ts => MOTION.audit(ts)", times)
+                    return qa.text_issues(rep, final)
+                finally:
+                    await browser.close()
+    return asyncio.run(asyncio.wait_for(go(), timeout))
+
+
+def smoke(cards: list[dict], timeout: float = 240) -> dict:
+    """Draw one frame of each card (1.2 s beats) in headless Chrome; reports engine errors and features."""
+    from playwright.async_api import async_playwright
+    beats = [{"span": [round(1.2 * i, 2), round(1.2 * (i + 1), 2)], "card": c, "cues": []} for i, c in enumerate(cards)]
+    tl = {"slug": "doctor-v3", "seed": 3, "duration": round(1.2 * len(cards), 2), "fps": 30,
+          "theme": {"bg_top": "#031419", "bg_bottom": "#08303A", "accent": "#2FE6E6", "text": "#ECFEFF", "muted": "#8FB8BE",
+                    "font_head": "Anton-Regular.ttf", "font_body": "Poppins-SemiBold.ttf"},
+          "captions": {"tokens": [], "style": {"font": "Poppins-Black.ttf", "size": 80, "y": 1390}}, "beats": beats}
+
+    async def go():
+        with _Server() as url:
+            async with async_playwright() as p:
+                browser = await _launch(p)
+                try:
+                    page, info, errs = await _open(browser, url, _with_base(tl, url))
+                    for b in beats:
+                        await page.evaluate("i => MOTION.frame(i)", int((b["span"][0] + 0.9) * 30))
+                    return {"info": info, "errors": list(errs) + await page.evaluate("MOTION.errors()"),
+                            "stats": await page.evaluate("MOTION.stats()")}
+                finally:
+                    await browser.close()
+    return asyncio.run(asyncio.wait_for(go(), timeout))
+
+
+def _plain_card(card: dict) -> dict:
+    """The most robust card for a beat: a title with the card's main words."""
+    for k in ("headline", "text", "word", "value", "label", "title", "question", "query", "core", "screen", "app"):
+        v = card.get(k)
+        if isinstance(v, str) and v.strip():
+            words = v.strip().split()
+            return {"type": "title", "kicker": "", "headline": "\n".join(" ".join(words[i:i + 2]) for i in range(0, min(len(words), 6), 2)).upper(),
+                    "sub": "", "strike": ""}
+    return {"type": "title", "kicker": "", "headline": "", "sub": "", "strike": ""}
+
+
+def ensure_readable(tl: dict, rounds: int = 2) -> tuple[dict, list[str]]:
+    """Audit the timeline's text; a beat with problems gets a simpler card (round 1: the nearest classic
+    card, round 2: a plain title), then the audit runs again. Raises AuditFailed if problems remain."""
+    from .visuals import pillow_card
+    notes: list[str] = []
+    for rnd in range(rounds + 1):
+        issues = audit(tl)
+        if not issues:
+            return tl, notes
+        if rnd == rounds:
+            raise AuditFailed(issues)
+        tl = {**tl, "beats": [dict(b) for b in tl["beats"]]}
+        for k in sorted({i["beat"] for i in issues}):
+            card = tl["beats"][k]["card"] or {}
+            why = "; ".join(sorted({f"{i['kind']} '{i['text']}'" for i in issues if i["beat"] == k}))[:160]
+            new = pillow_card(card) if rnd == 0 else _plain_card(card)
+            if rnd == 0 and new.get("type") == card.get("type"):
+                new = _plain_card(card)
+            tl["beats"][k]["card"] = new
+            notes.append(f"text audit: beat {k + 1} {card.get('type')} -> {new.get('type')} ({why})")
+            log.warning(f"  {notes[-1]}")
+    return tl, notes
 
 
 def bench(tl: dict, frames: int = 90, pages: tuple[int, ...] = (1, 2, 4)) -> list[dict]:

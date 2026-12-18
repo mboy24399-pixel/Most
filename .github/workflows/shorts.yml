@@ -15,9 +15,11 @@
 #   variable DRIVE_DEST         optional: the Drive folder for that upload, e.g. gdrive:Shorts/review
 #   variable TOPICS_SHEET_URL   optional: Google Sheet "publish to web" CSV link with a `topic` column
 #   secret   ANTHROPIC_API_KEY  optional, paid alternative to Gemini for the script writer
-#   secret   PEXELS_API_KEY     optional: free key from pexels.com/api; adds real stock footage behind
-#                               the hook and one more beat (otherwise every beat is pure animation)
-#   variable MOTION_ENGINE      optional: "off" makes the simple Pillow cards instead of Motion Engine v2
+#   secret   PEXELS_API_KEY     optional: free key from pexels.com/api; stock footage behind the hook and
+#                               one more beat. Off unless the variable BROLL is "on" (the Pexels licence is
+#                               not one of the channel's allowed licences; see LICENSES.md)
+#   variable MOTION_ENGINE      optional: "off" makes the simple Pillow cards instead of Motion Engine v3
+#   variable MOTION_FPS         optional: auto (default: 60 when the render fits the time budget), 60 or 30
 #
 # The zip is a workflow artifact. On a PUBLIC repository anyone signed in to GitHub can download it
 # and the scripts in specs/ are public too; make the repository private if that matters (private
@@ -151,7 +153,9 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          BROLL: ${{ vars.BROLL }}
           MOTION_ENGINE: ${{ vars.MOTION_ENGINE }}
+          MOTION_FPS: ${{ vars.MOTION_FPS }}
           MOTION_WORKERS: "2"
         run: .venv/bin/python -m shorts batch --count "$COUNT" --date "$DATE"
 
