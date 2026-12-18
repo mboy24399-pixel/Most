@@ -469,7 +469,8 @@ def report(rows: list[dict], page_rows: list[dict], index: list[dict], new: dict
         if slot_w:
             best = max(slot_w, key=slot_w.get)
             pt = brain.post_time(today, int(best))
-            lines.append(f"🕒 Best time: {pt['et']} ({pt['ist']}) — {slot_w[best]:.2f}x")
+            ist = pt["ist"].replace(" (next day)", ", agle din")
+            lines.append(f"🕒 Best time: {pt['et']} = {ist} — {slot_w[best]:.2f}x")
         hw = new.get("hook_style") or {}
         if hw:
             names = {"number": "number wale", "question": "sawaal wale", "you": "'You...' wale", "myth": "myth/galat-fehmi wale",
