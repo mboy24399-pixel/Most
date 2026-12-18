@@ -132,7 +132,12 @@ def motion_stats(video: Path, dur: float, hz: int = 10) -> dict:
     vis[:, 125:160, :] = 0                 # the caption band changes every word: not a visual change
     vis[:, :2, :] = 0                      # progress bar
     ch = (np.abs(vis[k:] - vis[:-k]) > CHANGE_LEVEL).mean((1, 2))
-    ev = [0.0] + [(i + k) / hz for i in range(len(ch)) if ch[i] > CHANGE_PIXELS] + [len(fr) / hz]
+    # a sparse frame (a terminal on a dark background) changes fewer pixels for the same visible move:
+    # the bar is 30% of what is on screen, between 2% and 4.5% of the frame
+    med = np.median(vis[k:], axis=(1, 2), keepdims=True)
+    content = (np.abs(vis[k:] - med) > CHANGE_LEVEL).mean((1, 2))
+    bar = np.clip(0.3 * content, 0.02, CHANGE_PIXELS)
+    ev = [0.0] + [(i + k) / hz for i in range(len(ch)) if ch[i] > bar[i]] + [len(fr) / hz]
     gaps = np.diff(ev)
     j = int(np.argmax(gaps))
     return {"samples": len(fr), "black": black, "frozen_max": round(frozen / hz, 2), "longest_hold": round(float(gaps[j]), 2),

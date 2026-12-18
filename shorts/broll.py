@@ -20,7 +20,10 @@ CACHE = WORK / "_broll_cache"
 
 
 def configured() -> bool:
-    return bool(os.environ.get("PEXELS_API_KEY", "").strip())
+    """Stock footage is off unless BROLL=on: the Pexels licence is not one of the channel's allowed
+    licences (MIT, Apache, OFL, CC0, CC-BY), so it needs an explicit choice."""
+    on = os.environ.get("BROLL", "off").lower() in ("1", "on", "yes")
+    return on and bool(os.environ.get("PEXELS_API_KEY", "").strip())
 
 
 def _get(url: str, timeout: float = 25) -> bytes:

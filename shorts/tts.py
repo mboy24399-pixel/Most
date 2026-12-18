@@ -217,7 +217,8 @@ ENGINES = {"kokoro": KokoroEngine, "piper": PiperEngine, "edge-tts": EdgeEngine}
 
 
 def engine_chain(preferred: str = "kokoro") -> list[str]:
-    order = ["kokoro", "piper", "edge-tts"]
+    """Kokoro first. edge-tts (an unofficial client of an online service) only when TTS_EDGE=on."""
+    order = ["kokoro", "piper"] + (["edge-tts"] if os.environ.get("TTS_EDGE", "off").lower() in ("1", "on", "yes") else [])
     if preferred in order:
         order.remove(preferred)
         order.insert(0, preferred)

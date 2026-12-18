@@ -1,0 +1,435 @@
+{
+ "about": "One card per Motion Engine v3 scene, drawn by `python -m shorts doctor` as a smoke test.",
+ "cards": [
+  {
+   "type": "terminal",
+   "title": "terminal",
+   "lines": [
+    "$ ls photos",
+    "beach.jpg  cat.png  notes.txt",
+    "$ rm -rf photos",
+    "Error: permission denied"
+   ]
+  },
+  {
+   "type": "diff",
+   "title": "login.py",
+   "removed": [
+    "if password == saved:",
+    "  allow()"
+   ],
+   "added": [
+    "if check_hash(password, saved):",
+    "  allow()"
+   ],
+   "note": "Never store plain passwords",
+   "cue": "changing"
+  },
+  {
+   "type": "sort",
+   "title": "Bubble sort",
+   "label": "swaps"
+  },
+  {
+   "type": "network",
+   "from": {
+    "icon": "phone",
+    "label": "Your phone"
+   },
+   "to": {
+    "icon": "server",
+    "label": "Server"
+   },
+   "packet": "HI!",
+   "hops": 3,
+   "label": "Each hop takes milliseconds",
+   "cue": "hops"
+  },
+  {
+   "type": "hardware",
+   "title": "Where data waits",
+   "parts": [
+    {
+     "icon": "disk",
+     "label": "SSD",
+     "value": "3 GB/s"
+    },
+    {
+     "icon": "memory",
+     "label": "RAM",
+     "value": "50 GB/s"
+    },
+    {
+     "icon": "chip",
+     "label": "CPU cache",
+     "value": "1 TB/s"
+    }
+   ],
+   "note": "Storage is the bottleneck",
+   "cue": "slow"
+  },
+  {
+   "type": "mockui",
+   "app": "Security",
+   "steps": [
+    {
+     "label": "Two-step login",
+     "cue": "two"
+    },
+    {
+     "label": "Backup codes",
+     "cue": "backup"
+    }
+   ],
+   "result": "Protected"
+  },
+  {
+   "type": "search",
+   "query": "download free photo editor",
+   "results": [
+    "Free Photo Editor - Official",
+    "Top 10 photo editors in 2026",
+    "Photo editing basics"
+   ],
+   "flag": 0,
+   "label": "AD",
+   "cue": "scam"
+  },
+  {
+   "type": "meter",
+   "label": "Password strength",
+   "value": 0.86,
+   "display": "STRONG",
+   "zones": [
+    "weak",
+    "okay",
+    "strong"
+   ],
+   "cue": "pushes"
+  },
+  {
+   "type": "quiz",
+   "question": "Private mode hides you from your internet provider?",
+   "options": [
+    "Fact",
+    "Myth"
+   ],
+   "answer": 1,
+   "verdict": "Myth",
+   "cue": "myth"
+  },
+  {
+   "type": "race",
+   "title": "Phone users",
+   "periods": [
+    "2012",
+    "2018",
+    "2024"
+   ],
+   "items": [
+    {
+     "label": "Asia",
+     "values": [
+      0.5,
+      1.9,
+      3.6
+     ]
+    },
+    {
+     "label": "Europe",
+     "values": [
+      0.3,
+      0.6,
+      0.7
+     ]
+    },
+    {
+     "label": "Americas",
+     "values": [
+      0.3,
+      0.7,
+      0.9
+     ]
+    },
+    {
+     "label": "Africa",
+     "values": [
+      0.05,
+      0.3,
+      0.6
+     ]
+    }
+   ],
+   "unit": "B"
+  },
+  {
+   "type": "line",
+   "title": "Data stored",
+   "points": [
+    {
+     "x": "2010",
+     "y": 2
+    },
+    {
+     "x": "2013",
+     "y": 9
+    },
+    {
+     "x": "2016",
+     "y": 18
+    },
+    {
+     "x": "2019",
+     "y": 41
+    },
+    {
+     "x": "2022",
+     "y": 97
+    },
+    {
+     "x": "2025",
+     "y": 181
+    }
+   ],
+   "display": "181 ZB",
+   "label": "zettabytes, estimated",
+   "cue": "doubling"
+  },
+  {
+   "type": "donut",
+   "title": "Phishing",
+   "items": [
+    {
+     "label": "Email",
+     "value": 60
+    },
+    {
+     "label": "Texts",
+     "value": 25
+    },
+    {
+     "label": "Calls",
+     "value": 15
+    }
+   ],
+   "center": "100%"
+  },
+  {
+   "type": "scale",
+   "title": "How big is it?",
+   "items": [
+    {
+     "label": "Text",
+     "value": 1,
+     "display": "1 KB",
+     "cue": "text"
+    },
+    {
+     "label": "Photo",
+     "value": 1000,
+     "display": "1 MB",
+     "cue": "photo"
+    },
+    {
+     "label": "Movie",
+     "value": 1000000,
+     "display": "1 GB",
+     "cue": "movie"
+    }
+   ],
+   "note": "each step is 1000x"
+  },
+  {
+   "type": "typo",
+   "text": "Your password is not as strong as you think",
+   "accent": "not"
+  },
+  {
+   "type": "swarm",
+   "text": "NUMBERS",
+   "sub": "millions of them",
+   "cue": "numbers"
+  },
+  {
+   "type": "warp",
+   "text": "FAST",
+   "sub": "about 200,000 km a second",
+   "cue": "blink"
+  },
+  {
+   "type": "whiteboard",
+   "title": "The cloud",
+   "items": [
+    {
+     "icon": "laptop",
+     "label": "you",
+     "cue": "think"
+    },
+    {
+     "icon": "cloud",
+     "label": "internet",
+     "cue": "cloud"
+    },
+    {
+     "icon": "server",
+     "label": "their computer",
+     "cue": "computer"
+    }
+   ],
+   "arrows": true
+  },
+  {
+   "type": "scribble",
+   "text": "Your phone is listening to you",
+   "mark": "listening",
+   "note": "not like you think",
+   "cue": "listening"
+  },
+  {
+   "type": "map",
+   "title": "Chip makers",
+   "countries": [
+    "TWN",
+    "KOR"
+   ],
+   "places": [
+    {
+     "name": "Hsinchu",
+     "cue": "taiwan"
+    },
+    {
+     "name": "Seoul",
+     "cue": "korea"
+    }
+   ],
+   "label": "Most advanced chips",
+   "cue": "made"
+  },
+  {
+   "type": "route",
+   "from": "London",
+   "to": "Tokyo",
+   "label": "~0.1 seconds",
+   "mode": "packet",
+   "cue": "crosses"
+  },
+  {
+   "type": "collapse",
+   "title": "One weak link",
+   "blocks": [
+    "Email",
+    "Bank",
+    "Photos",
+    "Socials",
+    "Work"
+   ],
+   "cue": "knocks",
+   "result": "Hacked"
+  },
+  {
+   "type": "pile",
+   "title": "Every minute",
+   "item": "play",
+   "count": 30,
+   "display": "500 hours",
+   "label": "of video uploaded"
+  },
+  {
+   "type": "dominoes",
+   "items": [
+    "Password",
+    "Email",
+    "Bank",
+    "Cloud",
+    "Photos"
+   ],
+   "cue": "unlocks",
+   "result": "Use unique passwords"
+  },
+  {
+   "type": "device3d",
+   "device": "phone",
+   "label": "Your phone",
+   "sub": "",
+   "screen": "SCAM?",
+   "cue": "knows"
+  },
+  {
+   "type": "device3d",
+   "device": "laptop",
+   "label": "On-device AI",
+   "sub": "no cloud needed",
+   "screen": "AI",
+   "cue": "run"
+  },
+  {
+   "type": "device3d",
+   "device": "chip",
+   "label": "Billions of switches",
+   "sub": "",
+   "screen": "CPU",
+   "cue": "billions"
+  },
+  {
+   "type": "device3d",
+   "device": "server",
+   "label": "The cloud",
+   "sub": "racks of real computers",
+   "screen": "",
+   "cue": "racks"
+  },
+  {
+   "type": "device3d",
+   "device": "satellite",
+   "label": "GPS",
+   "sub": "about 20,000 km up",
+   "screen": "",
+   "cue": "orbit"
+  },
+  {
+   "type": "globe3d",
+   "label": "Where data goes",
+   "places": [
+    {
+     "name": "New York",
+     "cue": "york"
+    },
+    {
+     "name": "London",
+     "cue": "london"
+    }
+   ],
+   "arcs": true,
+   "sub": "under the ocean",
+   "cue": "travel"
+  },
+  {
+   "type": "bars3d",
+   "title": "AI power use",
+   "items": [
+    {
+     "label": "2020",
+     "value": 1,
+     "display": "1x"
+    },
+    {
+     "label": "2022",
+     "value": 3,
+     "display": "3x"
+    },
+    {
+     "label": "2024",
+     "value": 7,
+     "display": "7x"
+    }
+   ],
+   "note": "illustrative trend"
+  },
+  {
+   "type": "text3d",
+   "text": "BACKUP",
+   "sub": "your photos will thank you",
+   "cue": "backup"
+  }
+ ]
+}

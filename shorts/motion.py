@@ -320,6 +320,30 @@ def audit(tl: dict, timeout: float = 240) -> list[dict]:
     return asyncio.run(asyncio.wait_for(go(), timeout))
 
 
+def smoke(cards: list[dict], timeout: float = 240) -> dict:
+    """Draw one frame of each card (1.2 s beats) in headless Chrome; reports engine errors and features."""
+    from playwright.async_api import async_playwright
+    beats = [{"span": [round(1.2 * i, 2), round(1.2 * (i + 1), 2)], "card": c, "cues": []} for i, c in enumerate(cards)]
+    tl = {"slug": "doctor-v3", "seed": 3, "duration": round(1.2 * len(cards), 2), "fps": 30,
+          "theme": {"bg_top": "#031419", "bg_bottom": "#08303A", "accent": "#2FE6E6", "text": "#ECFEFF", "muted": "#8FB8BE",
+                    "font_head": "Anton-Regular.ttf", "font_body": "Poppins-SemiBold.ttf"},
+          "captions": {"tokens": [], "style": {"font": "Poppins-Black.ttf", "size": 80, "y": 1390}}, "beats": beats}
+
+    async def go():
+        with _Server() as url:
+            async with async_playwright() as p:
+                browser = await _launch(p)
+                try:
+                    page, info, errs = await _open(browser, url, _with_base(tl, url))
+                    for b in beats:
+                        await page.evaluate("i => MOTION.frame(i)", int((b["span"][0] + 0.9) * 30))
+                    return {"info": info, "errors": list(errs) + await page.evaluate("MOTION.errors()"),
+                            "stats": await page.evaluate("MOTION.stats()")}
+                finally:
+                    await browser.close()
+    return asyncio.run(asyncio.wait_for(go(), timeout))
+
+
 def _plain_card(card: dict) -> dict:
     """The most robust card for a beat: a title with the card's main words."""
     for k in ("headline", "text", "word", "value", "label", "title", "question", "query", "core", "screen", "app"):

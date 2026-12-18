@@ -158,29 +158,40 @@ Commands: `python -m shorts preview specs/x.json` (card stills in `work/x/previe
 ## How each video is made
 
 1. **Voice**: Kokoro-82M (ONNX, CPU). Its duration tensor is exposed so every word gets an exact start
-   and end time. Fallbacks: Piper, then edge-tts (online).
+   and end time. Fallback: Piper (edge-tts, an unofficial online client, only with `TTS_EDGE=on`).
 2. **Timing**: Kokoro's own durations; faster-whisper (`base.en`) transcribes the voice as a check, and
    provides the timing when the TTS engine has none. Last resort: proportional timing.
-3. **Visuals: Motion Engine v2** (`motion/`, drawn in headless Chrome, frame by frame, in parallel):
-   - a GLSL shader background per video (aurora, neon grid, bokeh, colour mesh, circuit, light rays, halftone);
-   - 23 scene templates: title, stat, alert, ring, list, pairs, compare, bars, equation, grid, timeline,
-     plus AI-chat window, padlock encryption, data flow with travelling packets, icon sets (61 icons),
-     typing terminal, firing neural network, 3D dot globe with satellites and flight arcs, 3D chip,
-     phone with pop-out messages, sound waves, kinetic typography and pixels that "denoise" into a word;
-   - every element enters on the word that names it (placeholders show at once and light up when spoken);
-   - nine transitions (whip, push, zoom, iris, diagonal wipe, glitch, flash, spin, blinds) with motion
-     trails, a camera that drifts and punches on emphasised words, light sweeps, vignette and film grain;
-   - a long beat never sits still: every ~2.6 s the camera re-frames with a quick punch-in on a spoken
-     word, then settles before the next scene;
-   - every scene is measured before rendering: one that would spill out of the frame (say a long label)
-     is shrunk to fit, and the punch-ins are limited so nothing gets cropped;
-   - word-by-word kinetic captions (box, colour or pop style);
-   - optional real footage: with a free `PEXELS_API_KEY`, the hook and one more beat get a portrait stock
-     clip behind the animation (credited in the `.txt`).
+3. **Visuals: Motion Engine v3** (`motion/`, drawn in headless Chrome, frame by frame, in parallel):
+   - 60 fps when the time budget allows (a quick timing probe decides; else 30 fps), 1080x1920;
+   - 14 living backgrounds: GLSL shaders (aurora, neon grid, bokeh, colour mesh, circuit, light rays,
+     halftone, fluid ink that splats on every scene change, Voronoi cells, reaction-diffusion labyrinth,
+     a raymarched gyroid fly-through, hyperspace warp, code rain) and a seeded Game of Life;
+   - 50 scene templates. The 23 classic ones (title, stat, list, compare, bars, chat, padlock, flow,
+     terminal, neural net, globe, chip, phone...) plus 27 new ones:
+     real 3D with three.js (device turntables: phone, laptop, chip, server rack, satellite; a textured
+     Earth with pins and flight arcs; glossy 3D bar charts; extruded 3D words), physics with Matter.js
+     (a labelled tower knocked down by a wrecking ball, items pouring into a jar, a domino chain), particles
+     (a swarm forming a word, hyperspace streaks), a whiteboard drawn stroke by stroke with a marker,
+     scribble annotations, Vox-style maps (globe-to-region zoom, highlighted countries, dropping pins) and
+     routes, data stories (bar-chart race, growing line, donut, size scale), and tech scenes (terminal,
+     code diff, sorting with tones, packets through routers, storage/RAM/CPU speeds, a generic settings
+     app with a tapping pointer, search results with a flagged ad, a gauge, a myth-or-fact quiz),
+     plus kinetic typography 2.0;
+   - every element enters on the word that names it; physics and 3D are computed from time alone, so
+     any frame looks the same on any page;
+   - 2D transitions (whip, push, zoom, iris, wipe, glitch, flash, spin, blinds, rack focus) and GL shader
+     transitions (zoom-through on the main element, ink bleed, cube, page curl, morph, whip pan, RGB split,
+     luma match), camera re-framing every ~2.3 s on spoken words, motion trails;
+   - looks: 11 themes, each with bloom, light leaks and a colour grade; signature looks for the series;
+   - text audit before rendering: every text must be inside the frame, clear of Facebook's buttons and
+     caption area, big enough, not overlapping, and in contrast with what is behind it; a beat that fails
+     gets a simpler card;
+   - word-by-word kinetic captions (box, colour or pop style), kept clear of the button rail.
    If Chrome is missing or the engine fails, the video is made with the Pillow cards and `.ass` captions
-   instead (`MOTION_ENGINE=off` forces that), so the daily run never stops.
-   `python -m shorts motion-demo --telegram` makes a demo video; the `motion-check` workflow does that for
-   every pull request that touches the engine.
+   instead (`MOTION_ENGINE=off` forces that), so the daily run never stops. Feature switches:
+   `MOTION_FPS` (auto/60/30), `MOTION_GL` (shader transitions), `MOTION_LOOKS` (bloom/grade), `MOTION_BUDGET_S`.
+   `python -m shorts motion-demo --telegram` makes the TEST video; the `motion-check` workflow does that for
+   every pull request that touches the engine. All third-party material is listed in `LICENSES.md`.
 4. **Fallback visuals**: Pillow renders each card as transparent frames over a slow zoompan plate (or your
    own clip from `input/broll/`), with karaoke-style `.ass` captions burned in by libass.
 5. **Music and sound**: an original pad/pluck bed synthesised with numpy, 20 LU under the voice, and

@@ -135,7 +135,12 @@ const MOTION = (() => {
         if (lt < 1.3 || lt > d - TR_IN - SETTLE - 0.5) continue;
         if (b.cuts.length && lt - b.cuts[b.cuts.length - 1].t < 1.4) continue;
         const F = FRAMINGS[(k + b.cuts.length) % FRAMINGS.length];
-        b.cuts.push({ t: lt, f: { s: 1 + ((b.zoom || 1.05) - 1) * F.a, x: F.x, y: F.y } });
+        /* every re-frame is a clear change (about 6% or more): a full punch-in when the scene has room,
+           else a pull-back; within a beat they alternate in and out */
+        const room = (b.zoom || 1.05) - 1, prev = b.cuts.length ? b.cuts[b.cuts.length - 1].f.s : 1;
+        const goIn = room >= 0.045 && prev <= 1.0;
+        const sc = goIn ? 1 + room : prev > 1 ? 0.97 : 0.94;
+        b.cuts.push({ t: lt, f: { s: sc, x: F.x * (goIn ? 1 : 2), y: F.y * (goIn ? 1 : 2) } });
       }
     });
   }
@@ -428,9 +433,11 @@ const MOTION = (() => {
     if (tr && E.glt && GL_TRANSITIONS.includes(tr.type)) tr.gl = true;
     const pulse = tr ? Math.sin(Math.PI * tr.q) : 0;
     /* the shader background moves slowly: draw it at 15 fps (30 around a cut) and keep a CPU copy */
-    const bk = Math.floor(t * (pulse > 0.01 ? 30 : E.bg.hz || 15));
+    /* drawn at the start of its time slot, so every page draws the same background for a frame */
+    const hz = pulse > 0.01 ? 30 : E.bg.hz || 15, bk = Math.floor(t * hz + 1e-6);
     if (E.bgK !== bk || E.bgP !== (pulse > 0.01)) {
-      const glc = E.bg.draw(t, pulse);
+      const tb = bk / hz, trb = transitionAt(tb);
+      const glc = E.bg.draw(tb, trb ? Math.sin(Math.PI * trb.q) : 0);
       E.bgCPU.g.drawImage(glc, 0, 0, 540, 960);
       E.bgK = bk; E.bgP = pulse > 0.01;
     }

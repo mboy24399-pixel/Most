@@ -308,11 +308,11 @@ def smoke_whisper(rep: Report, wav: Path | None) -> None:
 
 
 def smoke_motion(rep: Report) -> None:
-    """Motion Engine v2: start headless Chrome and draw one frame (Pillow cards are the fallback)."""
+    """Motion engine: start headless Chrome, draw one frame, then one frame of every v3 scene (Pillow cards are the fallback)."""
     from . import motion
     ok, why = motion.available()
     if not ok:
-        rep.add("visuals", "motion engine v2", None, f"{why}; videos use the Pillow card renderer")
+        rep.add("visuals", "motion engine", None, f"{why}; videos use the Pillow card renderer")
         return
     tl = {"slug": "doctor", "seed": 1, "duration": 2.0, "fps": 30,
           "theme": {"bg_top": "#0B0F1A", "bg_bottom": "#16203A", "accent": "#5CC8FF", "text": "#FFFFFF", "muted": "#9AA3B5",
@@ -323,9 +323,21 @@ def smoke_motion(rep: Report) -> None:
     try:
         t0 = time.time()
         ev = motion.events(tl, timeout=90)
-        rep.add("visuals", "motion engine v2", True, f"headless Chrome drew a scene ({len(ev)} sound cues) in {time.time() - t0:.1f}s")
+        rep.add("visuals", "motion engine", True, f"headless Chrome drew a scene ({len(ev)} sound cues) in {time.time() - t0:.1f}s")
     except Exception as e:  # noqa: BLE001 - the Pillow renderer still works
-        rep.add("visuals", "motion engine v2", None, f"unavailable ({type(e).__name__}: {str(e)[:140]}); Pillow cards are used")
+        rep.add("visuals", "motion engine", None, f"unavailable ({type(e).__name__}: {str(e)[:140]}); Pillow cards are used")
+        return
+    try:                                   # every v3 scene once: 3D, physics, maps, data, tech
+        import json
+        cards = json.loads((motion.ENGINE / "smoke_v3.json").read_text())["cards"]
+        t0 = time.time()
+        r = motion.smoke(cards)
+        inf, errs = r["info"], r["errors"]
+        feats = ", ".join(f"{k} {'on' if inf.get(k) else 'OFF'}" for k in ("webgl", "three", "glTransitions"))
+        rep.add("visuals", "motion engine v3", not errs and bool(inf.get("three")) or None,
+                f"{len(cards)} new scenes drawn in {time.time() - t0:.1f}s ({feats})" + (f"; errors: {'; '.join(errs)[:200]}" if errs else ""))
+    except Exception as e:  # noqa: BLE001
+        rep.add("visuals", "motion engine v3", None, f"smoke test failed ({type(e).__name__}: {str(e)[:140]}); classic scenes still work")
 
 
 def check_fonts(rep: Report) -> None:
