@@ -21,12 +21,12 @@ class SceneCtx {
   }
   mark(t0, kind, len = 0) { if (this.rec) this.rec.push({ t: this.beat.span[0] + Math.max(0, t0 - this.off), kind, len }); }
   /* time (scene-local) when `word` is spoken in this beat, else the fallback */
-  cue(word, fb) {
+  cue(word, fb, need = 0.85) {
     if (!word) return fb;
     const w = norm(String(word).split(/\s+/)[0]);
-    /* a word spoken right at the end of the beat still gets its moment on screen before the cut */
-    for (const [cw, ct] of this.cues) if (cw === w) return Math.max(0, Math.min(ct - 0.1 + this.off, this.dur - 0.85));
-    return fb;
+    /* a word spoken late in the beat still leaves `need` seconds for what follows it before the cut */
+    for (const [cw, ct] of this.cues) if (cw === w) return Math.max(0, Math.min(ct - 0.1 + this.off, this.dur - need));
+    return Math.min(fb, Math.max(0.3, this.dur - need));
   }
   /* time of the k-th of n items: their cue, else spread over the first 60% of the beat */
   slot(item, k, n, start = 0.2) {
@@ -77,17 +77,19 @@ function heading(c, s, y, t0, o = {}) {
   const g = c.g, th = c.th, up = String(s).toUpperCase();
   const size = fitSize(g, up, th.head, o.w || CW, o.size || 92, 40);
   const q = c.in(t0, 0.55, Ease.outExpo, o.kind === undefined ? 'whoosh_s' : o.kind);
-  g.save(); g.beginPath(); g.rect(0, y - size * 0.7, W, size * 1.4); g.clip();
-  text(g, up, W / 2, y + (1 - q) * size, { fam: th.head, size, color: o.color || th.text, alpha: q });
+  const sh = o.shadow || FULL_BLEED.includes(c.d.type);       /* over 3D, maps and particles: a dark halo */
+  g.save(); g.beginPath(); g.rect(0, y - size * 0.7 - (sh ? 30 : 0), W, size * 1.4 + (sh ? 60 : 0)); g.clip();
+  text(g, up, W / 2, y + (1 - q) * size, { fam: th.head, size, color: o.color || th.text, alpha: q, glow: sh && !MEASURING ? 'rgba(0,0,0,0.85)' : null, blur: 28 });
   g.restore();
 }
 function subText(c, s, y, t0, o = {}) {
   if (!s) return 0;
   const g = c.g, th = c.th, size = o.size || 46;
   const lines = wrap(g, s, th.body, size, o.w || CW - 60).slice(0, o.max || 2);
+  const sh = o.shadow || FULL_BLEED.includes(c.d.type);
   lines.forEach((ln, i) => {
     const q = c.in(t0 + i * 0.07, 0.5, Ease.outCubic, null);
-    text(g, ln, W / 2, y + i * size * 1.3 + (1 - q) * 26, { fam: th.body, size, color: o.color || th.muted, alpha: q });
+    text(g, ln, W / 2, y + i * size * 1.3 + (1 - q) * 26, { fam: th.body, size, color: o.color || (sh ? th.text : th.muted), alpha: q, glow: sh && !MEASURING ? 'rgba(0,0,0,0.9)' : null, blur: 22 });
   });
   return lines.length * size * 1.3;
 }
@@ -337,7 +339,12 @@ SCENES.compare = (c, d) => {
       g.save(); g.globalAlpha *= qr;
       icon(g, r.good ? 'check' : 'cross', x + 52, ry, 44, r.good ? th.good : th.danger, { lw: 13 });
       const tt = String(r.text || '');
-      text(g, tt, x + 92, ry + 2, { fam: th.body, size: fitSize(g, tt, th.body, colW - 120, 40, 22), color: th.text, align: 'left' });
+      const one = fitSize(g, tt, th.body, colW - 120, 40, 22);
+      if (one >= 28 || !/\s/.test(tt)) text(g, tt, x + 92, ry + 2, { fam: th.body, size: Math.max(one, 26), color: th.text, align: 'left' });
+      else {                                     /* too long for one readable line: two lines instead */
+        const ls = wrap(g, tt, th.body, 30, colW - 120).slice(0, 2), sz = Math.min(30, ...ls.map(l => fitSize(g, l, th.body, colW - 120, 30, 26)));
+        ls.forEach((ln, j) => text(g, ln, x + 92, ry + 2 + (j - (ls.length - 1) / 2) * sz * 1.1, { fam: th.body, size: sz, color: th.text, align: 'left' }));
+      }
       g.restore();
     });
     if (isWin && qw > 0) {
@@ -451,16 +458,20 @@ SCENES.grid = (c, d) => {
 SCENES.timeline = (c, d) => {
   const g = c.g, th = c.th, parts = (d.parts || []).slice(0, 5);
   const y = MID + 40, x0 = SAFE + 60, x1 = W - SAFE - 60;
-  /* parts as chips on top */
-  const cw = parts.map(p => textW(g, String(p.text).toUpperCase(), th.head, 52) + 60);
-  const tw = cw.reduce((a, b) => a + b, 0) + Math.max(0, parts.length - 1) * 16;
+  /* parts as chips on top: one row when it fits the width, else the chips shrink together */
+  let ps = 52, cw = [], tw = 0;
+  for (; ps >= 28; ps -= 2) {
+    cw = parts.map(p => textW(g, String(p.text).toUpperCase(), th.head, ps) + ps * 1.15);
+    tw = cw.reduce((a, b) => a + b, 0) + Math.max(0, parts.length - 1) * 16;
+    if (tw <= CW + 40) break;
+  }
   let x = W / 2 - tw / 2;
   parts.forEach((p, i) => {
     const q = c.in(c.cue(p.cue, 0.1 + i * 0.25), 0.4, Ease.outBack, 'pop');
     if (q > 0) {
       g.save(); g.translate(x + cw[i] / 2, y - 300); g.scale(lerp(0.5, 1, q), lerp(0.5, 1, q)); g.globalAlpha *= clamp(q * 1.5);
-      rr(g, -cw[i] / 2, -48, cw[i], 96, 26); g.fillStyle = p.accent ? th.accent : rgba(th.text, 0.09); g.fill();
-      text(g, String(p.text).toUpperCase(), 0, 3, { fam: th.head, size: 52, color: p.accent ? th.ink : th.text });
+      rr(g, -cw[i] / 2, -ps * 0.92, cw[i], ps * 1.85, 26); g.fillStyle = p.accent ? th.accent : rgba(th.text, 0.09); g.fill();
+      text(g, String(p.text).toUpperCase(), 0, 3, { fam: th.head, size: ps, color: p.accent ? th.ink : th.text });
       g.restore();
     }
     x += cw[i] + 16;
@@ -475,8 +486,11 @@ SCENES.timeline = (c, d) => {
     if (qq <= 0) return;
     g.beginPath(); g.arc(xx, y, 26 * qq, 0, TAU); g.fillStyle = right ? th.accent : th.text; g.fill();
     const v = String(it.value || ''), l = String(it.label || '');
-    text(g, v, xx, y + 100, { fam: th.head, size: fitSize(g, v, th.head, 420, 84, 34), color: right ? th.accent : th.text, alpha: qq });
-    text(g, l, xx, y + 170, { fam: th.body, size: 40, color: th.muted, alpha: qq });
+    const vs = fitSize(g, v, th.head, 420, 84, 34), ls = fitSize(g, l, th.body, 420, 40, 26);
+    const half = Math.max(textW(g, v, th.head, vs), textW(g, l, th.body, ls)) / 2;   /* labels stay inside the frame */
+    const tx = clamp(xx, SAFE + half, W - SAFE - half);
+    text(g, v, tx, y + 100, { fam: th.head, size: vs, color: right ? th.accent : th.text, alpha: qq });
+    text(g, l, tx, y + 170, { fam: th.body, size: ls, color: th.muted, alpha: qq });
   };
   node(x0 + 60, d.left || {}, c.in(t0 - 0.1, 0.4, Ease.outBack, null), false);
   node(x1 - 60, d.right || {}, c.in(t0 + 1.1, 0.45, Ease.outBack, 'impact'), true);
@@ -748,7 +762,7 @@ SCENES.neural = (c, d) => {
   }));
   const qi = c.in(0.6, 0.4, Ease.outBack, null);
   if (d.input) { g.save(); g.globalAlpha *= qi; pill(g, th, x0, cy + hgt / 2 + 80, String(d.input).toUpperCase(), { size: 32, fill: rgba(th.text, 0.14), color: th.text }); g.restore(); }
-  if (d.output) { const qo = c.in(1.3, 0.45, Ease.outBack, 'pop'); g.save(); g.globalAlpha *= qo; pill(g, th, x1, cy + hgt / 2 + 80, String(d.output).toUpperCase(), { size: 32 }); g.restore(); }
+  if (d.output) { const qo = c.in(1.3, 0.45, Ease.outBack, 'pop'); g.save(); g.globalAlpha *= qo; pill(g, th, Math.min(x1, 940 - textW(g, String(d.output).toUpperCase(), th.body, 32, 0.14) / 2 - 40), cy + hgt / 2 + 80, String(d.output).toUpperCase(), { size: 32 }); g.restore(); }
   subText(c, d.sub, cy + hgt / 2 + 170, 1.4, { size: 42 });
 };
 
@@ -842,7 +856,8 @@ SCENES.phone = (c, d) => {
   });
   if (d.label) {
     const s = String(d.label).toUpperCase(), ql = c.in(times[times.length - 1] + 0.6, 0.5, Ease.outBack, 'pop');
-    if (ql > 0) { g.save(); g.translate(W / 2, BOTTOM + 10); g.scale(lerp(0.6, 1, ql), lerp(0.6, 1, ql)); pill(g, th, 0, 0, s, { size: 44, alpha: clamp(ql * 1.5) }); g.restore(); }
+    const ps = Math.min(44, fitSize(g, s, th.body, 720, 44, 26, 0.14));          /* clear of the right-hand buttons */
+    if (ql > 0) { g.save(); g.translate(W / 2, BOTTOM + 10); g.scale(lerp(0.6, 1, ql), lerp(0.6, 1, ql)); pill(g, th, 0, 0, s, { size: ps, alpha: clamp(ql * 1.5) }); g.restore(); }
   }
 };
 

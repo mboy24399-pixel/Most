@@ -34,6 +34,7 @@ class Result:
     size_mb: float = 0.0
     engines: dict = field(default_factory=dict)
     fallbacks: list[str] = field(default_factory=list)
+    audit: dict | None = None
     qa: dict = field(default_factory=dict)
     error: str = ""
 
@@ -204,6 +205,27 @@ def stage_events(spec: Spec, wd: Path, tl: dict) -> list[dict]:
     return ev
 
 
+def stage_audit(spec: Spec, wd: Path, tl: dict, res: Result) -> dict:
+    """QA gate before any frame is rendered: every text readable, inside the frame and clear of Facebook's
+    buttons; problem beats get simpler cards (cached by timeline + engine code)."""
+    st = Stage(wd, "audit", {"tl": tl, "code": motion.code_digest()})
+    if st.done("timeline.json", "audit.json"):
+        log.info(f"[{spec.slug}] text audit: cached")
+        notes = read_json(st.path("audit.json"))["notes"]
+    else:
+        st.begin()
+        t0 = time.time()
+        tl, notes = motion.ensure_readable(tl)
+        write_json(st.path("timeline.json"), tl)
+        write_json(st.path("audit.json"), {"notes": notes})
+        st.finish(seconds=round(time.time() - t0, 1), fixes=len(notes))
+        log.info(f"[{spec.slug}] text audit: {'all text readable' if not notes else f'{len(notes)} beat(s) simplified'} "
+                 f"({time.time() - t0:.1f}s)")
+    res.fallbacks += notes
+    res.audit = {"passed": True, "fixes": notes}
+    return read_json(st.path("timeline.json"))
+
+
 def stage_captions(spec: Spec, wd: Path, tokens: list[dict], timing: dict) -> Path:
     style, theme = spec.style.get("captions", {}), spec.style["theme"]
     st = Stage(wd, "captions", {"tokens": tokens, "style": style, "theme": theme, "dur": timing["duration"],
@@ -292,7 +314,8 @@ def stage_render(spec: Spec, wd: Path, timing: dict, tokens: list[dict], ass: Pa
     if tl is not None:
         try:
             mp4, refs = stage_render_motion(spec, wd, tl, tokens, audio, res)
-            res.engines["visuals"] = "Motion Engine v2 (Chrome: shader backgrounds, 2.5D scenes, kinetic captions)"
+            res.engines["visuals"] = "Motion Engine v3 (Chrome: living shader backgrounds, 3D, physics, maps, " \
+                                     "data and tech scenes, GL transitions, kinetic captions)"
             return mp4, refs
         except Exception as e:  # noqa: BLE001 - the Pillow cards always work
             msg = f"motion engine failed -> Pillow cards ({type(e).__name__}: {str(e).splitlines()[0][:200]})"
@@ -413,6 +436,7 @@ def produce(spec_path: Path | dict, n: int, date: str, attempts: int = 3) -> Res
                     spans = card_spans(timing)
                     clips = stage_broll(spec, wd, spans, res)
                     tl = motion.build_timeline(spec, timing, tokens, spans, beat_cues(timing, spans), clips)
+                    tl = stage_audit(spec, wd, tl, res)
                     events = stage_events(spec, wd, tl)
                     if clips:
                         res.engines["broll"] = "; ".join(f"{c['credit']} ({c['url']})" for c in clips.values())
@@ -425,7 +449,8 @@ def produce(spec_path: Path | dict, n: int, date: str, attempts: int = 3) -> Res
             stage_mix(spec, wd, Path(wd / "voice" / "voice.wav"), bed, sfx, salt)
             audio = wd / "mix" / "audio.wav"
             mp4, refs = stage_render(spec, wd, timing, tokens, ass, audio, salt, res, tl)
-            rep = qa.check(mp4, timing["duration"], tokens, ass, refs=refs)
+            rep = qa.check(mp4, timing["duration"], tokens, ass, refs=refs, engine="motion" if refs is not None else "pillow",
+                           audit=res.audit if refs is not None else None)
             write_json(wd / "qa.json", rep)
             res.qa = rep
             if rep["passed"]:

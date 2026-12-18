@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="module">
+import * as THREE from './lib/three/three.module.js';
+window.THREE = THREE;
+window.bench = async (w, h, frames, aa) => {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const r = new THREE.WebGLRenderer({ canvas: cv, antialias: aa, preserveDrawingBuffer: true, alpha: true });
+  r.setPixelRatio(1); r.setSize(w, h, false);
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(35, w / h, 0.1, 100); cam.position.set(0, 0.6, 7);
+  scene.add(new THREE.HemisphereLight(0xbfd8ff, 0x202030, 1.2));
+  const dl = new THREE.DirectionalLight(0xffffff, 2.2); dl.position.set(3, 4, 5); scene.add(dl);
+  const g = new THREE.Group(); scene.add(g);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.6, 3.2, 0.18, 1, 1, 1), new THREE.MeshStandardMaterial({ color: 0x223344, metalness: 0.6, roughness: 0.3 }));
+  g.add(body);
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.45, 3.0), new THREE.MeshStandardMaterial({ color: 0x55ccff, emissive: 0x1a6688, roughness: 0.2 }));
+  scr.position.z = 0.091; g.add(scr);
+  for (let i = 0; i < 40; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 12), new THREE.MeshStandardMaterial({ color: 0xb6f24a, emissive: 0x335500 })); m.position.set(Math.cos(i) * 2.2, Math.sin(i * 1.7) * 2, Math.sin(i) * 1.2); scene.add(m); }
+  const out = document.createElement('canvas'); out.width = 1080; out.height = 1920;
+  const g2 = out.getContext('2d', { willReadFrequently: true });
+  const t0 = performance.now();
+  for (let f = 0; f < frames; f++) { g.rotation.y = f * 0.05; r.render(scene, cam); g2.clearRect(0, 0, 1080, 1920); g2.drawImage(cv, 0, 0, 1080, 1920); }
+  g2.getImageData(0, 0, 1, 1);
+  const ms = (performance.now() - t0) / frames;
+  r.dispose();
+  return ms;
+};
+window.ready = true;
+</script></body></html>

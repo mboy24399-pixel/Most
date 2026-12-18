@@ -1,4 +1,4 @@
-# Makes the Motion Engine v2 demo video whenever a pull request changes the engine, so the change is seen
+# Makes the Motion Engine v3 demo video whenever a pull request changes the engine, so the change is seen
 # working before it is merged: the log shows the QA result, the video is in this run's Artifacts, and it
 # is sent to Telegram when TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID are set. Run it by hand to try a look.
 name: motion-check
@@ -14,8 +14,8 @@ on:
   workflow_dispatch:
     inputs:
       preset:
-        description: "Look: navy-mint, midnight-sky, charcoal-amber, plum-coral, forest-lime or slate-sky"
-        default: "plum-coral"
+        description: "Look: series (the demo's series look), or a theme such as ocean-cyan, plum-coral, ink-gold"
+        default: "series"
 
 permissions:
   contents: read
@@ -67,7 +67,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           MOTION_WORKERS: "2"
-        run: .venv/bin/python -m shorts motion-demo --preset "${{ inputs.preset || 'plum-coral' }}" --telegram
+        run: .venv/bin/python -m shorts motion-demo --preset "${{ inputs.preset || 'series' }}" --telegram
 
       - name: Demo video (download it from this run's Artifacts)
         if: always()

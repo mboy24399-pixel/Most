@@ -931,6 +931,78 @@ def _lines(text: str, width: int = 14, max_lines: int = 3) -> str:
     return "\n".join(lines[:max_lines]) or " "
 
 
+def _pillow_v3(card: dict) -> dict | None:
+    """Motion Engine v3 scenes as the nearest classic card (Pillow fallback, and the text audit's first repair)."""
+    t, g = card.get("type"), card.get
+    s = lambda v, n=40: str(v or "")[:n]  # noqa: E731
+    lst = lambda xs, title="", footer="": {"type": "list", "title": s(title, 30), "footer": s(footer, 40),  # noqa: E731
+                                           "items": [{"text": s(x, 36), "strike": False} for x in xs[:4] if str(x or "").strip()]}
+    if t in ("bars3d", "scale"):
+        items = [{"label": s(i.get("label"), 14), "value": float(i.get("value") or 0), "display": s(i.get("display"), 8)} for i in (g("items") or [])[:4]]
+        return {"type": "bars", "title": s(g("title"), 30), "items": items, "note": s(g("note"), 40)}
+    if t == "race":
+        per = g("periods") or [""]
+        items = [{"label": s(i.get("label"), 14), "value": float((i.get("values") or [0])[-1] or 0),
+                  "display": f"{(i.get('values') or [0])[-1]}{(' ' + s(g('unit'), 4)) if g('unit') else ''}"[:8]} for i in (g("items") or [])[:4]]
+        return {"type": "bars", "title": s(g("title") or per[-1], 30), "items": items, "note": s(per[-1], 20)}
+    if t == "line":
+        return {"type": "stat", "kicker": s(g("title"), 24), "value": s(g("display"), 9), "label": s(g("label"), 30), "sub": ""}
+    if t == "donut":
+        items = g("items") or []
+        tot = sum(float(i.get("value") or 0) for i in items) or 1
+        top = max(items, key=lambda i: float(i.get("value") or 0)) if items else {}
+        return {"type": "ring", "kicker": s(g("title"), 24), "value": s(g("center") or f"{round(100 * float(top.get('value') or 0) / tot)}%", 9),
+                "label": s(top.get("label"), 24), "sub": "", "sweep": round(float(top.get("value") or 0) / tot, 3)}
+    if t in ("text3d", "swarm", "warp"):
+        return {"type": "title", "kicker": "", "headline": _lines(g("text", "")), "sub": s(g("sub"), 48)}
+    if t == "typo":
+        return {"type": "title", "kicker": "", "headline": _lines(g("text", "")), "sub": ""}
+    if t == "device3d":
+        return {"type": "title", "kicker": s(g("screen"), 12), "headline": _lines(g("label") or g("device") or ""), "sub": s(g("sub"), 48)}
+    if t in ("globe3d", "map"):
+        names = [p.get("name", "") for p in (g("places") or [])] + list(g("countries") or [])
+        return lst(names, g("label") or g("title"), g("sub") or g("label") if t == "map" else g("sub"))
+    if t == "route":
+        return {"type": "pairs", "title": s(g("label"), 24), "items": [{"from": s(g("from"), 16), "to": s(g("to"), 16)}]}
+    if t in ("collapse", "dominoes"):
+        xs = g("blocks") if t == "collapse" else g("items")
+        return {"type": "list", "title": s(g("title"), 30), "footer": s(g("result"), 40),
+                "items": [{"text": s(x, 36), "strike": True} for x in (xs or [])[:4]]}
+    if t == "pile":
+        return {"type": "stat", "kicker": s(g("title"), 24), "value": s(g("display") or g("count"), 9), "label": s(g("label"), 30), "sub": ""}
+    if t == "whiteboard":
+        return lst([i.get("label", "") for i in g("items") or []], g("title"))
+    if t == "scribble":
+        return {"type": "title", "kicker": "", "headline": _lines(g("text", "")), "sub": s(g("note"), 48)}
+    if t == "terminal":
+        return lst([str(x).replace("$ ", "", 1) for x in g("lines") or []], g("title"))
+    if t == "diff":
+        return {"type": "pairs", "title": s(g("title"), 24),
+                "items": [{"from": s(a, 16), "to": s(b, 16)} for a, b in zip(g("removed") or [], g("added") or [])][:3]}
+    if t == "sort":
+        return {"type": "title", "kicker": s(g("label"), 12), "headline": _lines(g("title") or "SORTING"), "sub": ""}
+    if t == "network":
+        fr, to = g("from") or {}, g("to") or {}
+        return {"type": "equation", "kicker": s(g("label"), 24), "note": s(g("packet"), 20),
+                "parts": [{"text": s(fr.get("label"), 10), "label": "", "accent": False}, {"text": ">", "accent": False},
+                          {"text": s(to.get("label"), 10), "label": "", "accent": True}]}
+    if t == "hardware":
+        return lst([f"{p.get('label', '')}: {p.get('value', '')}" for p in g("parts") or []], g("title"), g("note"))
+    if t == "mockui":
+        return lst([st.get("label", "") for st in g("steps") or []], g("app"), g("result"))
+    if t == "search":
+        return lst(g("results") or [], g("query"), g("label"))
+    if t == "meter":
+        return {"type": "ring", "kicker": s(g("label"), 24), "value": s(g("display") or f"{round(100 * float(g('value') or 0))}%", 9),
+                "label": "", "sub": "", "sweep": max(0.0, min(1.0, float(g("value") or 0)))}
+    if t == "quiz":
+        opts = g("options") or ["", ""]
+        ans = g("answer") if g("answer") in (0, 1) else 0
+        return {"type": "title", "kicker": s(g("verdict"), 12), "headline": _lines(opts[ans] if len(opts) > ans else ""),
+                "sub": s(g("question"), 48), "strike": s(opts[1 - ans] if len(opts) > 1 else "", 30)}
+    return None
+
+
 def pillow_card(card: dict) -> dict:
     """Motion Engine v2 scene types drawn with the nearest Pillow card (used only by the fallback renderer)."""
     t = card.get("type")
@@ -955,6 +1027,9 @@ def pillow_card(card: dict) -> dict:
                 "items": [{"text": str(x)[:40], "strike": False} for x in src[:4]], "footer": str(g("footer") or g("note") or "")}
     if t == "kinetic":
         return {"type": "title", "kicker": "", "headline": _lines(g("text", "")), "sub": ""}
+    v3 = _pillow_v3(card)
+    if v3 is not None:
+        return v3
     head = g("core") or g("word") or g("label") or ""
     return {"type": "title", "kicker": str(g("label", "")) if (g("core") or g("word")) else "", "headline": _lines(head),
             "sub": str(g("sub", ""))}

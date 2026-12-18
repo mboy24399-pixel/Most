@@ -19,6 +19,10 @@ CARD_TYPES = {
     "spectrum", "scatter", "sunset", "grid", "alert", "timeline",
     # Motion Engine v2 scenes (the Pillow fallback maps them onto the cards above)
     "chat", "lock", "flow", "icons", "code", "neural", "globe", "chip", "phone", "wave", "kinetic", "reveal",
+    # Motion Engine v3 scenes
+    "device3d", "globe3d", "bars3d", "text3d", "collapse", "pile", "dominoes", "swarm", "warp", "whiteboard",
+    "scribble", "map", "route", "race", "line", "donut", "scale", "terminal", "diff", "sort", "network",
+    "hardware", "mockui", "search", "meter", "quiz", "typo",
 }
 
 _TOKEN = re.compile(r"\[([^\]|]*)\|([^\]]*)\]([^\s\[]*)|(\S+)")

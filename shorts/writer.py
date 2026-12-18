@@ -107,7 +107,71 @@ PRESETS: dict[str, dict] = {
         "captions": {"font": "Poppins-ExtraBold.ttf", "size": 80, "mode": "pop", "max_words": 2, "y": 1370,
                      "upper": True, "progress": {"y": 0, "h": 8}},
         "music": "calm", "motion": "pull"},
+    # Engine v3 themes
+    "ink-gold": {
+        "theme": {"bg_top": "#0C0B08", "bg_bottom": "#1D1A11", "accent": "#F5C542", "text": "#FFF8E7",
+                  "muted": "#B3A68A", "font_head": "ArchivoBlack-Regular.ttf", "font_body": "Poppins-SemiBold.ttf",
+                  "pattern": "lines", "panel": "glass", "header": "solid", "radius": 22, "glows": 2},
+        "captions": {"font": "Poppins-Black.ttf", "size": 78, "mode": "box", "max_words": 3, "y": 1390,
+                     "upper": True, "progress": {"y": 0, "h": 8}},
+        "music": "warm", "motion": "push"},
+    "deep-violet": {
+        "theme": {"bg_top": "#0B0820", "bg_bottom": "#1C1240", "accent": "#B388FF", "text": "#F7F2FF",
+                  "muted": "#A99CC9", "font_head": "Montserrat-Black.ttf", "font_body": "Montserrat-Bold.ttf",
+                  "pattern": "stars", "panel": "glass", "header": "pill", "radius": 30, "glows": 3},
+        "captions": {"font": "Montserrat-ExtraBold.ttf", "size": 80, "mode": "pop", "max_words": 2, "y": 1370,
+                     "upper": True},
+        "music": "calm", "motion": "breathe"},
+    "ocean-cyan": {
+        "theme": {"bg_top": "#031419", "bg_bottom": "#08303A", "accent": "#2FE6E6", "text": "#ECFEFF",
+                  "muted": "#8FB8BE", "font_head": "Anton-Regular.ttf", "font_body": "Poppins-SemiBold.ttf",
+                  "pattern": "dots", "panel": "glass", "header": "plain", "radius": 26, "glows": 2},
+        "captions": {"font": "Poppins-ExtraBold.ttf", "size": 78, "mode": "color", "max_words": 3, "y": 1395,
+                     "upper": True, "progress": {"y": 0, "h": 8}},
+        "music": "bright", "motion": "pull"},
+    "crimson-night": {
+        "theme": {"bg_top": "#120607", "bg_bottom": "#2A0D12", "accent": "#FF4D5E", "text": "#FFF1F2",
+                  "muted": "#C29AA0", "font_head": "Montserrat-Black.ttf", "font_body": "Poppins-SemiBold.ttf",
+                  "pattern": "arcs", "panel": "glass", "header": "pill", "radius": 28, "glows": 3},
+        "captions": {"font": "Poppins-Black.ttf", "size": 78, "mode": "box", "max_words": 2, "y": 1380,
+                     "upper": True},
+        "music": "drive", "motion": "push"},
+    "teal-ember": {
+        "theme": {"bg_top": "#06131A", "bg_bottom": "#0C2730", "accent": "#FF8A3D", "text": "#F2FAF9",
+                  "muted": "#8FAAA8", "font_head": "ArchivoBlack-Regular.ttf", "font_body": "Montserrat-Bold.ttf",
+                  "pattern": "lines", "panel": "stripe", "header": "solid", "radius": 20, "glows": 2},
+        "captions": {"font": "Montserrat-ExtraBold.ttf", "size": 76, "mode": "color", "max_words": 3, "y": 1400,
+                     "upper": True, "progress": {"y": 0, "h": 9}},
+        "music": "drive", "motion": "breathe"},
 }
+# The finishing look of each theme (motion engine): bloom, light leaks, colour grade (motion/fx.js LOOKS),
+# preferred living backgrounds and transitions.
+LOOKS: dict[str, dict] = {
+    "navy-mint": {"name": "cold", "bg": ["circuit", "cells", "grid", "matrix"]},
+    "midnight-sky": {"name": "neon", "bg": ["warp", "bokeh", "aurora", "gyroid"]},
+    "charcoal-amber": {"name": "warm", "bg": ["rays", "turing", "mesh", "dots"]},
+    "plum-coral": {"name": "punch", "bg": ["ink", "aurora", "bokeh", "cells"]},
+    "forest-lime": {"name": "film", "bg": ["life", "dots", "grid", "turing"]},
+    "slate-sky": {"name": "clean", "bg": ["mesh", "circuit", "rays", "cells"]},
+    "ink-gold": {"name": "warm", "bg": ["ink", "rays", "gyroid", "mesh"]},
+    "deep-violet": {"name": "neon", "bg": ["gyroid", "warp", "aurora", "bokeh"]},
+    "ocean-cyan": {"name": "cold", "bg": ["cells", "turing", "matrix", "circuit"]},
+    "crimson-night": {"name": "punch", "bg": ["ink", "grid", "matrix", "rays"]},
+    "teal-ember": {"name": "film", "bg": ["turing", "life", "mesh", "dots"]},
+}
+# Series with a signature look: the same theme, background family and cut style every time, so a viewer
+# knows the series from the first frame.
+SERIES_LOOKS: dict[str, dict] = {
+    "ai myth vs fact": {"preset": "crimson-night", "look": {"bg": ["ink", "grid"], "transitionsGL": ["rgbsplit", "luma", "zoomblur", "whip"]}},
+    "how it works in 30s": {"preset": "ocean-cyan", "look": {"bg": ["cells", "circuit"], "transitionsGL": ["cube", "zoomblur", "ink", "morph"]}},
+    "scam alert": {"preset": "ink-gold", "look": {"name": "punch", "bg": ["matrix", "grid"], "transitionsGL": ["rgbsplit", "whip", "zoomblur", "luma"]}},
+    "tech you use daily": {"preset": "teal-ember", "look": {"bg": ["mesh", "turing"], "transitionsGL": ["curl", "cube", "whip", "zoomblur"]}},
+    "ai news explained": {"preset": "deep-violet", "look": {"bg": ["gyroid", "warp"], "transitionsGL": ["zoomblur", "luma", "ink", "morph"]}},
+}
+
+
+def series_preset(series: str) -> str | None:
+    return (SERIES_LOOKS.get(str(series or "").strip().lower()) or {}).get("preset")
 
 
 def pick_preset(row_id: str) -> str:
@@ -119,11 +183,16 @@ def pick_preset(row_id: str) -> str:
         return names[sum(map(ord, row_id)) % len(names)]
 
 
-def style_for(preset: str) -> dict:
+def style_for(preset: str, series: str = "") -> dict:
+    """A preset's full style; a signature series overrides the theme and adds its own look."""
+    sig = SERIES_LOOKS.get(str(series or "").strip().lower())
+    if sig:
+        preset = sig["preset"]
     p = copy.deepcopy(PRESETS[preset])
+    look = {**copy.deepcopy(LOOKS.get(preset, {})), **copy.deepcopy(sig["look"] if sig else {})}
     return {"theme": p["theme"], "captions": p["captions"], "music": copy.deepcopy(_MUSIC[p["music"]]),
             "sfx": {"enabled": True, "band": [400, 3800]}, "mix": {"music_db": -20, "sfx_db": -27},
-            "motion": p["motion"], "beat_gap": 0.18}
+            "motion": p["motion"], "beat_gap": 0.18, "look": look}
 
 
 # --------------------------------------------------------------------------- output schema
@@ -178,6 +247,51 @@ CARD_SCHEMAS = [
     _obj({"type": {"const": "kinetic"}, "text": S, "accent": S}),
     _obj({"type": {"const": "reveal"}, "word": S, "label": S, "sub": S, "cue": S}),
 ]
+CARD_SCHEMAS_V2 = list(CARD_SCHEMAS)
+DEVICE = {"type": "string", "enum": ["phone", "laptop", "chip", "server", "satellite"]}
+PLACE = _obj({"name": S, "cue": S})
+CARD_SCHEMAS += [
+    # Motion Engine v3 scenes: real 3D, physics, particles, whiteboard, maps, data stories, tech mock-ups
+    _obj({"type": {"const": "device3d"}, "device": DEVICE, "screen": S, "label": S, "sub": S, "cue": S}),
+    _obj({"type": {"const": "globe3d"}, "label": S, "places": _arr(PLACE), "arcs": B, "sub": S, "cue": S}),
+    _obj({"type": {"const": "bars3d"}, "title": S, "items": _arr(_obj({"label": S, "value": N, "display": S, "cue": S})), "note": S}),
+    _obj({"type": {"const": "text3d"}, "text": S, "sub": S, "cue": S}),
+    _obj({"type": {"const": "collapse"}, "title": S, "blocks": _arr(S), "cue": S, "result": S}),
+    _obj({"type": {"const": "pile"}, "title": S, "item": ICON, "count": I, "display": S, "label": S}),
+    _obj({"type": {"const": "dominoes"}, "items": _arr(S), "cue": S, "result": S}),
+    _obj({"type": {"const": "swarm"}, "text": S, "sub": S, "cue": S}),
+    _obj({"type": {"const": "warp"}, "text": S, "sub": S, "cue": S}),
+    _obj({"type": {"const": "whiteboard"}, "title": S, "items": _arr(_obj({"icon": ICON, "label": S, "cue": S})), "arrows": B}),
+    _obj({"type": {"const": "scribble"}, "text": S, "mark": S, "note": S, "cue": S}),
+    _obj({"type": {"const": "map"}, "title": S, "countries": _arr(S), "places": _arr(PLACE), "label": S, "cue": S}),
+    _obj({"type": {"const": "route"}, "from": S, "to": S, "label": S, "mode": {"type": "string", "enum": ["plane", "packet"]}, "cue": S}),
+    _obj({"type": {"const": "race"}, "title": S, "periods": _arr(S), "items": _arr(_obj({"label": S, "values": _arr(N)})), "unit": S}),
+    _obj({"type": {"const": "line"}, "title": S, "points": _arr(_obj({"x": S, "y": N})), "display": S, "label": S, "cue": S}),
+    _obj({"type": {"const": "donut"}, "title": S, "items": _arr(_obj({"label": S, "value": N, "cue": S})), "center": S}),
+    _obj({"type": {"const": "scale"}, "title": S, "items": _arr(_obj({"label": S, "value": N, "display": S, "cue": S})), "note": S}),
+    _obj({"type": {"const": "terminal"}, "title": S, "lines": _arr(S)}),
+    _obj({"type": {"const": "diff"}, "title": S, "removed": _arr(S), "added": _arr(S), "note": S, "cue": S}),
+    _obj({"type": {"const": "sort"}, "title": S, "label": S}),
+    _obj({"type": {"const": "network"}, "from": _obj({"icon": ICON, "label": S}), "to": _obj({"icon": ICON, "label": S}),
+          "packet": S, "hops": I, "label": S, "cue": S}),
+    _obj({"type": {"const": "hardware"}, "title": S, "parts": _arr(_obj({"icon": ICON, "label": S, "value": S})), "note": S, "cue": S}),
+    _obj({"type": {"const": "mockui"}, "app": S, "steps": _arr(_obj({"label": S, "cue": S})), "result": S}),
+    _obj({"type": {"const": "search"}, "query": S, "results": _arr(S), "flag": I, "label": S, "cue": S}),
+    _obj({"type": {"const": "meter"}, "label": S, "value": N, "display": S, "zones": _arr(S), "cue": S}),
+    _obj({"type": {"const": "quiz"}, "question": S, "options": _arr(S), "answer": I, "verdict": S, "cue": S}),
+    _obj({"type": {"const": "typo"}, "text": S, "accent": S}),
+]
+def _schema(cards: list) -> dict:
+    return _obj({
+        "title": S,
+        "series": S,
+        "voice": {"type": "string", "enum": [BRAND_VOICE]},
+        "beats": _arr(_obj({"say": S, "card": {"anyOf": cards}, "broll": S})),
+        "post": _obj({"title": S, "description": S, "hashtags": _arr(S), "fact_notes": _arr(S)}),
+    })
+
+
+SCHEMA_V2 = _schema(CARD_SCHEMAS_V2)   # the smaller schema, for a model that rejects the full one
 SCHEMA = _obj({
     "title": S,
     "series": S,
@@ -219,7 +333,11 @@ Card rules (one card per beat; it shows that beat's idea)
 - Pick the card that shows the idea: chat for chatbots, lock for encryption and passwords, flow for data
   moving between devices, chip for hardware, globe for the internet or GPS, phone for apps, messages and
   scams, code for files and commands, neural for how AI learns, reveal for images and pixels, icons for
-  2-4 tips or parts.
+  2-4 tips or parts. The richer scenes are even better when they fit: device3d (a real 3D device),
+  globe3d / map / route for places, whiteboard / scribble for explaining, collapse / dominoes / pile for
+  cause and effect or quantity, race / line / donut / scale / bars3d for real numbers, terminal / diff /
+  sort / network / hardware / search / mockui / meter for how tech works, quiz for myth vs fact,
+  swarm / warp / text3d / typo for a punchy word. Use two or three of these per script.
 - On-screen text is short: headline lines of 1-3 words (use \\n between lines, max 3 lines), values of
   8 characters max ("72%", "~3 YRS"), list items and compare rows of 2-5 words, 2-4 items per list,
   2-3 pairs, 2-4 bars, 3-7 equation parts.
@@ -249,6 +367,51 @@ Card rules (one card per beat; it shows that beat's idea)
 - wave: an animated sound or radio wave; label and sub.
 - kinetic: 3-8 words of big kinetic typography; accent is one of those words to highlight.
 - reveal: a word of up to 8 letters forms out of random pixels, like an AI image appearing from noise.
+- device3d: a real 3D device turning: device is phone, laptop, chip, server or satellite; screen is
+  0-8 characters shown on it ("SCAM?", "AI", "CPU"); label is the heading, sub a short line.
+- globe3d: a 3D Earth turns to 1-3 places (city or country names in English) with pins; arcs=true
+  draws flight arcs between them; label heading, sub short line.
+- bars3d: 2-5 glossy 3D columns of real values; display is the text on top ("7x", "2.1B").
+- text3d: one word of up to 10 letters as a solid 3D block the camera swings around; sub a short line.
+- collapse: a tower of 3-6 blocks (1-2 word labels) knocked down when "cue" is spoken; result is the
+  stamp afterwards ("HACKED"). For one weak point bringing everything down.
+- pile: up to 40 items (icon) pour into a jar while display counts up ("500 hours"); label below.
+- dominoes: 3-6 dominoes with 1-2 word labels fall in a chain starting on "cue"; result is the takeaway.
+- swarm: hundreds of particles fly together into a word of up to 10 letters; sub a short line.
+- warp: hyperspace streaks; a word of up to 10 letters flies out on "cue". For speed.
+- whiteboard: a pale board; 1-3 doodles (icon) drawn with a marker, each with a 1-3 word handwritten
+  label; arrows=true joins them with hand-drawn arrows; title is written on top.
+- scribble: a statement (under 40 characters) with one word (mark) circled by a marker and a
+  handwritten note (under 24 characters) pointing at it. Great for correcting a myth.
+- map: a globe turns and zooms to a region; countries are ISO codes ("USA", "TWN") or English names
+  that light up; places are cities that get pins; label is a short footer.
+- route: an arc flies between two cities (from, to); mode plane or packet; label is the time or
+  distance ("~0.1 s").
+- race: a bar-chart race over 2-4 periods ("2015", "2020", "2025"); 3-5 items, each with one value per
+  period; unit is shown after values ("B" for billions). Only real, checkable numbers.
+- line: a line grows over 3-8 points (x label, y number) and lands on display; label is the source or
+  unit. Only real, checkable numbers.
+- donut: 2-4 slices (label, value) of one whole; center is the big text inside ("100%", "1 IN 3").
+- scale: 2-4 things side by side by real size (value), the camera pulling back for each bigger one;
+  display is the shown size ("1 KB", "1 GB"). Great for "how big is it".
+- terminal: 2-6 lines; lines starting "$ " are typed commands, the others are output (under 40
+  characters each).
+- diff: code before and after: 1-3 removed lines struck out, 1-3 added lines typed (under 36
+  characters); note is a short takeaway.
+- sort: bars sorting themselves with rising tones; title (e.g. "Bubble sort") and label for the counter.
+- network: a packet hops through 2-4 routers (hops) from one device (icon, label) to another.
+- hardware: 2-4 parts (icon, label, value like "3 GB/s") with data flowing between them; the slowest
+  lights up red on "cue"; note is the takeaway.
+- mockui: a generic phone settings screen; a pointer taps 1-4 steps (short labels) and their switches
+  turn on; result is a short confirmation ("PROTECTED"). Never a real app's name or look.
+- search: a search bar types the query; 2-4 results appear (under 38 characters); flag is the index of
+  the result marked with label ("AD", "FAKE"), or -1.
+- meter: a gauge swings to value (0 to 1) across 2-3 zones ("weak", "okay", "strong"); display is the
+  word or number shown.
+- quiz: a question (under 70 characters), two options, answer 0 or 1, a countdown, then the reveal;
+  verdict is the stamp ("MYTH", "FACT"). A pattern interrupt mid-video.
+- typo: 2-9 words of kinetic typography, each word arriving its own way as it is spoken; accent is the
+  key word.
 - Icon names: phone, laptop, screen, wifi, lock, unlock, key, chip, cloud, battery, globe, satellite,
   brain, robot, camera, image, mic, shield, warning, search, chat, code, database, server, user, users,
   eye, bolt, clock, check, cross, star, gear, signal, bluetooth, pin, file, zip, mail, bug, speaker,
@@ -276,6 +439,113 @@ def _clean(card: dict) -> dict:
             v = [_clean(x) if isinstance(x, dict) else x for x in v]
         out[k] = v
     return out
+
+
+V3_CARDS = {"device3d", "globe3d", "bars3d", "text3d", "collapse", "pile", "dominoes", "swarm", "warp", "whiteboard",
+            "scribble", "map", "route", "race", "line", "donut", "scale", "terminal", "diff", "sort", "network",
+            "hardware", "mockui", "search", "meter", "quiz", "typo"}
+
+
+def v3_card_problems(card: dict) -> list[str]:
+    """Content rules for the Motion Engine v3 scenes (lengths that fit, numbers that make sense)."""
+    t, g, bad = card.get("type"), card.get, []
+
+    def need(cond: bool, msg: str) -> None:
+        if not cond:
+            bad.append(msg)
+
+    def length(v, n: int, what: str) -> None:
+        need(len(str(v or "")) <= n, f"{what} '{str(v)[:40]}' longer than {n} characters")
+
+    def items(key: str, lo: int, hi: int) -> list:
+        v = g(key) or []
+        need(lo <= len(v) <= hi, f"{key} needs {lo}-{hi} entries")
+        return v
+
+    def num(v) -> bool:
+        return isinstance(v, (int, float)) and not isinstance(v, bool) and v == v
+
+    if t == "device3d":
+        need(g("device") in ("phone", "laptop", "chip", "server", "satellite"), "device must be phone, laptop, chip, server or satellite")
+        length(g("screen"), 8, "screen"); length(g("label"), 26, "label")
+    elif t == "globe3d":
+        for p in items("places", 1, 3):
+            need(bool(str(p.get("name", "")).strip()), "every place needs a name")
+    elif t == "bars3d":
+        for it in items("items", 2, 5):
+            need(num(it.get("value")), "values must be numbers"); length(it.get("label"), 12, "label")
+    elif t in ("text3d", "swarm", "warp"):
+        need(1 <= len(str(g("text", "")).strip()) <= 10, "text needs 1-10 characters")
+    elif t == "collapse":
+        for x in items("blocks", 3, 6):
+            length(x, 12, "block")
+    elif t == "pile":
+        need(isinstance(g("count"), int) and 6 <= g("count") <= 40, "count must be 6-40"); length(g("display"), 12, "display")
+    elif t == "dominoes":
+        for x in items("items", 3, 6):
+            length(x, 12, "domino")
+    elif t == "whiteboard":
+        for it in items("items", 1, 3):
+            length(it.get("label"), 18, "label")
+        length(g("title"), 24, "title")
+    elif t == "scribble":
+        length(g("text"), 40, "text"); length(g("note"), 24, "note")
+        need(bool(g("mark")) and str(g("mark")).split()[0].lower().strip(".,!?") in [w.lower().strip(".,!?") for w in str(g("text", "")).split()],
+             "mark must be a word of the text")
+    elif t == "map":
+        need(bool(g("countries")) or bool(g("places")), "needs countries or places")
+        need(len(g("countries") or []) <= 6 and len(g("places") or []) <= 4, "at most 6 countries and 4 places")
+    elif t == "route":
+        need(bool(str(g("from", "")).strip()) and bool(str(g("to", "")).strip()), "needs from and to"); length(g("label"), 16, "label")
+    elif t == "race":
+        per = items("periods", 2, 4)
+        for it in items("items", 3, 5):
+            vals = it.get("values") or []
+            need(len(vals) == len(per) and all(num(v) for v in vals), "each item needs one number per period")
+            length(it.get("label"), 12, "label")
+    elif t == "line":
+        pts = items("points", 3, 8)
+        need(all(num(p.get("y")) for p in pts), "y values must be numbers"); length(g("display"), 10, "display")
+    elif t == "donut":
+        for it in items("items", 2, 4):
+            need(num(it.get("value")) and it.get("value") > 0, "values must be positive numbers"); length(it.get("label"), 14, "label")
+    elif t == "scale":
+        for it in items("items", 2, 4):
+            need(num(it.get("value")) and it.get("value") > 0, "values must be positive numbers"); length(it.get("display"), 10, "display")
+    elif t == "terminal":
+        lines = items("lines", 2, 6)
+        need(any(str(x).startswith("$ ") for x in lines), "at least one line must be a command starting with '$ '")
+        for x in lines:
+            length(x, 40, "line")
+    elif t == "diff":
+        for x in items("removed", 1, 3) + items("added", 1, 3):
+            length(x, 36, "line")
+    elif t == "network":
+        need(isinstance(g("hops"), int) and 2 <= g("hops") <= 4, "hops must be 2-4")
+        for k in ("from", "to"):
+            length((g(k) or {}).get("label"), 14, f"{k} label")
+    elif t == "hardware":
+        for it in items("parts", 2, 4):
+            length(it.get("label"), 12, "label"); length(it.get("value"), 12, "value")
+    elif t == "mockui":
+        for it in items("steps", 1, 4):
+            length(it.get("label"), 22, "step")
+        length(g("app"), 14, "app"); length(g("result"), 16, "result")
+    elif t == "search":
+        res = items("results", 2, 4)
+        length(g("query"), 40, "query")
+        for x in res:
+            length(x, 38, "result")
+        need(isinstance(g("flag", -1), int) and -1 <= g("flag", -1) < max(1, len(res)), "flag must be -1 or a result index")
+    elif t == "meter":
+        need(num(g("value")) and 0 <= g("value") <= 1, "value must be 0-1"); items("zones", 2, 3); length(g("display"), 10, "display")
+    elif t == "quiz":
+        for x in items("options", 2, 2):
+            length(x, 18, "option")
+        length(g("question"), 70, "question"); need(g("answer", 0) in (0, 1), "answer must be 0 or 1")
+    elif t == "typo":
+        need(2 <= len(str(g("text", "")).split()) <= 9, "text needs 2-9 words"); length(g("text"), 60, "text")
+    return bad
 
 
 def card_problems(i: int, card: dict, say: str) -> list[str]:
@@ -353,8 +623,10 @@ def card_problems(i: int, card: dict, say: str) -> list[str]:
         need(2 <= len(str(card.get("text", "")).split()) <= 10, "text needs 2-10 words")
     elif t == "reveal":
         need(1 <= len(str(card.get("word", "")).strip()) <= 10, "word needs 1-10 characters")
+    elif t in V3_CARDS:
+        bad += [f"beat {i + 1} ({t}): {m}" for m in v3_card_problems(card)]
     # cue words must be spoken in this beat; a wrong cue is dropped rather than failing the script
-    for holder in [card, *card.get("items", []), *card.get("parts", []), *card.get("steps", [])]:
+    for holder in [card, *card.get("items", []), *card.get("parts", []), *card.get("steps", []), *card.get("places", [])]:
         for key in ("cue", "to_cue"):
             if isinstance(holder, dict) and holder.get(key) and norm(holder[key].split()[0]) not in words:
                 log.info(f"writer: beat {i + 1}: dropping cue {holder[key]!r} (not spoken in the beat)")
@@ -372,10 +644,10 @@ def build_spec(row: dict, data: dict, preset: str, by: str = CLAUDE_MODEL) -> tu
         "slug": row["slug"], "title": data["title"], "series": data.get("series") or "Explained",
         "voice": {"engine": "kokoro", "name": voice, "speed": VOICE_SPEED,
                   "lang": "en-gb" if voice.startswith("b") else "en-us"},
-        "beats": beats, "style": style_for(preset),
+        "beats": beats, "style": style_for(preset, data.get("series") or ""),
         "post": {"title": post["title"], "description": post["description"],
                  "hashtags": post.get("hashtags") or ["#shorts"], "sources": post.get("fact_notes") or []},
-        "generated": {"by": by, "at": time.strftime("%Y-%m-%d %H:%M:%S"), "preset": preset,
+        "generated": {"by": by, "at": time.strftime("%Y-%m-%d %H:%M:%S"), "preset": series_preset(data.get("series") or "") or preset,
                       "review": "required"},
     }
     problems = validate(spec)
@@ -483,6 +755,9 @@ def _json_from(text: str) -> dict:
 # --------------------------------------------------------------------------- Claude (paid)
 
 
+_CLAUDE_SCHEMA = [SCHEMA]
+
+
 def _ask(client, messages: list[dict]):
     import anthropic
     try:
@@ -491,11 +766,15 @@ def _ask(client, messages: list[dict]):
             max_tokens=16000,
             betas=["server-side-fallback-2026-07-01"],
             fallbacks="default",                      # re-run on a fallback model if a request is declined
-            output_config={"effort": "high", "format": {"type": "json_schema", "schema": SCHEMA}},
+            output_config={"effort": "high", "format": {"type": "json_schema", "schema": _CLAUDE_SCHEMA[0]}},
             system=SYSTEM,
             messages=messages,
         )
     except anthropic.BadRequestError as e:
+        if "schema" in str(e.message).lower() and _CLAUDE_SCHEMA[0] is SCHEMA:
+            log.warning("writer: Claude rejected the full card schema; retrying with the classic cards only")
+            _CLAUDE_SCHEMA[0] = SCHEMA_V2
+            return _ask(client, messages)
         raise RuntimeError(f"Claude API rejected the request: {e.message}") from e
     except anthropic.AuthenticationError as e:
         raise RuntimeError("Claude API: invalid credentials") from e
