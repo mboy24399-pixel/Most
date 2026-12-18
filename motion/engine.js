@@ -150,9 +150,13 @@ const MOTION = (() => {
         let tc = b.span[0] + (d * i) / (n + 1);
         const w = near(tc, 0.6, w => w.emphasis) || near(tc, 0.45, () => true);
         if (w) tc = w.start;
-        const lt = tc - b.span[0];
+        let lt = tc - b.span[0];
         if (lt < 1.3 || lt > d - TR_IN - SETTLE - 0.5) continue;
         if (b.cuts.length && lt - b.cuts[b.cuts.length - 1].t < 1.4) continue;
+        if (E.tl.grid) {                        /* Phase 3: move the re-frame onto the music's beat when close */
+          const g = snapGrid(b.span[0] + lt, 0.12) - b.span[0];
+          if (g >= 1.3 && g <= d - TR_IN - SETTLE - 0.5 && !(b.cuts.length && g - b.cuts[b.cuts.length - 1].t < 1.4)) lt = g;
+        }
         const F = FRAMINGS[(k + b.cuts.length) % FRAMINGS.length];
         /* every re-frame is a clear change (about 6% or more): a full punch-in when the scene has room,
            else a pull-back; within a beat they alternate in and out */
@@ -167,6 +171,13 @@ const MOTION = (() => {
      it is due: a white flash and a hard punch-in, on one of the scene's re-frames (or a spoken word),
      with an impact sound. Jolts count as pattern interrupts. */
   const JOLT_MAX = 8, JOLT_EVERY = 6.2;
+  /* the nearest point of the music's eighth-note grid within `tol` s (Phase 3), else t itself */
+  function snapGrid(t, tol) {
+    const G = E.tl && E.tl.grid;
+    if (!G) return t;
+    const e = G.eighth, p = Math.round((t - G.phase) / e) * e + G.phase;
+    return Math.abs(p - t) <= tol ? p : t;
+  }
   function planJolts(tokens) {
     E.jolts = [];
     const dur = E.tl.duration, beatStarts = E.beats.map(b => b.span[0]);
@@ -182,8 +193,9 @@ const MOTION = (() => {
         const ok = x => x > a + 2 && x < z - 2 && beatStarts.every(s => Math.abs(x - s) > 0.5) && x < dur - 0.8;
         const near = (list, lim) => list.filter(x => ok(x) && Math.abs(x - want) <= lim).sort((p, q) => Math.abs(p - want) - Math.abs(q - want))[0];
         const scan = () => { for (let e = 0.1; e <= 2.05; e += 0.1) for (const x of [want - e, want + e]) if (ok(x)) return x; return null; };
-        const tj = near(reframes, 1.2) ?? near(tokens.map(w => w.start), 0.7) ?? (ok(want) ? want : scan());
-        if (tj != null) E.jolts.push(Math.round(tj * 100) / 100);
+        let tj = near(reframes, 1.2) ?? near(tokens.map(w => w.start), 0.7) ?? (ok(want) ? want : scan());
+        if (tj != null && ok(snapGrid(tj, 0.12))) tj = snapGrid(tj, 0.12);
+        if (tj != null) E.jolts.push(Math.round(tj * 1000) / 1000);
       }
     }
     E.interrupts = [...E.interrupts, ...E.jolts].sort((p, q) => p - q);
@@ -633,6 +645,12 @@ const MOTION = (() => {
     }
     for (const p of E.punches) out.push({ t: p, kind: 'hit', len: 0 });
     for (const j of E.jolts || []) out.push({ t: j, kind: 'impact', len: 0 });
+    /* Phase 3: every camera re-frame gets a soft thump; the series badge gets its own sting */
+    E.beats.forEach(b => (b.cuts || []).forEach(c => {
+      const t = b.span[0] + c.t;
+      if (!(E.jolts || []).some(j => Math.abs(j - t) < 0.05)) out.push({ t: Math.round(t * 1000) / 1000, kind: 'reframe', len: 0 });
+    }));
+    if (E.tl.series && E.tl.series.motif) out.push({ t: 0.02, kind: 'badge_' + E.tl.series.motif, len: 0 });
     return out.sort((a, b) => a.t - b.t);
   }
 

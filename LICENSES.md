@@ -37,7 +37,8 @@ the idea is used: every script is written from scratch, fact-checked, and copies
 
 - Every scene, icon, doodle, mock-up interface, shader, transition, background and 3D model: drawn in code
   in `motion/` (no real brands, logos or people).
-- Music beds and sound effects: synthesised in code (`shorts/music.py`).
+- Music, drums, risers, sound effects and the series badge stings: synthesised in code (`shorts/music.py`).
+  No samples, loops or third-party music are used.
 - Scripts: written for each video by the AI writer and fact-checked; no quotes from articles or videos.
 
 ## Voice and speech tools

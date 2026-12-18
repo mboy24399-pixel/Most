@@ -11,6 +11,13 @@ from pathlib import Path
 from .util import FONTS, FPS, H, W, CommandError, log, redact, run
 
 LOUD_I, LOUD_TP, LOUD_LRA = -16.0, -1.5, 11.0
+LOUD_I_V3 = -14.0                 # Phase 3: -14 LUFS integrated, true peak kept at -1.5 dBTP
+# Phase 3 voice chain: rumble out, a little less boom, more presence and air, sibilance tamed, then a
+# gentle compressor so every word sits at the same level on a phone speaker
+VOICE_CHAIN = ("highpass=f=75,equalizer=f=260:t=q:w=1.2:g=-2,equalizer=f=3300:t=q:w=1.1:g=2.5,"
+               "treble=g=1.5:f=9000,deesser=i=0.3,"
+               "acompressor=threshold=0.1:ratio=2.5:attack=6:release=140:makeup=1.5")
+MUSIC_OPEN_LU, MUSIC_DUCK_DB, SFX_DUCK_DB = -11.0, 8.0, 3.0
 
 
 def measure(path: Path) -> dict:
@@ -71,6 +78,63 @@ def mix_audio(voice: Path, music: Path, sfx: Path | None, out: Path, music_db: f
     return {"voice_lufs": lv["I"], "music_lufs_raw": lm["I"], "music_gain_db": round(m_gain, 2),
             "music_below_voice_lu": -music_db, "sfx_gain_db": None if s_gain is None else round(s_gain, 2),
             "loudnorm_type": norm.get("normalization_type"), "final": final}
+
+
+def _finish(premix: Path, stage: Path, out: Path, target: float) -> dict:
+    """Bring a premix to `target` LUFS: gain, a 4x-oversampled limiter for the true peak, then a small
+    linear loudnorm correction."""
+    gain = target - measure(premix)["I"]
+    limited = stage / "limited.wav"
+    run(["ffmpeg", "-y", "-v", "error", "-i", premix, "-af",
+         f"volume={gain:.2f}dB,aresample=192000,alimiter=limit=0.8:attack=4:release=50:level=false,aresample=48000",
+         "-c:a", "pcm_s24le", limited])
+    return loudnorm(limited, out, i=target)
+
+
+def mix_audio_v3(voice: Path, music: Path, sfx: Path | None, out: Path, regions: list, sfx_db: float = -26.0,
+                 open_lu: float = MUSIC_OPEN_LU, duck_db: float = MUSIC_DUCK_DB) -> dict:
+    """Phase 3 mix: the voice through VOICE_CHAIN; the music `open_lu` LU under the voice in the pauses and
+    `duck_db` lower while the voice talks (planned from the word timings, so it dips just before each
+    word run); effects a little lower under speech too; then -14 LUFS / -1.5 dBTP."""
+    import numpy as np
+    import soundfile as sf
+
+    from . import audio
+    stage = out.parent
+    v48 = stage / "voice48.wav"
+    run(["ffmpeg", "-y", "-v", "error", "-i", voice, "-af",
+         f"aresample=48000:resampler=soxr,{VOICE_CHAIN},pan=stereo|c0=c0|c1=c0", "-c:a", "pcm_s24le", v48])
+    lv = measure(v48)
+
+    def ducked(src: Path, level_lu: float, depth: float, attack: float, release: float, name: str) -> tuple[Path, float]:
+        x, sr = sf.read(src, dtype="float32", always_2d=True)
+        x = np.asarray(x, dtype=np.float32)
+        if x.ndim == 1:
+            x = np.repeat(x[:, None], 2, axis=1)
+        lx = measure(src)["I"]
+        g = 10 ** (((lv["I"] + level_lu) - lx) / 20) if math.isfinite(lx) and math.isfinite(lv["I"]) else 0.0
+        env = audio.duck_gain(len(x), sr, regions, depth_db=depth, attack=attack, release=release)
+        dst = stage / name
+        sf.write(dst, (x * (g * env)[:, None]).astype(np.float32), sr, subtype="PCM_24")
+        return dst, 20 * math.log10(g) if g > 0 else float("-inf")
+
+    m_path, m_gain = ducked(music, open_lu, duck_db, 0.07, 0.3, "music_ducked.wav")
+    inputs, mix_in, n = ["-i", v48, "-i", m_path], "[0:a][1:a]", 2
+    s_gain = None
+    if sfx is not None and sfx.exists() and math.isfinite(measure(sfx)["I"]):
+        s_path, s_gain = ducked(sfx, sfx_db, SFX_DUCK_DB, 0.03, 0.15, "sfx_ducked.wav")
+        inputs += ["-i", s_path]
+        mix_in += "[2:a]"
+        n = 3
+    premix = stage / "premix.wav"
+    run(["ffmpeg", "-y", "-v", "error", *inputs, "-filter_complex",
+         f"{mix_in}amix=inputs={n}:normalize=0:duration=first[a]", "-map", "[a]", "-c:a", "pcm_s24le", premix])
+    norm = _finish(premix, stage, out, LOUD_I_V3)
+    final = measure(out)
+    return {"voice_lufs": lv["I"], "voice_chain": VOICE_CHAIN, "music_gain_db": round(m_gain, 2),
+            "music_open_lu": open_lu, "music_ducked_lu": open_lu - duck_db,
+            "sfx_gain_db": None if s_gain is None else round(s_gain, 2),
+            "loudnorm_type": norm.get("normalization_type"), "final": final, "target": LOUD_I_V3}
 
 
 def loudnorm(src: Path, dst: Path, i: float = LOUD_I, tp: float = LOUD_TP, lra: float = LOUD_LRA) -> dict:

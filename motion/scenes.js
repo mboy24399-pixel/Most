@@ -19,7 +19,7 @@ class SceneCtx {
     if (this.rec && kind) this.rec.push({ t: this.beat.span[0] + Math.max(0, t0 - this.off), kind, len });
     return ease(this.p(t0, dur));
   }
-  mark(t0, kind, len = 0) { if (this.rec) this.rec.push({ t: this.beat.span[0] + Math.max(0, t0 - this.off), kind, len }); }
+  mark(t0, kind, len = 0) { if (this.rec && kind) this.rec.push({ t: this.beat.span[0] + Math.max(0, t0 - this.off), kind, len }); }
   /* time (scene-local) when `word` is spoken in this beat, else the fallback */
   cue(word, fb, need = 0.85) {
     if (!word) return fb;

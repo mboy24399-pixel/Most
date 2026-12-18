@@ -67,7 +67,8 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           MOTION_WORKERS: "2"
-        run: .venv/bin/python -m shorts brain-demo --slot "${{ inputs.slot || '1' }}" --telegram
+          SLOT: ${{ inputs.slot || '1' }}
+        run: .venv/bin/python -m shorts brain-demo --slot "$SLOT" --telegram
 
       - name: Test video and sheet (download them from this run's Artifacts)
         if: always()
