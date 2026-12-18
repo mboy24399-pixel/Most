@@ -286,21 +286,154 @@ def _schema(cards: list) -> dict:
         "title": S,
         "series": S,
         "voice": {"type": "string", "enum": [BRAND_VOICE]},
+        "example": S,
+        "loop": _obj({"question": S, "payoff_beat": I}),
         "beats": _arr(_obj({"say": S, "card": {"anyOf": cards}, "broll": S})),
         "post": _obj({"title": S, "description": S, "hashtags": _arr(S), "fact_notes": _arr(S)}),
     })
 
 
 SCHEMA_V2 = _schema(CARD_SCHEMAS_V2)   # the smaller schema, for a model that rejects the full one
-SCHEMA = _obj({
-    "title": S,
-    "series": S,
-    "voice": {"type": "string", "enum": [BRAND_VOICE]},
-    "beats": _arr(_obj({"say": S, "card": {"anyOf": CARD_SCHEMAS}, "broll": S})),
-    "post": _obj({"title": S, "description": S, "hashtags": _arr(S), "fact_notes": _arr(S)}),
-})
+SCHEMA = _schema(CARD_SCHEMAS)
 
 SYSTEM = """You write scripts for original 25-35 second vertical explainer videos (faceless: animated \
+text cards, AI voiceover, word-by-word captions). You return one JSON object that matches the schema.
+
+Script rules
+- 6 to 8 beats, one idea each and at most 15 spoken words per beat, so the picture changes every few
+  seconds. 70 to 85 spoken words in total (about 30 seconds). Short sentences, spoken style.
+- Beat 1 is the hook. It must land in the first two seconds, so keep it to 10 words (11 at most) and make
+  it specific and surprising: a concrete fact, a popular belief that turns out to be wrong, or an everyday
+  moment the viewer knows. Never open with a greeting, the topic's name, "In this video", or a broad
+  question such as "Why do AI chatbots lie?". When the request gives a chosen hook, beat 1 says it.
+- Beat 2 starts paying the hook off straight away with the first real piece of the answer.
+- Open loop: the hook makes the viewer want one answer. Write that question in loop.question, answer it
+  in a middle beat and give that beat's number in loop.payoff_beat (never beat 1 or the last beat).
+- Pattern interrupts: about every second beat after the hook (at least two of them) uses a scene that
+  breaks the rhythm: quiz, device3d, globe3d, map, route, whiteboard, scribble, collapse, dominoes,
+  pile, warp, swarm, text3d, bars3d, reveal or alert.
+- Build the explanation around one concrete example the viewer can picture (a real situation, a real kind
+  of app or device) and name it in "example". Cards show that example; never placeholder labels such as
+  "Word A" or "Item 1".
+- Use plain words a 14-year-old knows; explain a technical term in the same sentence or leave it out.
+- No engagement bait ("watch till the end", "comment below", "follow for part two").
+- Keep the pull going: end each beat on something the next beat pays off (a small question, a twist, a
+  number about to be explained), so there is never a slow moment.
+- The last beat is the takeaway: one concrete thing the viewer can do or remember, and it calls back to
+  the hook by reusing its key word, so the end loops into the start.
+- Every claim must be well established and checkable. No medical, legal or financial advice; no
+  invented statistics. If you are not sure of a number, leave it out. In post.fact_notes give one line
+  per number or claim used, with the arithmetic or its source (an organisation or document a checker can
+  find, e.g. "FTC consumer alert on gift card scams"), for a human checker. Every number on screen needs
+  a note that repeats that number.
+- Write in your own words. Do not quote or closely paraphrase any article, book or video. A named
+  person's published idea may be mentioned with attribution (e.g. "David Allen's two-minute rule").
+- Markup inside "say": write [display|spoken] when a number or symbol should be shown one way and read
+  another, e.g. [72|seventy two], [24%|twenty four percent], [$10K|ten thousand dollars]. Otherwise write
+  numbers as words. Mark at most one word per beat as *emphasis*. No other markup, no emoji.
+
+Card rules (one card per beat; it shows that beat's idea)
+- Use at least four different card types and no type more than twice. Beat 1 is a title, stat, ring or
+  kinetic card whose words state the hook, so it reads in the first second even with the sound off.
+- Pick the card that shows the idea: chat for chatbots, lock for encryption and passwords, flow for data
+  moving between devices, chip for hardware, globe for the internet or GPS, phone for apps, messages and
+  scams, code for files and commands, neural for how AI learns, reveal for images and pixels, icons for
+  2-4 tips or parts. The richer scenes are even better when they fit: device3d (a real 3D device),
+  globe3d / map / route for places, whiteboard / scribble for explaining, collapse / dominoes / pile for
+  cause and effect or quantity, race / line / donut / scale / bars3d for real numbers, terminal / diff /
+  sort / network / hardware / search / mockui / meter for how tech works, quiz for myth vs fact,
+  swarm / warp / text3d / typo for a punchy word. Use two or three of these per script.
+- On-screen text is short: headline lines of 1-3 words (use \\n between lines, max 3 lines), values of
+  8 characters max ("72%", "~3 YRS"), list items and compare rows of 2-5 words, 2-4 items per list,
+  2-3 pairs, 2-4 bars, 3-7 equation parts.
+- Empty string / empty list / false mean "not used". "cue" fields hold ONE word from that beat's spoken
+  text; the element appears when that word is spoken. Leave cues empty when unsure.
+- title: kicker (small label), headline, sub (one short line), strike (a myth to cross out).
+- stat / alert: big value with label and sub; alert is for warnings.
+- list: numbered items, strike=true crosses an item out; footer is a short punchline.
+- pairs: "from" (crossed out) becomes "to".
+- compare: two columns with rows marked good/bad; winner is "left", "right" or "".
+- bars: numeric values on one scale; "display" is the text shown on the bar ("9 yrs").
+- equation: parts such as "72", "÷", "RATE", "=", "YEARS"; label is a small caption under a part.
+- ring: a progress ring with a value inside; sweep is 0-1.
+- grid: cols x rows squares (max 40) with "fill" of them highlighted; label under it.
+- timeline: equation parts on top, then a line from left {label, value} to right {label, value}.
+- chat: an AI chat window: user (the question, under 70 characters), ai (the reply, under 120 characters),
+  verdict (a 1-3 word stamp such as "MADE UP"), good (true when the reply is right).
+- lock: plain (under 16 characters) scrambles into cipher (random-looking, similar length) as a padlock
+  closes; label and sub. unlock=true shows the opposite: a password being cracked as the lock springs open.
+- flow: 2-4 steps, each an icon and a 1-2 word label, joined by arrows; packet (1-2 words) travels along.
+- icons: 2-4 big icons with 1-3 word labels; footer is a short punchline.
+- code: a terminal: 2-5 short lines (under 36 characters) typed out: commands, file sizes, tiny code.
+- neural: a neural network firing; input and output are 1-2 word labels.
+- globe: a 3D globe with satellites and data arcs; label and sub.
+- chip: a glowing processor; core is 2-5 characters ("CPU", "GPU", "AI", "RAM"); label and sub.
+- phone: a phone with 1-3 messages popping out ("Bank: your code is 4821"); label below; icon on them.
+- wave: an animated sound or radio wave; label and sub.
+- kinetic: 3-8 words of big kinetic typography; accent is one of those words to highlight.
+- reveal: a word of up to 8 letters forms out of random pixels, like an AI image appearing from noise.
+- device3d: a real 3D device turning: device is phone, laptop, chip, server or satellite; screen is
+  0-8 characters shown on it ("SCAM?", "AI", "CPU"); label is the heading, sub a short line.
+- globe3d: a 3D Earth turns to 1-3 places (city or country names in English) with pins; arcs=true
+  draws flight arcs between them; label heading, sub short line.
+- bars3d: 2-5 glossy 3D columns of real values; display is the text on top ("7x", "2.1B").
+- text3d: one word of up to 10 letters as a solid 3D block the camera swings around; sub a short line.
+- collapse: a tower of 3-6 blocks (1-2 word labels) knocked down when "cue" is spoken; result is the
+  stamp afterwards ("HACKED"). For one weak point bringing everything down.
+- pile: up to 40 items (icon) pour into a jar while display counts up ("500 hours"); label below.
+- dominoes: 3-6 dominoes with 1-2 word labels fall in a chain starting on "cue"; result is the takeaway.
+- swarm: hundreds of particles fly together into a word of up to 10 letters; sub a short line.
+- warp: hyperspace streaks; a word of up to 10 letters flies out on "cue". For speed.
+- whiteboard: a pale board; 1-3 doodles (icon) drawn with a marker, each with a 1-3 word handwritten
+  label; arrows=true joins them with hand-drawn arrows; title is written on top.
+- scribble: a statement (under 40 characters) with one word (mark) circled by a marker and a
+  handwritten note (under 24 characters) pointing at it. Great for correcting a myth.
+- map: a globe turns and zooms to a region; countries are ISO codes ("USA", "TWN") or English names
+  that light up; places are cities that get pins; label is a short footer.
+- route: an arc flies between two cities (from, to); mode plane or packet; label is the time or
+  distance ("~0.1 s").
+- race: a bar-chart race over 2-4 periods ("2015", "2020", "2025"); 3-5 items, each with one value per
+  period; unit is shown after values ("B" for billions). Only real, checkable numbers.
+- line: a line grows over 3-8 points (x label, y number) and lands on display; label is the source or
+  unit. Only real, checkable numbers.
+- donut: 2-4 slices (label, value) of one whole; center is the big text inside ("100%", "1 IN 3").
+- scale: 2-4 things side by side by real size (value), the camera pulling back for each bigger one;
+  display is the shown size ("1 KB", "1 GB"). Great for "how big is it".
+- terminal: 2-6 lines; lines starting "$ " are typed commands, the others are output (under 40
+  characters each).
+- diff: code before and after: 1-3 removed lines struck out, 1-3 added lines typed (under 36
+  characters); note is a short takeaway.
+- sort: bars sorting themselves with rising tones; title (e.g. "Bubble sort") and label for the counter.
+- network: a packet hops through 2-4 routers (hops) from one device (icon, label) to another.
+- hardware: 2-4 parts (icon, label, value like "3 GB/s") with data flowing between them; the slowest
+  lights up red on "cue"; note is the takeaway.
+- mockui: a generic phone settings screen; a pointer taps 1-4 steps (short labels) and their switches
+  turn on; result is a short confirmation ("PROTECTED"). Never a real app's name or look.
+- search: a search bar types the query; 2-4 results appear (under 38 characters); flag is the index of
+  the result marked with label ("AD", "FAKE"), or -1.
+- meter: a gauge swings to value (0 to 1) across 2-3 zones ("weak", "okay", "strong"); display is the
+  word or number shown.
+- quiz: a question (under 70 characters), two options, answer 0 or 1, a countdown, then the reveal;
+  verdict is the stamp ("MYTH", "FACT"). A pattern interrupt mid-video.
+- typo: 2-9 words of kinetic typography, each word arriving its own way as it is spoken; accent is the
+  key word.
+- Icon names: phone, laptop, screen, wifi, lock, unlock, key, chip, cloud, battery, globe, satellite,
+  brain, robot, camera, image, mic, shield, warning, search, chat, code, database, server, user, users,
+  eye, bolt, clock, check, cross, star, gear, signal, bluetooth, pin, file, zip, mail, bug, speaker,
+  link, fingerprint, sparkle, download, upload, bulb, memory, disk, play, headphones, sun, moon, heart,
+  hash, trash, router, lightning, ai, target, layers.
+
+Footage: "broll" is optional real stock video behind a beat. For beat 1 and at most one other beat, give
+2-4 plain words for a shot that fits (people, hands, devices, places, e.g. "person scrolling phone at
+night"); never a brand, a logo, a famous person or on-screen text. Use "" for the other beats.
+
+Post: title under 70 characters; description of 2-3 sentences that adds value (no clickbait);
+4-6 lowercase hashtags including #shorts. The series is a 1-3 word channel segment name."""
+
+
+# --------------------------------------------------------------------------- validation
+# The writer prompt before the content brain: used for rows without a series (and the before/after test).
+LEGACY_SYSTEM = """You write scripts for original 25-35 second vertical explainer videos (faceless: animated \
 text cards, AI voiceover, word-by-word captions). You return one JSON object that matches the schema.
 
 Script rules
@@ -426,18 +559,18 @@ Post: title under 70 characters; description of 2-3 sentences that adds value (n
 4-6 lowercase hashtags including #shorts. The series is a 1-3 word channel segment name."""
 
 
-# --------------------------------------------------------------------------- validation
 def _clean(card: dict) -> dict:
     """Drop the schema's "unused" placeholders so cards get their defaults."""
     out: dict = {}
+    nl = lambda x: x.replace("\\n", "\n") if isinstance(x, str) else x  # noqa: E731 - a double-escaped line break
     for k, v in card.items():
         if v in ("", [], None) or (k == "winner" and not v):
             continue
         if isinstance(v, dict):
             v = _clean(v)
         elif isinstance(v, list):
-            v = [_clean(x) if isinstance(x, dict) else x for x in v]
-        out[k] = v
+            v = [_clean(x) if isinstance(x, dict) else nl(x) for x in v]
+        out[k] = nl(v)
     return out
 
 
@@ -640,16 +773,24 @@ def build_spec(row: dict, data: dict, preset: str, by: str = CLAUDE_MODEL) -> tu
              for b in data["beats"]]
     voice = BRAND_VOICE                    # the writer's own pick is ignored: one narrator for the page
     post = data["post"]
+    series = str(row.get("series") or data.get("series") or "Explained")
     spec = {
-        "slug": row["slug"], "title": data["title"], "series": data.get("series") or "Explained",
+        "slug": row["slug"], "title": data["title"], "series": series,
         "voice": {"engine": "kokoro", "name": voice, "speed": VOICE_SPEED,
                   "lang": "en-gb" if voice.startswith("b") else "en-us"},
-        "beats": beats, "style": style_for(preset, data.get("series") or ""),
+        "beats": beats, "style": style_for(preset, series),
         "post": {"title": post["title"], "description": post["description"],
                  "hashtags": post.get("hashtags") or ["#shorts"], "sources": post.get("fact_notes") or []},
-        "generated": {"by": by, "at": time.strftime("%Y-%m-%d %H:%M:%S"), "preset": series_preset(data.get("series") or "") or preset,
+        "generated": {"by": by, "at": time.strftime("%Y-%m-%d %H:%M:%S"), "preset": series_preset(series) or preset,
                       "review": "required"},
     }
+    brain_on = bool(row.get("series"))       # rows from the content brain carry a series
+    if brain_on:
+        hook = row.get("_hook") or {}
+        spec["generated"]["brain"] = {
+            "series": series, "topic_score": row.get("score", ""), "source": row.get("source", ""),
+            "hook": hook.get("hook") or "", "hook_score": hook.get("score"), "hooks": hook.get("hooks", []),
+            "loop": data.get("loop") or {}, "example": str(data.get("example") or "")}
     problems = validate(spec)
     types = [b["card"].get("type") for b in beats]
     if types and max(types.count(x) for x in set(types)) > 2:
@@ -660,6 +801,12 @@ def build_spec(row: dict, data: dict, preset: str, by: str = CLAUDE_MODEL) -> tu
         except (ValueError, TypeError) as e:
             problems.append(f"beat {i + 1}: {e}")
     per_beat = [] if problems else [sum(len(t.spoken) for t in parse_say(b["say"], i)) for i, b in enumerate(beats)]
+    if brain_on:                             # retention pass: pacing, open loop, interrupts, callback, plain words
+        from . import brain
+        soft = brain.retention_problems(beats, data, (row.get("_hook") or {}).get("hook"))
+        spec["generated"]["brain"]["retention_misses"] = soft
+        problems += soft
+        problems += brain.number_problems(beats, post.get("fact_notes") or [])     # a fact rule: always hard
     for i, n in enumerate(per_beat):
         if n > 22:
             problems.append(f"beat {i + 1} has {n} spoken words; split it so no beat is longer than 15")
@@ -728,11 +875,19 @@ def _recent_titles(limit: int = 150) -> list[str]:
 
 
 def _prompt(row: dict) -> str:
-    notes = editor_notes(row)
-    return (f"Topic: {row['topic']}\nSlug: {row['slug']}\n"
-            + (f"Notes from the editor: {notes}\n" if notes else "")
-            + f"Existing videos (do not repeat their angle): {'; '.join(_recent_titles()) or 'none'}\n"
-            "Write the video.")
+    notes, series, hook = editor_notes(row), str(row.get("series") or ""), row.get("_hook") or {}
+    lines = [f"Topic: {row['topic']}", f"Slug: {row['slug']}"]
+    if series:
+        from . import brain
+        lines.append(f"Series: {series} - {brain.series_brief(series)} Write \"{series}\" in the series field.")
+    if notes:
+        lines.append(f"Notes from the editor: {notes}")
+    if hook.get("hook"):
+        lines.append(f"Chosen hook (beat 1 says this, lightly edited at most): \"{hook['hook']}\". It makes the viewer "
+                     f"ask: \"{hook.get('question', '')}\". Answer that in a middle beat and call back to the hook at the end.")
+    lines.append(f"Existing videos (do not repeat their angle): {'; '.join(_recent_titles()) or 'none'}")
+    lines.append("Write the video.")
+    return "\n".join(lines) + "\n"
 
 
 def _json_from(text: str) -> dict:
@@ -758,7 +913,7 @@ def _json_from(text: str) -> dict:
 _CLAUDE_SCHEMA = [SCHEMA]
 
 
-def _ask(client, messages: list[dict]):
+def _ask(client, messages: list[dict], system: str | None = None):
     import anthropic
     try:
         return client.beta.messages.create(
@@ -767,14 +922,14 @@ def _ask(client, messages: list[dict]):
             betas=["server-side-fallback-2026-07-01"],
             fallbacks="default",                      # re-run on a fallback model if a request is declined
             output_config={"effort": "high", "format": {"type": "json_schema", "schema": _CLAUDE_SCHEMA[0]}},
-            system=SYSTEM,
+            system=system or SYSTEM,
             messages=messages,
         )
     except anthropic.BadRequestError as e:
         if "schema" in str(e.message).lower() and _CLAUDE_SCHEMA[0] is SCHEMA:
             log.warning("writer: Claude rejected the full card schema; retrying with the classic cards only")
             _CLAUDE_SCHEMA[0] = SCHEMA_V2
-            return _ask(client, messages)
+            return _ask(client, messages, system)
         raise RuntimeError(f"Claude API rejected the request: {e.message}") from e
     except anthropic.AuthenticationError as e:
         raise RuntimeError("Claude API: invalid credentials") from e
@@ -794,7 +949,7 @@ def _write_spec_claude(row: dict, attempts: int = 3) -> Path | None:
     preset = pick_preset(str(row.get("id", "0")))
     messages: list[dict] = [{"role": "user", "content": _prompt(row)}]
     for attempt in range(1, attempts + 1):
-        resp = _ask(client, messages)
+        resp = _ask(client, messages, SYSTEM if row.get("series") else LEGACY_SYSTEM)
         log.info(f"writer: {row['slug']} attempt {attempt}: stop={resp.stop_reason} "
                  f"tokens in/out={resp.usage.input_tokens}/{resp.usage.output_tokens} request={resp._request_id}")
         if resp.stop_reason == "refusal":
@@ -811,6 +966,7 @@ def _write_spec_claude(row: dict, attempts: int = 3) -> Path | None:
             spec, problems = build_spec(row, data, preset)
         except (json.JSONDecodeError, KeyError, TypeError, ValueError) as e:
             problems, spec = [f"unusable output: {e}"], None
+        problems = _keep_last(row, spec, problems, attempt, attempts)
         if not problems and spec is not None:
             problems = _checked(spec)
         if not problems and spec is not None:
@@ -1002,12 +1158,14 @@ def _gemini_generate(system: str, contents: list[dict], temperature: float = 0.9
 
 def _write_spec_gemini(row: dict, attempts: int = 3) -> Path | None:
     with _budget(WRITER_BUDGET_S):
+        if row.get("series") and "_hook" not in row:
+            row["_hook"] = hook_lab(row, row["series"])
         return _write_spec_gemini_inner(row, attempts)
 
 
 def _write_spec_gemini_inner(row: dict, attempts: int = 3) -> Path | None:
     preset = pick_preset(str(row.get("id", "0")))
-    system = (SYSTEM + "\n\nReturn ONLY one JSON object, no markdown, that matches this JSON Schema exactly "
+    system = ((SYSTEM if row.get("series") else LEGACY_SYSTEM) + "\n\nReturn ONLY one JSON object, no markdown, that matches this JSON Schema exactly "
               "(every listed field is required; use \"\", [] or false for fields you do not use):\n"
               + json.dumps(SCHEMA, ensure_ascii=False, separators=(",", ":")))
     contents: list[dict] = [{"role": "user", "parts": [{"text": _prompt(row)}]}]
@@ -1026,6 +1184,7 @@ def _write_spec_gemini_inner(row: dict, attempts: int = 3) -> Path | None:
             problems, spec = [f"unusable output ({type(e).__name__}: {e})"], None
         if finish == "RECITATION":
             problems.append("the reply was too close to existing text: write everything in your own words")
+        problems = _keep_last(row, spec, problems, attempt, attempts)
         if not problems and spec is not None:
             problems = _checked(spec)
         if not problems and spec is not None:
@@ -1042,15 +1201,103 @@ def _write_spec_gemini_inner(row: dict, attempts: int = 3) -> Path | None:
     return None
 
 
+# --------------------------------------------------------------------------- hook lab
+HOOK_SYSTEM = """You write hooks for original 25-35 second faceless explainer reels (animated scenes, AI \
+voiceover) about AI and everyday tech, for a general English-speaking audience scrolling Facebook Reels.
+The hook is the first line: it decides whether people keep watching.
+Return one JSON object: {"hooks": [{"text": "...", "visual": "...", "question": "..."}]} with exactly 5
+hooks, each from a different angle: (1) a surprising, checkable number; (2) a belief many people hold
+that is wrong; (3) an everyday moment the viewer knows; (4) a bold claim that is fully true; (5) what
+really happens when the viewer does something ordinary.
+Each text: at most 11 words (aim for 6-10), concrete and specific, spoken style; no greeting, no "In this
+video", no topic name used as a label, no broad "Why..." question, no engagement bait, nothing that is
+false or exaggerated for everyday users. visual: what the very first frame shows (a few words).
+question: the one question the hook makes the viewer want answered."""
+
+JUDGE_SYSTEM = """You judge hooks for short explainer reels about AI and everyday tech. For each numbered \
+hook give integers 0-10:
+- specific: concrete and precise, not vague;
+- surprising: would make a typical person stop scrolling;
+- visual: easy to show on screen in the very first frame;
+- true: 10 when it is completely true for what everyday users experience; 0 when it is false,
+  misleading or exaggerated (absolute words like never, always, only, all must really hold).
+Return one JSON object: {"scores": [{"i": 1, "specific": 0, "surprising": 0, "visual": 0, "true": 0,
+"note": "one short reason"}]}"""
+
+_NUMBER_WORD = re.compile(r"\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|forty|fifty|"
+                          r"hundred|thousand|million|billion|trillion|half|double|twice)\b", re.I)
+_BAD_OPEN = re.compile(r"(?i)^(hi|hey|hello|welcome|in this video|today we|let's talk|did you know)\b")
+
+
+def _hook_rules(text: str) -> list[str]:
+    bad = []
+    if len(text.split()) > 11:
+        bad.append("over 11 words")
+    if _BAD_OPEN.match(text):
+        bad.append("weak opening")
+    if re.match(r"(?i)^why\b", text) and text.rstrip().endswith("?"):
+        bad.append("broad why-question")
+    if re.search(r"(?i)watch (till|to) the end|comment|follow for|like and", text):
+        bad.append("engagement bait")
+    return bad
+
+
+def hook_lab(row: dict, series: str = "") -> dict | None:
+    """Five hooks for the topic, judged by a second, low-temperature call; the best true one wins.
+    Returns {"hook", "question", "visual", "score", "hooks": [...]} (hook None when none passes), or None
+    when the lab could not run (the script writer then writes its own hook)."""
+    if os.environ.get("HOOK_LAB", "on").strip().lower() in ("0", "off", "no", "false"):
+        return None
+    try:
+        data = _ask_json(HOOK_SYSTEM, f"Topic: {row['topic']}\nSeries: {series or 'explainer'}\n"
+                         f"Angle: {editor_notes(row) or '(none)'}", temperature=1.0)
+    except Exception as e:  # noqa: BLE001 - the script writer can still write its own hook
+        log.warning(f"writer: hook lab could not run ({e})")
+        return None
+    hooks = [h for h in data.get("hooks", []) or [] if isinstance(h, dict) and str(h.get("text", "")).strip()][:5]
+    if not hooks:
+        return None
+    listing = "\n".join(f"{i + 1}. {' '.join(str(h['text']).split())}" for i, h in enumerate(hooks))
+    try:
+        judged = _ask_json(JUDGE_SYSTEM, f"Topic: {row['topic']}\nHooks:\n{listing}", temperature=0.2)
+        by_i = {int(x["i"]): x for x in judged.get("scores", []) or [] if isinstance(x, dict) and str(x.get("i", "")).isdigit()}
+    except Exception as e:  # noqa: BLE001 - unjudged hooks are ranked by the local rules only
+        log.warning(f"writer: hook judge could not run ({e}); ranking hooks by the local rules")
+        by_i = {}
+    out = []
+    for i, h in enumerate(hooks):
+        text = " ".join(str(h["text"]).split()).strip('"')
+        sc = by_i.get(i + 1, {})
+        g = lambda k: max(0, min(10, int(float(sc.get(k, 5) or 0))))  # noqa: E731
+        rules = _hook_rules(text)
+        true_ok = g("true") >= 8 if sc else True
+        total = g("specific") + g("surprising") + g("visual") + (1 if re.search(r"\d", text) or _NUMBER_WORD.search(text) else 0)
+        out.append({"text": text, "visual": str(h.get("visual", ""))[:80], "question": str(h.get("question", ""))[:160],
+                    "scores": {k: g(k) for k in ("specific", "surprising", "visual", "true")} if sc else {},
+                    "total": total, "ok": not rules and true_ok,
+                    "why": "; ".join(rules + ([] if true_ok else ["judged not fully true"]) + ([str(sc.get("note", ""))[:100]] if sc.get("note") else []))})
+    best = max((h for h in out if h["ok"]), key=lambda h: h["total"], default=None)
+    log.info(f"writer: {row.get('slug')}: hooks " + " | ".join(f"{h['total']}{'' if h['ok'] else 'x'} {h['text']}" for h in out))
+    if best is None:
+        return {"hook": None, "question": "", "visual": "", "score": None, "hooks": out}
+    return {"hook": best["text"], "question": best["question"], "visual": best["visual"], "score": best["total"], "hooks": out}
+
+
 # --------------------------------------------------------------------------- entry points
 def write_spec(row: dict, attempts: int = 3) -> Path | None:
     """Generate, validate and save specs/<slug>.json for a row; None if it never validates.
+    Rows with a series (from the content brain) get the hook lab first and the retention pass.
 
     Raises RuntimeError when the provider itself fails (bad key, quota used up, network)."""
+    from . import brain
+    if row.get("series") and not brain.enabled():   # BRAIN=off: the old writer, exactly as before Phase 2
+        row = {k: v for k, v in row.items() if k not in ("series", "_hook")}
     name, why = provider()
     if name == "gemini":
         return _write_spec_gemini(row, attempts)
     if name == "claude":
+        if row.get("series") and "_hook" not in row:
+            row["_hook"] = hook_lab(row, row["series"])
         return _write_spec_claude(row, attempts)
     raise RuntimeError(f"no script writer ({why})")
 
@@ -1084,6 +1331,8 @@ exactly, all, nobody): they must hold for what everyday users experience, not ju
 sense ("GPS uses zero data" is misleading when map apps use data). Flag popular origin stories and "facts"
 that are myths. Do not flag style, wording, harmless simplification or widely taught explanations.
 For each problem say what is wrong and give the correct version.
+If an open question is given, check that the named beat really answers it; if not, report "open loop not
+paid off: ..." and say what the answer should be.
 Return one JSON object: {"ok": true or false, "problems": ["...", ...]} (problems empty when ok)."""
 
 
@@ -1096,9 +1345,10 @@ def _screen_text(card: object) -> object:
     return card
 
 
-def fact_check(spec: dict) -> list[str] | None:
+def fact_check(spec: dict, second: bool = False) -> list[str] | None:
     """Problems found by an independent fact-check pass; [] when it passes, None when the check
-    could not run (FACT_CHECK=0, or the provider failed) - a failed check never blocks a script."""
+    could not run (FACT_CHECK=0, or the provider failed) - a failed check never blocks a script.
+    second=True is the content brain's second pass, aimed at what a first pass most often misses."""
     if os.environ.get("FACT_CHECK", "1").strip().lower() in ("0", "false", "no", "off"):
         return None
     lines = []
@@ -1107,6 +1357,14 @@ def fact_check(spec: dict) -> list[str] | None:
                   f"Beat {i} on screen ({b['card'].get('type')}): {json.dumps(_screen_text(b['card']), ensure_ascii=False)}"]
     lines += [f"Post description: {spec['post'].get('description', '')}",
               "Fact notes: " + " | ".join(spec["post"].get("sources", []))]
+    loop = ((spec.get("generated") or {}).get("brain") or {}).get("loop") or {}
+    if loop.get("question") and isinstance(loop.get("payoff_beat"), int):
+        lines.append(f"Open question from the hook: \"{loop['question']}\" - answered in beat {loop['payoff_beat']}.")
+    if second:
+        lines.append("Second pass: an earlier check passed this script. Look again only at what is most often "
+                     "missed: recompute every number and comparison, test every absolute word (never, always, "
+                     "only, all, zero) against what everyday users experience, and check that each fact note "
+                     "really supports the line it belongs to. Ignore style.")
     try:
         data = _ask_json(CHECK_SYSTEM, "\n".join(lines), temperature=0.2)
     except Exception as e:  # noqa: BLE001 - the check is a safety net, not a gate on the provider
@@ -1115,10 +1373,30 @@ def fact_check(spec: dict) -> list[str] | None:
     return [" ".join(str(p).split()) for p in data.get("problems", []) or [] if str(p).strip()]
 
 
+def _soft_only(spec: dict | None, problems: list[str]) -> bool:
+    """True when every problem left is a retention target, not a hard rule (cards, facts, length): on the
+    last attempt such a draft is kept rather than losing the video, and the misses stay on record."""
+    misses = (((spec or {}).get("generated") or {}).get("brain") or {}).get("retention_misses")
+    return bool(problems) and misses is not None and all(p in misses for p in problems)
+
+
+def _keep_last(row: dict, spec: dict | None, problems: list[str], attempt: int, attempts: int) -> list[str]:
+    if attempt == attempts and spec is not None and _soft_only(spec, problems):
+        log.warning(f"writer: {row['slug']}: keeping the last draft; retention targets missed: {'; '.join(problems)[:300]}")
+        return []
+    return problems
+
+
 def _checked(spec: dict) -> list[str]:
     """Run the fact check, record its outcome in the spec and return problems for the writer to fix."""
     issues = fact_check(spec)
+    passes = 0 if issues is None else 1
+    if issues == [] and (spec.get("generated") or {}).get("brain"):     # content brain: a second pass
+        again = fact_check(spec, second=True)
+        if again is not None:
+            issues, passes = again, 2
     spec["generated"]["fact_check"] = "skipped" if issues is None else ("passed" if not issues else "failed")
+    spec["generated"]["fact_check_passes"] = passes
     if issues:
         log.warning(f"writer: {spec['slug']}: fact check found {len(issues)} problem(s): {'; '.join(issues)[:300]}")
     return [f"fact check: {p}" for p in issues or []]
@@ -1148,12 +1426,23 @@ DEFAULT_THEMES = ("how AI works (language models like chatbots, image and voice 
                   "(chips, memory, the cloud, algorithms, compression); surprising tech history")
 
 
-def suggest_topics(existing: list[str], n: int) -> list[dict]:
-    """New topics not already in the queue, as [{"topic": ..., "angle": ...}] (at most n)."""
+def suggest_topics(existing: list[str], n: int, series: list[str] | None = None) -> list[dict]:
+    """New topics not already in the queue, as [{"topic": ..., "angle": ..., "series": ...}] (at most n).
+    With `series`, each topic is written for one of those series (named in its "series" field)."""
     themes = os.environ.get("TOPIC_THEMES", "").strip() or DEFAULT_THEMES
-    prompt = (f"Suggest {n} new topics. Spread them across these themes: {themes}.\n"
-              "Do not repeat or closely overlap any of these existing topics:\n- "
-              + "\n- ".join(existing[-200:] or ["(none yet)"]))
+    if series:
+        from . import brain
+        fmt = "; ".join(f"\"{s}\": {brain.series_brief(s)}" for s in series)
+        prompt = (f"Suggest {n} new topics, spread evenly over these series: {fmt}. Add a \"series\" field to each "
+                  f"topic with the series' exact name. Stay inside these themes: {themes}.\n")
+        if brain.NEWS in series:
+            prompt += (f"For \"{brain.NEWS}\", pick the idea behind a kind of AI story that keeps coming up in the "
+                       "news (for example AI agents, voice cloning scams, chatbot memory), explained so it stays "
+                       "true for months; never one specific news event.\n")
+    else:
+        prompt = f"Suggest {n} new topics. Spread them across these themes: {themes}.\n"
+    prompt += ("Do not repeat or closely overlap any of these existing topics:\n- "
+               + "\n- ".join(existing[-200:] or ["(none yet)"]))
     data = _ask_json(TOPIC_SYSTEM, prompt, temperature=1.1)
     seen = {t.strip().lower() for t in existing}
     out: list[dict] = []
@@ -1163,7 +1452,8 @@ def suggest_topics(existing: list[str], n: int) -> list[dict]:
         topic = " ".join(str(item.get("topic", "")).split())[:90].strip()
         if topic and topic.lower() not in seen:
             seen.add(topic.lower())
-            out.append({"topic": topic, "angle": " ".join(str(item.get("angle", "")).split())[:300]})
+            out.append({"topic": topic, "angle": " ".join(str(item.get("angle", "")).split())[:300],
+                        "series": str(item.get("series", "")).strip()})
     return out[:n]
 
 

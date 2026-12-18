@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import sys
@@ -45,11 +46,19 @@ def _env_int(name: str, default: int) -> int:
 
 
 def _refill_topics(rows: list[dict]) -> int:
-    """Keep the queue stocked: when fewer than TOPIC_BUFFER rows are waiting, ask the script writer
-    for TOPIC_BATCH new topics and append them to topics.csv. AUTO_TOPICS=0 turns this off."""
+    """Keep the queue stocked through the content brain: scored topics for every series (evergreen bank,
+    trending stories, the writer's suggestions). AUTO_TOPICS=0 turns this off; BRAIN=off uses the older
+    refill (TOPIC_BATCH unscored topics when fewer than TOPIC_BUFFER are waiting)."""
     if os.environ.get("AUTO_TOPICS", "1").strip().lower() in ("0", "false", "no", "off"):
         return 0
-    from . import writer
+    from . import brain, writer
+    if brain.enabled():
+        try:
+            added = brain.refill(rows)
+            queue.save(rows)
+            return added
+        except Exception as e:  # noqa: BLE001 - a failed refill must not stop the batch
+            log.warning(f"topics: content brain refill failed ({type(e).__name__}: {e}); trying the plain refill")
     if not writer.available()[0]:
         return 0
     buffer = _env_int("TOPIC_BUFFER", 6)
@@ -66,6 +75,19 @@ def _refill_topics(rows: list[dict]) -> int:
         queue.save(rows)
     log.info(f"topics: {waiting} waiting, {added} new topic(s) added to topics.csv")
     return added
+
+
+def _stamp_slot(spec: Path, date: str, slot: int, row: dict) -> None:
+    """Record the video's slot, series and suggested posting time in its spec (caption file, Telegram)."""
+    from . import brain
+    try:
+        data = json.loads(spec.read_text(encoding="utf-8"))
+        series = data.get("series") if data.get("series") in brain.SERIES else row.get("series") or brain.series_for(date, slot)
+        data.setdefault("generated", {})["slot"] = {"date": str(date), "slot": slot, "series": series,
+                                                    "post_time": brain.post_time(date, slot)}
+        spec.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    except Exception as e:  # noqa: BLE001 - the posting time is a nice-to-have, never a reason to stop
+        log.warning(f"could not stamp the posting slot into {spec.name}: {e}")
 
 
 def _writer_fails(notes: str) -> int:
@@ -144,15 +166,19 @@ def cmd_batch(args: argparse.Namespace) -> int:
                 queue.mark(row, status="done", drive=up["paths"][0])
                 queue.save(rows)
 
-    # 2) produce the next N producible rows
+    # 2) produce the next N videos: each slot of the day gets the calendar's series, best topic first
+    from . import brain
     made = 0
     writer_down = False                  # the provider failed (key, quota, network): stop asking it this run
     content_fails = 0                    # topics the writer could not script this run
-    for row in rows:
-        if made >= args.count:
+    done_today = brain.delivered_today(date)
+    tried: list[dict] = []
+    while made < args.count:
+        slot = done_today + made + 1
+        row = brain.pick(rows, date, slot, args.retry_failed, exclude=tried)
+        if row is None:
             break
-        if row not in queue.pending(rows, len(rows), args.retry_failed):
-            continue
+        tried.append(row)
         spec, why = _spec_for(row), ""
         if spec is None:
             if writer_down:
@@ -175,6 +201,7 @@ def cmd_batch(args: argparse.Namespace) -> int:
             queue.save(rows)
             continue
         made += 1
+        _stamp_slot(spec, date, slot, row)
         queue.mark(row, status="pending", spec=str(spec.relative_to(ROOT)), notes="in progress")
         queue.save(rows)
         res = produce(spec, made, date)
@@ -342,11 +369,16 @@ def main(argv: list[str] | None = None) -> int:
     nt.add_argument("--zip", default="", help="zip of the day's files to attach")
     nt.add_argument("--zip-url", default=os.environ.get("ZIP_URL", ""), help="always-current zip link")
     nt.add_argument("--run-url", default=os.environ.get("RUN_URL", ""), help="link to this run's log")
-    md = sub.add_parser("motion-demo", help="make the Motion Engine v2 demo video (and send it to Telegram)")
+    md = sub.add_parser("motion-demo", help="make the Motion Engine v3 demo video (and send it to Telegram)")
     md.add_argument("--preset", default="series", help="look: one of the writer's presets, or 'series' for the demo's series look")
     md.add_argument("--date", help="YYYYMMDD used in the file name (default: today)")
     md.add_argument("--telegram", action="store_true", help="send the result to Telegram if configured")
-    mb = sub.add_parser("motion-bench", help="measure Motion Engine v2 speed on this machine")
+    bd = sub.add_parser("brain-demo", help="content brain TEST: write today's slot topic old way and new way, "
+                                           "make the new video, send video + before/after + report to Telegram")
+    bd.add_argument("--date", help="YYYYMMDD (default: today, India date)")
+    bd.add_argument("--slot", type=int, default=1)
+    bd.add_argument("--telegram", action="store_true")
+    mb = sub.add_parser("motion-bench", help="measure Motion Engine v3 speed on this machine")
     mb.add_argument("--frames", type=int, default=90)
     mb.add_argument("--pages", default="1,2,4")
     args = p.parse_args(argv)
@@ -354,6 +386,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "doctor":
         from .doctor import doctor
         return doctor(install=not args.no_install)
+    if args.cmd == "brain-demo":
+        from . import brain
+        from .brain_demo import run
+        return run(args.date or brain._date(None).strftime("%Y%m%d"), args.slot, args.telegram)
     return {"batch": cmd_batch, "render": cmd_render, "preview": cmd_preview, "status": cmd_status,
             "notify": cmd_notify, "motion-demo": cmd_motion_demo, "motion-bench": cmd_motion_bench}[args.cmd](args)
 

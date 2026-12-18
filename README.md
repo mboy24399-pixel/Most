@@ -115,6 +115,7 @@ A lock file stops two batches running at once.
 | `slug`, `spec` | the spec file for the row (`specs/<slug>.json` is found automatically) |
 | `status` | empty/`pending` -> `rendered` (QA passed, not yet in Drive) -> `done`; also `needs_script`, `failed`, `skipped` (left out on purpose, e.g. off-niche) |
 | `updated`, `output`, `drive`, `notes` | filled in by the pipeline |
+| `series`, `score`, `source` | filled in by the content brain: which series, the topic's score (0-100), and where it came from (`evergreen`, `trending: ...`, `writer`, `queue`) |
 
 Topics can also come from a Google Sheet: publish it to the web as CSV (File > Share > Publish to web) and
 set `TOPICS_SHEET_URL`. New topics are appended to `topics.csv`, which keeps the progress, so the sheet
@@ -128,6 +129,32 @@ the writer as an editor's angle. Rows without a spec are marked `needs_script` a
 run; a topic the writer fails on twice is marked `failed`. If the writer itself is unreachable (bad key,
 quota used up, network), rows are left untouched and retried on the next run. Automatic topics:
 `AUTO_TOPICS=0` turns them off, `TOPIC_BUFFER` (default 6) and `TOPIC_BATCH` (default 9) tune the refill.
+
+## Content brain (series, topics, hooks, retention)
+
+Every day has 3 slots, and `content/calendar.json` says which series each slot gets (Mon-Sun, 21 slots a
+week) and when to post it (8 AM, 12 PM and 8 PM US Eastern; the Telegram checklist and the `.txt` give
+the time in India too, with US daylight saving handled). The five series: **AI Myth vs Fact**, **How It
+Works in 30s**, **Scam Alert**, **Tech You Use Daily** and **AI News Explained**; each has its own look and
+an intro badge in the first 3 seconds.
+
+- **Topics** come from the evergreen bank (`content/evergreen.json`, 12 per series), today's tech stories
+  (Hacker News and Wikipedia's most-read list, filtered to tech, used only for AI News Explained) and the
+  writer's own ideas. Gemini scores each one for curiosity, shareability, visuals, clarity, niche fit and
+  risk; risky ones and repeats of anything already made are dropped. The best ones wait in `topics.csv`.
+- **Hooks**: for each video the writer drafts 5 hooks, a stricter judge scores them (specific,
+  surprising, visual, true), simple rules rule out weak openings (greetings, broad "why" questions, more
+  than 11 words), and the best true hook opens the video.
+- **Retention pass**: every line is 15 words or fewer, the hook opens a question that is answered before
+  the end, at least two rhythm-breaking scenes (quiz, 3D, physics, map...) appear, the last line calls
+  back to the hook, the script names one concrete example, and the wording stays at school grade 9 or
+  below. Every number on screen needs a fact note with a source, and the fact checker reads them twice
+  (draft and final). The engine adds a hard cut or a flash jolt so nothing runs 8 s without a pattern
+  interrupt, and QA fails a video that does.
+- `BRAIN=off` (repository variable) goes back to the plain queue and the old writer; `HOOK_LAB=off`
+  skips the hook contest. `python -m shorts brain-demo --telegram` writes today's slot-1 topic the old
+  way and the new way and sends the new video, a before/after sheet and a report to Telegram (the
+  `brain-check` workflow runs it on every pull request that changes the writer or the brain).
 
 ## Spec format (specs/*.json)
 

@@ -355,6 +355,24 @@ def check_fonts(rep: Report) -> None:
             + (f"; missing {missing}" if missing else ""))
 
 
+def check_brain(rep: Report) -> None:
+    """The content brain's files and clock: a problem here is reported, never fatal (it has fallbacks)."""
+    try:
+        from . import brain
+        cal = brain.calendar()
+        slots = sum(len(v) for v in cal["week"].values())
+        bank = brain.evergreen()
+        per = {s: sum(1 for e in bank if e.get("series") == s) for s in brain.SERIES}
+        pt = brain.post_time(None, 1)
+        ok = slots == 21 and all(per.values())
+        rep.add("content", "brain", ok if ok else None,
+                f"{slots} weekly slots, evergreen {sum(per.values())} topics ({min(per.values())}+ per series), "
+                f"slot 1 today: {brain.series_for(None, 1)} at {pt['ist']} ({pt['et']}); "
+                + ("on" if brain.enabled() else "off (BRAIN=off)"))
+    except Exception as e:  # noqa: BLE001
+        rep.add("content", "brain", None, f"check failed ({type(e).__name__}: {str(e)[:140]}); the batch falls back")
+
+
 def check_rclone(rep: Report) -> None:
     from . import deliver
     ver = run(["rclone", "version"], quiet=True).stdout.decode().splitlines()[0]
@@ -425,6 +443,7 @@ def doctor(install: bool = True) -> int:
                 "importable" if m not in miss else "missing" + ("" if m in REQUIRED_PY else " (optional)"))
 
     check_fonts(rep)
+    check_brain(rep)
     wav = smoke_tts(rep) if not set(REQUIRED_PY) & set(miss) else None
     smoke_whisper(rep, wav)
     smoke_motion(rep)

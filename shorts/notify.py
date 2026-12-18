@@ -120,8 +120,14 @@ def checklist(date: str, items: list[tuple[str, dict]], zip_url: str = "") -> st
              "Post karte waqt Facebook pe AI label ON karo (voice AI ki hai).", "",
              "Fact notes (post se pehle ek nazar):"]
     for i, (name, spec) in enumerate(items, 1):
-        check = spec.get("generated", {}).get("fact_check", "")
+        gen = spec.get("generated", {}) or {}
+        check, slot = gen.get("fact_check", ""), gen.get("slot") or {}
+        if check == "passed" and gen.get("fact_check_passes") == 2:
+            check = "passed, 2 passes"
         lines.append(f"{i}. {spec.get('title') or name}" + (f"  [fact check: {check}]" if check else ""))
+        if slot.get("post_time"):
+            lines.append(f"   🕒 {slot.get('series') or spec.get('series', '')} · post at {slot['post_time']['ist']} "
+                         f"({slot['post_time']['et']})")
         lines += [f"   • {n}" for n in spec.get("post", {}).get("sources", [])[:4]]
     if zip_url:
         lines += ["", f"⬇️ Aaj ki zip (Download folder mein): {zip_url}"]

@@ -127,6 +127,17 @@ async def _open(browser, url: str, tl: dict):
 
 
 # --------------------------------------------------------------------------- timeline
+SERIES_MOTIFS = {"ai myth vs fact": ("MYTH vs FACT", "stamp"), "how it works in 30s": ("HOW IT WORKS", "gear"),
+                 "scam alert": ("SCAM ALERT", "alarm"), "tech you use daily": ("TECH YOU USE DAILY", "phone"),
+                 "ai news explained": ("AI NEWS EXPLAINED", "ticker")}
+
+
+def _series_badge(series: str) -> dict | None:
+    """The intro badge of a signature series (None for videos outside the series)."""
+    m = SERIES_MOTIFS.get(str(series or "").strip().lower())
+    return {"name": m[0], "motif": m[1]} if m else None
+
+
 def build_timeline(spec, timing: dict, tokens: list[dict], spans: list[tuple[float, float]],
                    cues: list[list[tuple[str, float]]], broll: dict | None = None) -> dict:
     style = spec.style
@@ -143,6 +154,7 @@ def build_timeline(spec, timing: dict, tokens: list[dict], spans: list[tuple[flo
         "fps": target_fps()[0], "fpsAuto": target_fps()[1], "look": dict(style.get("look", {})),
         "glTransitions": os.environ.get("MOTION_GL", "on").lower() not in ("0", "off", "no"),
         "looks": os.environ.get("MOTION_LOOKS", "on").lower() not in ("0", "off", "no"),
+        "series": _series_badge(spec.raw.get("series", "")),
         "theme": dict(style.get("theme", {})), "captions": {"tokens": tokens, "style": caps}, "beats": beats,
         "bgStyle": os.environ.get("MOTION_BG") or None, "transition": os.environ.get("MOTION_TRANSITION") or None,
         "progress": bool(caps.get("progress")),
@@ -296,6 +308,7 @@ def render(tl: dict, audio: Path, out: Path, wd: Path, caption_times: list[float
     if errors:
         log.warning(f"  motion engine reported {len(errors)} problem(s): {'; '.join(errors)[:600]}")
     return {"frames": n, "fps": plan["fps"], "estimate_s": plan["estimate"], "seconds": round(render_s, 1), "workers": workers,
+            "interrupts": info.get("interrupts", []),
             "errors": errors, "bg": info.get("bg"), "webgl": info.get("webgl"), "three": info.get("three"),
             "transitions": [x for x in info.get("transitions", []) if x], "refs": results[0][2]}
 
