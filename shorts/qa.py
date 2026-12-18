@@ -145,7 +145,7 @@ def motion_stats(video: Path, dur: float, hz: int = 10) -> dict:
 
 
 def check(video: Path, expected: float, tokens: list[dict], ass: Path, refs: list | None = None,
-          engine: str = "pillow", audit: dict | None = None) -> dict:
+          engine: str = "pillow", audit: dict | None = None, interrupts: list | None = None) -> dict:
     """Run every check; returns a report with `passed` and a list of `failures`."""
     rep: dict = {"file": video.name, "checks": {}, "failures": []}
 
@@ -218,6 +218,10 @@ def check(video: Path, expected: float, tokens: list[dict], ass: Path, refs: lis
         rep["checks"]["visual_change_every_2_5s"] = {"ok": mv["longest_hold"] <= HOLD_MAX, "detail": hold + " (fallback: not enforced)"}
     if audit is not None:
         need("text_audit", bool(audit.get("passed")), "all text readable" + (f"; simplified: {len(audit['fixes'])} beat(s)" if audit.get("fixes") else ""))
+    if interrupts:                          # a rhythm-breaking scene or a hard cut at least every 8 s
+        marks = sorted(float(x) for x in interrupts) + [dur]
+        gap = max(b - a for a, b in zip(marks, marks[1:])) if len(marks) > 1 else dur
+        need("pattern_interrupt_every_8s", gap <= 8.5, f"longest stretch {gap:.1f}s, {len(interrupts)} interrupts")
     size_mb = video.stat().st_size / 1e6
     need("size_under_48MB", size_mb < 48, f"{size_mb:.1f} MB (Telegram limit 50 MB)")
     rep["passed"] = not rep["failures"]

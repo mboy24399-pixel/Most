@@ -19,7 +19,8 @@ from pathlib import Path
 
 from .util import TOPICS, log
 
-FIELDS = ["id", "topic", "slug", "spec", "status", "updated", "output", "drive", "notes"]
+# series, score and source were added by the content brain (new columns go last, so older files still load)
+FIELDS = ["id", "topic", "slug", "spec", "status", "updated", "output", "drive", "notes", "series", "score", "source"]
 _SLUG = re.compile(r"[^a-z0-9]+")
 
 
@@ -28,7 +29,8 @@ def slugify(topic: str) -> str:
 
 
 def add_topics(rows: list[dict], items: list[dict], taken_slugs: set[str] | None = None) -> int:
-    """Append new topics ({"topic", optional "angle"}) as waiting rows; returns how many were added.
+    """Append new topics ({"topic", optional "angle", "series", "score", "source"}) as waiting rows;
+    returns how many were added.
 
     The angle goes in `notes`, where the script writer reads it. Duplicate topics are skipped and
     slugs are made unique against the queue and existing spec files."""
@@ -45,7 +47,9 @@ def add_topics(rows: list[dict], items: list[dict], taken_slugs: set[str] | None
         while slug in slugs:
             slug, k = f"{base}-{k}", k + 1
         row = {f: "" for f in FIELDS}
-        row.update({"id": str(next_id), "topic": topic, "slug": slug, "notes": str(item.get("angle", ""))[:300]})
+        row.update({"id": str(next_id), "topic": topic, "slug": slug, "notes": str(item.get("angle", ""))[:300],
+                    "series": str(item.get("series", "")), "score": str(item.get("score", "")),
+                    "source": str(item.get("source", ""))[:200]})
         rows.append(row)
         slugs.add(slug)
         topics.add(topic.lower())

@@ -35,6 +35,7 @@ class Result:
     engines: dict = field(default_factory=dict)
     fallbacks: list[str] = field(default_factory=list)
     audit: dict | None = None
+    interrupts: list | None = None
     qa: dict = field(default_factory=dict)
     error: str = ""
 
@@ -298,11 +299,14 @@ def stage_render_motion(spec: Spec, wd: Path, tl: dict, tokens: list[dict], audi
     st = Stage(wd, "motion", {"tl": tl, "audio": file_digest(audio), "times": times, "code": motion.code_digest()})
     if st.done("final.mp4", "refs.json"):
         log.info(f"[{spec.slug}] render: cached (motion engine)")
+        res.interrupts = read_json(st.path("interrupts.json")) if st.path("interrupts.json").exists() else None
         return st.path("final.mp4"), read_json(st.path("refs.json"))
     st.begin()
     info = motion.render(tl, audio, st.path("final.mp4"), st.path("frames"), caption_times=times)
     refs = [[t, p] for t, p in info["refs"]]
     write_json(st.path("refs.json"), refs)
+    write_json(st.path("interrupts.json"), info.get("interrupts", []))
+    res.interrupts = info.get("interrupts", [])
     st.finish(**{k: v for k, v in info.items() if k != "refs"})
     if info["errors"]:
         res.fallbacks.append(f"motion engine notes: {'; '.join(info['errors'])[:200]}")
@@ -364,8 +368,15 @@ def caption_text(spec: Spec, timing: dict, mp4_name: str, qa_rep: dict, engines:
     post = spec.post
     tags = " ".join(h if h.startswith("#") else f"#{h}" for h in post.get("hashtags", []))
     voice_engine = engines.get("tts", "")
-    lines = [
-        f"TITLE: {post.get('title', spec.title)}",
+    gen = spec.raw.get("generated") or {}
+    slot, brain_ = gen.get("slot") or {}, gen.get("brain") or {}
+    lines = [f"TITLE: {post.get('title', spec.title)}"]
+    if slot or spec.raw.get("series"):
+        lines += [f"SERIES: {slot.get('series') or spec.raw.get('series')}"]
+    if slot.get("post_time"):
+        pt = slot["post_time"]
+        lines += [f"POST AT (suggested): {pt['ist']} = {pt['et']} (US Eastern), slot {slot.get('slot')}"]
+    lines += [
         "",
         "DESCRIPTION:",
         post["description"].strip(),
@@ -387,9 +398,15 @@ def caption_text(spec: Spec, timing: dict, mp4_name: str, qa_rep: dict, engines:
         lines += ["", f"FOOTAGE CREDIT (add to the description): Video by {engines['broll']} on Pexels"]
     script = [re.sub(r"\[([^\]|]*)\|([^\]]*)\]", shown, b.say).replace("*", "") for b in spec.beats]
     lines += ["", "VOICEOVER SCRIPT (for the reviewer):"] + [f"  {i + 1}. {t}" for i, t in enumerate(script)]
+    if brain_.get("hook"):
+        lines += ["", f"HOOK (chosen from {len(brain_.get('hooks') or [])}, score {brain_.get('hook_score')}/31): {brain_['hook']}"]
+    loop = brain_.get("loop") or {}
+    if loop.get("question"):
+        lines += [f"OPEN LOOP: \"{loop['question']}\" -> answered in beat {loop.get('payoff_beat')}"]
+    if brain_.get("example"):
+        lines += [f"CONCRETE EXAMPLE: {brain_['example']}"]
     if post.get("sources"):
-        lines += ["", "FACT NOTES (for the reviewer, not for posting):"] + [f"  - {s}" for s in post["sources"]]
-    gen = spec.raw.get("generated")
+        lines += ["", "SOURCES / FACT NOTES (for the reviewer, not for posting):"] + [f"  - {s}" for s in post["sources"]]
     if gen:
         lines += ["", f"SCRIPT WRITTEN BY: {gen.get('by')} on {gen.get('at')} - check every fact before posting."]
     lines += ["", f"FILE: {mp4_name} | {qa_rep.get('duration')} s | 1080x1920 | h264/aac | "
@@ -450,7 +467,8 @@ def produce(spec_path: Path | dict, n: int, date: str, attempts: int = 3) -> Res
             audio = wd / "mix" / "audio.wav"
             mp4, refs = stage_render(spec, wd, timing, tokens, ass, audio, salt, res, tl)
             rep = qa.check(mp4, timing["duration"], tokens, ass, refs=refs, engine="motion" if refs is not None else "pillow",
-                           audit=res.audit if refs is not None else None)
+                           audit=res.audit if refs is not None else None,
+                           interrupts=res.interrupts if refs is not None else None)
             write_json(wd / "qa.json", rep)
             res.qa = rep
             if rep["passed"]:

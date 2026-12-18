@@ -20,6 +20,9 @@
 #                               not one of the channel's allowed licences; see LICENSES.md)
 #   variable MOTION_ENGINE      optional: "off" makes the simple Pillow cards instead of Motion Engine v3
 #   variable MOTION_FPS         optional: auto (default: 60 when the render fits the time budget), 60 or 30
+#   variable BRAIN              optional: "off" goes back to the old topic queue and script writer (no
+#                               series calendar, hook lab or retention pass); on by default
+#   variable HOOK_LAB           optional: "off" skips the 5-hook contest (saves 2 Gemini calls a video)
 #
 # The zip is a workflow artifact. On a PUBLIC repository anyone signed in to GitHub can download it
 # and the scripts in specs/ are public too; make the repository private if that matters (private
@@ -156,6 +159,8 @@ jobs:
           BROLL: ${{ vars.BROLL }}
           MOTION_ENGINE: ${{ vars.MOTION_ENGINE }}
           MOTION_FPS: ${{ vars.MOTION_FPS }}
+          BRAIN: ${{ vars.BRAIN }}
+          HOOK_LAB: ${{ vars.HOOK_LAB }}
           MOTION_WORKERS: "2"
         run: .venv/bin/python -m shorts batch --count "$COUNT" --date "$DATE"
 

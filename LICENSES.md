@@ -29,6 +29,10 @@ video, and every piece is listed here. No downloaded clips, music, images or fon
 | Natural Earth 1:110m countries and populated places (`motion/data/world.json`, simplified) | Public domain |
 | Tech-hub city coordinates in `motion/scenes_draw.js` | Facts (latitude/longitude), our own list |
 
+Topic ideas (not shown in the videos): the content brain reads story titles from the Hacker News API
+(`hacker-news.firebaseio.com`) and Wikipedia's most-read list (Wikimedia REST API, CC BY-SA text). Only
+the idea is used: every script is written from scratch, fact-checked, and copies no wording from them.
+
 ## Made by us (no third-party material)
 
 - Every scene, icon, doodle, mock-up interface, shader, transition, background and 3D model: drawn in code

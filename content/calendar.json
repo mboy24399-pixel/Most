@@ -1,0 +1,20 @@
+{
+  "about": "Weekly series calendar for the 3 daily slots, and the suggested posting times (US Eastern time, for a US/global audience; shown in India time too). The learning loop will tune both from the page's own Insights. Edit freely.",
+  "series": {
+    "AI Myth vs Fact": "A belief about AI or tech that many people hold, shown to be wrong (or only half right), and the true story.",
+    "How It Works in 30s": "How one everyday piece of technology or AI actually works, step by step, with one concrete example.",
+    "Scam Alert": "One common online or phone scam: how to recognise it and the one thing to do. Security awareness only, never money or legal advice.",
+    "Tech You Use Daily": "Why something in the viewer's own phone, laptop, Wi-Fi or apps behaves the way it does, with a practical takeaway.",
+    "AI News Explained": "The idea behind an AI or tech story people are seeing in the news, explained plainly. Explain the concept; do not report unverified news facts."
+  },
+  "week": {
+    "Mon": ["How It Works in 30s", "AI News Explained", "Tech You Use Daily"],
+    "Tue": ["AI Myth vs Fact", "Scam Alert", "How It Works in 30s"],
+    "Wed": ["Tech You Use Daily", "AI News Explained", "AI Myth vs Fact"],
+    "Thu": ["How It Works in 30s", "Scam Alert", "Tech You Use Daily"],
+    "Fri": ["AI News Explained", "AI Myth vs Fact", "How It Works in 30s"],
+    "Sat": ["Scam Alert", "Tech You Use Daily", "AI News Explained"],
+    "Sun": ["AI Myth vs Fact", "How It Works in 30s", "Scam Alert"]
+  },
+  "post_times_et": ["08:00", "12:00", "20:00"]
+}

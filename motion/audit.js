@@ -4,7 +4,7 @@
    Facebook Reels buttons and caption area, big enough to read, not overlapping other text, and in
    enough contrast with what is actually behind it. */
 
-const AUDIT = { on: false, rec: [] };
+const AUDIT = { on: false, rec: [], layer: null };    /* layer: tags text drawn now (e.g. the series badge) */
 /* Facebook Reels draws its own UI here (1080 x 1920): top bar, the button rail on the right, the
    page name and caption block at the bottom. Text must stay clear of these boxes. */
 const FB_ZONES = [{ name: 'top bar', x0: 0, y0: 0, x1: W, y1: 120 }, { name: 'right buttons', x0: 960, y0: 1120, x1: W, y1: 1700 },
@@ -23,7 +23,7 @@ function auditRecord(g, s, x, y, kind) {
   const pts = [[x - l, y - a], [x + r, y - a], [x + r, y + dd], [x - l, y + dd]].map(([px, py]) => [T.a * px + T.c * py + T.e, T.b * px + T.d * py + T.f]);
   AUDIT.rec.push({
     s, kind, canvas: g.canvas, pts, size: size * Math.sqrt(Math.abs(T.a * T.d - T.b * T.c)),
-    color: typeof g.fillStyle === 'string' ? g.fillStyle : null, alpha: g.globalAlpha, op: g.globalCompositeOperation,
+    color: typeof g.fillStyle === 'string' ? g.fillStyle : null, alpha: g.globalAlpha, op: g.globalCompositeOperation, tag: AUDIT.layer,
     shadow: g.shadowBlur > 0 && g.shadowColor !== 'rgba(0, 0, 0, 0)',
   });
 }

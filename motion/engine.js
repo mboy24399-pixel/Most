@@ -6,6 +6,10 @@
 const TRANSITIONS = ['slide', 'zoom', 'iris', 'wipe', 'glitch', 'flash', 'spin', 'push', 'blinds', 'focus'];
 const TR_IN = 0.20, TR_OUT = 0.30;           /* transition window around each cut */
 const SCENES_3D = ['device3d', 'globe3d', 'bars3d', 'text3d'];
+/* pattern interrupts: a scene that breaks the rhythm, or a hard cut; one at least every 6-8 s */
+const INTERRUPT_SCENES = ['quiz', 'collapse', 'dominoes', 'pile', 'warp', 'swarm', 'text3d', 'device3d', 'globe3d', 'bars3d',
+  'map', 'route', 'whiteboard', 'scribble', 'reveal', 'alert'];
+const HARD_CUTS = ['flash', 'glitch', 'zoom', 'spin', 'zoomblur', 'rgbsplit', 'whip'];
 const CAP_W = 800;                            /* caption lines stay clear of Facebook's button rail (x > 960) */
 /* scenes framed by their own camera (3D, maps, particles): never auto-shrunk, they may fill the frame */
 const FULL_BLEED = [...SCENES_3D, 'map', 'route', 'warp', 'swarm'];
@@ -75,6 +79,20 @@ const MOTION = (() => {
       const forced = tl.transition && (TRANSITIONS.includes(tl.transition) || (E.glt && GL_TRANSITIONS.includes(tl.transition))) ? tl.transition : '';
       b.transition = forced || tr; b.dir = r() > 0.5 ? 1 : -1; last = tr;
     });
+    /* no stretch longer than ~6-8 s without an interrupt: force a hard cut where one is due, a scene
+       early when waiting for the next scene change would run past 8 s (planJolts covers long scenes) */
+    E.interrupts = [0];
+    E.beats.forEach((b, i) => {
+      if (i === 0) return;
+      const t0 = b.span[0], scene = INTERRUPT_SCENES.includes(b.card && b.card.type), last = E.interrupts[E.interrupts.length - 1];
+      const due = t0 - last >= 6 || (b.span[1] - last > 8 && t0 - last >= 2.5);
+      if (!scene && !HARD_CUTS.includes(b.transition) && due && !tl.transition) {
+        const hard = (poolGL.length ? ['zoomblur', 'rgbsplit', 'whip'].filter(x => poolGL.includes(x)) : []).concat(['flash', 'glitch', 'zoom']);
+        const prev = E.beats[i - 1].transition;
+        b.transition = hard.find(x => x !== prev && (GL_TRANSITIONS.includes(x) ? !!E.glt : true)) || 'flash';
+      }
+      if (scene || HARD_CUTS.includes(b.transition)) E.interrupts.push(Math.round(t0 * 100) / 100);
+    });
     E.cap = {
       fam: fam(capStyle.font || 'Poppins-Black.ttf'), size: Number(capStyle.size || 80) * 1.02, y: Number(capStyle.y || 1390),
       upper: capStyle.upper !== false, mode: capStyle.mode || 'box', maxWords: Number(capStyle.max_words || 3),
@@ -103,7 +121,8 @@ const MOTION = (() => {
     }
     measure();
     planCuts(tl.captions.tokens || []);
-    return { ok: true, fps: E.fps, beats: E.beats.length, bg: E.bg.style, webgl: !!E.bg.gl, glTransitions: !!E.glt, three: !!window.THREE, looks: E.looks ? E.looks.cfg.name || 'clean' : 'off', transitions: E.beats.map(b => b.transition || ''), cuts: E.beats.map(b => (b.cuts || []).map(c => +(b.span[0] + c.t).toFixed(2))), fit: E.beats.map(b => +b.fit.toFixed(3)), zoom: E.beats.map(b => +b.zoom.toFixed(3)), errors: E.errors };
+    planJolts(tl.captions.tokens || []);
+    return { ok: true, fps: E.fps, interrupts: E.interrupts, jolts: E.jolts, series: (tl.series || {}).name || '', beats: E.beats.length, bg: E.bg.style, webgl: !!E.bg.gl, glTransitions: !!E.glt, three: !!window.THREE, looks: E.looks ? E.looks.cfg.name || 'clean' : 'off', transitions: E.beats.map(b => b.transition || ''), cuts: E.beats.map(b => (b.cuts || []).map(c => +(b.span[0] + c.t).toFixed(2))), fit: E.beats.map(b => +b.fit.toFixed(3)), zoom: E.beats.map(b => +b.zoom.toFixed(3)), errors: E.errors };
   }
 
   const beatAt = t => { let k = 0; for (let i = 0; i < E.beats.length; i++) if (t >= E.beats[i].span[0]) k = i; return k; };
@@ -144,6 +163,32 @@ const MOTION = (() => {
       }
     });
   }
+  /* A stretch still longer than 8 s (one long scene, or a fixed transition style) gets a jolt where
+     it is due: a white flash and a hard punch-in, on one of the scene's re-frames (or a spoken word),
+     with an impact sound. Jolts count as pattern interrupts. */
+  const JOLT_MAX = 8, JOLT_EVERY = 6.2;
+  function planJolts(tokens) {
+    E.jolts = [];
+    const dur = E.tl.duration, beatStarts = E.beats.map(b => b.span[0]);
+    const reframes = [];
+    E.beats.forEach(b => (b.cuts || []).forEach(c => reframes.push(b.span[0] + c.t)));
+    const marks = [...E.interrupts, dur];
+    for (let m = 0; m + 1 < marks.length; m++) {
+      const a = marks[m], z = marks[m + 1], L = z - a;
+      if (L <= JOLT_MAX) continue;
+      const n = Math.ceil(L / JOLT_EVERY) - 1;
+      for (let j = 1; j <= n; j++) {
+        const want = a + (L * j) / (n + 1);
+        const ok = x => x > a + 2 && x < z - 2 && beatStarts.every(s => Math.abs(x - s) > 0.5) && x < dur - 0.8;
+        const near = (list, lim) => list.filter(x => ok(x) && Math.abs(x - want) <= lim).sort((p, q) => Math.abs(p - want) - Math.abs(q - want))[0];
+        const scan = () => { for (let e = 0.1; e <= 2.05; e += 0.1) for (const x of [want - e, want + e]) if (ok(x)) return x; return null; };
+        const tj = near(reframes, 1.2) ?? near(tokens.map(w => w.start), 0.7) ?? (ok(want) ? want : scan());
+        if (tj != null) E.jolts.push(Math.round(tj * 100) / 100);
+      }
+    }
+    E.interrupts = [...E.interrupts, ...E.jolts].sort((p, q) => p - q);
+  }
+
   /* Measure each scene's solid content (text, icons, shapes) near the end of its beat. A scene that
      spills out of the frame - say a long label from the script - is shrunk to fit, and the camera gets
      a per-beat limit on how far it may punch in without cropping anything. */
@@ -206,6 +251,10 @@ const MOTION = (() => {
     for (const p of E.punches) {
       const dt = t - p;
       if (dt > -0.02 && dt < 0.7) { s += 0.028 * bump(dt, 0.07); x += Math.sin(dt * 80) * 7 * Math.exp(-dt * 14); }
+    }
+    for (const j of E.jolts || []) {
+      const dt = t - j;
+      if (dt > -0.02 && dt < 0.8) { s += 0.07 * bump(dt, 0.06); y += Math.sin(dt * 70) * 9 * Math.exp(-dt * 12); }
     }
     if (t < 0.7) s += 0.08 * (1 - Ease.outCubic(t / 0.7));      /* punch-in on the hook */
     return { s, x, y, rot };
@@ -361,6 +410,10 @@ const MOTION = (() => {
       if (tr.type === 'flash' || tr.type === 'zoom') { g.globalAlpha = 0.45 * bump(tr.q - 0.36, 0.05); g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H); }
       g.restore();
     }
+    for (const j of E.jolts || []) {          /* a jolt: two frames of white, fading fast */
+      const dt = t - j;
+      if (dt >= 0 && dt < 0.15) { g.save(); g.globalAlpha = 0.4 * (1 - dt / 0.15); g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H); g.restore(); }
+    }
     if (E.looks) {
       try { E.looks.glow(g, E.main.c, t, tr); E.looks.gradePass(g); }
       catch (e) { if (E.errors.length < 50) E.errors.push(`looks: ${e}`); E.looks = null; }
@@ -463,12 +516,44 @@ const MOTION = (() => {
     }
     S.scene += now() - t0; t0 = now();
     overlays(g, t, tr);
+    drawBadge(g, t);
     S.over += now() - t0; t0 = now();
     drawCaptions(g, t);
     S.cap += now() - t0; t0 = now();
     const url = E.main.c.toDataURL('image/jpeg', 0.93);
     S.enc += now() - t0; S.n++;
     return url;
+  }
+
+  /* the series' intro motif: the same badge opens every video of a series (gone after ~3 s) */
+  const BADGE_ICON = { stamp: 'warning', gear: 'gear', alarm: 'warning', phone: 'phone', ticker: 'ai' };
+  function drawBadge(g, t) {
+    const S = E.tl.series;
+    if (!S || !S.name || t > 3.3) return;
+    const th = E.th, motif = S.motif || 'gear', q = clamp(t / 0.4), out = clamp((t - 2.7) / 0.5);
+    if (out >= 1) return;
+    const name = String(S.name).toUpperCase(), col = motif === 'alarm' ? th.danger : motif === 'stamp' ? th.accent2c : th.accent;
+    const fs = 38, tw = textW(g, name, th.head, fs, 0.06), w = tw + 130, h = 78;
+    const sc = motif === 'stamp' ? lerp(1.9, 1, Ease.outBack(q)) : lerp(0.5, 1, Ease.outBack(q));
+    AUDIT.layer = 'badge';
+    g.save();
+    g.globalAlpha = clamp(q * 2) * (1 - out);
+    g.translate(W / 2, 205 - 70 * Ease.inCubic(out)); g.scale(sc, sc);
+    if (motif === 'stamp') g.rotate(-0.05);
+    rr(g, -w / 2, -h / 2, w, h, h / 2); g.fillStyle = rgba('#0A0C12', 0.88); g.fill();
+    g.lineWidth = 5; g.strokeStyle = col; g.stroke();
+    const ix = -w / 2 + 50;
+    g.save(); g.translate(ix, 0);
+    if (motif === 'gear') g.rotate(t * 2.6);
+    const blink = motif === 'alarm' || motif === 'ticker' ? (Math.floor(t * 4) % 2 ? 0.35 : 1) : 1;
+    g.globalAlpha *= blink;
+    if (motif === 'ticker') { g.beginPath(); g.arc(0, 0, 13, 0, TAU); g.fillStyle = th.danger; g.fill(); }
+    else icon(g, BADGE_ICON[motif] || 'sparkle', 0, 0, 46, col, { lw: 8 });
+    g.restore();
+    text(g, name, ix + 40 + tw / 2, 3, { fam: th.head, size: fs, color: th.text, track: 0.06 });
+    if (motif === 'ticker') { g.fillStyle = col; g.fillRect(-w / 2 + 30, h / 2 - 9, (w - 60) * clamp(t / 2.4), 4); }
+    g.restore();
+    AUDIT.layer = null;
   }
 
   /* a shader transition: both scenes over their own copy of the background, then the GL pass */
@@ -511,7 +596,7 @@ const MOTION = (() => {
           continue;
         }
         seen.set(key, { s: r.s, box, size: r.size * (onScene ? cam.s : 1), color: r.kind === 'fill' ? r.color : null, alpha: r.alpha,
-          layer: onMain ? 'caption' : 'scene', outlined: r.kind === 'stroke', shadow: r.shadow, additive: r.op !== 'source-over' });
+          layer: r.tag || (onMain ? 'caption' : 'scene'), outlined: r.kind === 'stroke', shadow: r.shadow, additive: r.op !== 'source-over' });
       }
       const items = [...seen.values()].filter(it => it.alpha >= 0.6 && !it.additive && it.size >= 6);
       for (const it of items) {
@@ -547,6 +632,7 @@ const MOTION = (() => {
       if (!dup) out.push({ t: Math.round(e.t * 1000) / 1000, kind: e.kind, len: e.len || 0 });
     }
     for (const p of E.punches) out.push({ t: p, kind: 'hit', len: 0 });
+    for (const j of E.jolts || []) out.push({ t: j, kind: 'impact', len: 0 });
     return out.sort((a, b) => a.t - b.t);
   }
 
