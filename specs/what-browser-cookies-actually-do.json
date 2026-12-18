@@ -1,0 +1,229 @@
+{
+  "slug": "what-browser-cookies-actually-do",
+  "title": "What Browser Cookies Actually Do",
+  "series": "Tech Under The Hood",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "beats": [
+    {
+      "say": "Websites have *total* amnesia the moment you click away.",
+      "card": {
+        "type": "title",
+        "kicker": "WEB BROWSING",
+        "headline": "WEBSITES HAVE\nTOTAL AMNESIA",
+        "sub": "Every click resets memory"
+      },
+      "broll": "hands typing on laptop"
+    },
+    {
+      "say": "By default, the internet cannot *remember* who just opened a page.",
+      "card": {
+        "type": "flow",
+        "title": "HTTP IS STATELESS",
+        "steps": [
+          {
+            "icon": "laptop",
+            "label": "Browser",
+            "cue": "internet"
+          },
+          {
+            "icon": "server",
+            "label": "Server",
+            "cue": "page"
+          }
+        ],
+        "packet": "WHO ARE YOU?",
+        "note": "No memory between clicks"
+      }
+    },
+    {
+      "say": "Without cookies, your shopping cart would instantly *vanish* on every reload.",
+      "card": {
+        "type": "alert",
+        "kicker": "WITHOUT COOKIES",
+        "value": "EMPTY",
+        "label": "CART RESETS",
+        "sub": "Every click forgets who you are",
+        "cue": "vanish"
+      },
+      "broll": "person shopping online"
+    },
+    {
+      "say": "So the server hands your browser a tiny *text* receipt.",
+      "card": {
+        "type": "code",
+        "title": "COOKIE.TXT",
+        "lines": [
+          "session_id = 94821",
+          "cart_items = 2",
+          "logged_in = true"
+        ],
+        "note": "Tiny plain text under 4KB"
+      }
+    },
+    {
+      "say": "Every time you click next, your browser automatically flashes that *receipt* back.",
+      "card": {
+        "type": "icons",
+        "title": "WHAT IT SENDS",
+        "items": [
+          {
+            "icon": "user",
+            "label": "Session ID",
+            "cue": "browser"
+          },
+          {
+            "icon": "database",
+            "label": "Cart Data",
+            "cue": "automatically"
+          },
+          {
+            "icon": "moon",
+            "label": "Dark Mode",
+            "cue": "receipt"
+          }
+        ],
+        "footer": "Browser sends receipt back"
+      }
+    },
+    {
+      "say": "Cookies cannot run programs or search through *files* on your computer.",
+      "card": {
+        "type": "compare",
+        "left": {
+          "title": "A COOKIE",
+          "rows": [
+            {
+              "text": "Plain text data",
+              "good": true
+            },
+            {
+              "text": "Cannot run code",
+              "good": true
+            }
+          ]
+        },
+        "right": {
+          "title": "MALWARE",
+          "rows": [
+            {
+              "text": "Executable program",
+              "good": false
+            },
+            {
+              "text": "Reads hard drive",
+              "good": false
+            }
+          ]
+        },
+        "winner": "left",
+        "verdict": "Just data, not programs"
+      }
+    },
+    {
+      "say": "They aren't spy software; they're just nametags keeping you *logged* in.",
+      "card": {
+        "type": "reveal",
+        "word": "NAMETAG",
+        "label": "BROWSER COOKIE",
+        "sub": "A digital receipt for state",
+        "cue": "logged"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#0E1319",
+      "bg_bottom": "#1B2430",
+      "accent": "#7CC4FF",
+      "text": "#F4F7FB",
+      "muted": "#94A2B4",
+      "font_head": "Anton-Regular.ttf",
+      "font_body": "Montserrat-SemiBold.ttf",
+      "pattern": "lines",
+      "panel": "glass",
+      "header": "plain",
+      "radius": 26,
+      "glows": 2
+    },
+    "captions": {
+      "font": "Poppins-ExtraBold.ttf",
+      "size": 80,
+      "mode": "pop",
+      "max_words": 2,
+      "y": 1370,
+      "upper": true,
+      "progress": {
+        "y": 0,
+        "h": 8
+      }
+    },
+    "music": {
+      "key": "E",
+      "bpm": 72,
+      "progression": [
+        [
+          0,
+          "add9"
+        ],
+        [
+          5,
+          "maj7"
+        ],
+        [
+          9,
+          "min7"
+        ],
+        [
+          7,
+          "sus2"
+        ]
+      ],
+      "plucks": false,
+      "brightness": 0.65,
+      "cutoff": 3200,
+      "reverb": 3.6,
+      "wet": 0.45
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "pull",
+    "beat_gap": 0.18
+  },
+  "post": {
+    "title": "What Browser Cookies Actually Do",
+    "description": "Ever wondered why websites always ask to save cookies? HTTP is stateless, meaning servers forget who you are between clicks unless your browser hands back a tiny text receipt.",
+    "hashtags": [
+      "#shorts",
+      "#tech",
+      "#privacy",
+      "#coding",
+      "#internettips"
+    ],
+    "sources": [
+      "HTTP is stateless by design (RFC 7230), meaning each request is treated independently without built-in session memory.",
+      "HTTP State Management Mechanism (RFC 6265) defines cookies as string key-value pairs stored client-side and returned via HTTP request headers.",
+      "Browser cookies are strictly plain-text data files capped around 4096 bytes per cookie; they are passive data and cannot execute code or access arbitrary files on the client storage."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3.7-flash",
+    "at": "2026-12-18 06:44:52",
+    "preset": "slate-sky",
+    "review": "required",
+    "fact_check": "passed"
+  }
+}
