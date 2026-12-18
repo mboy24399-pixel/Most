@@ -184,9 +184,10 @@ const DEV3D = {
     st.cam.lookAt(0, 0, 0);
     const yOff = T3D.W2Y(MID + 55, dist, 30);
     st.root.position.set(0, yOff + Math.sin(c.t * 1.4) * 0.05, 0);
-    const spin = -0.55 + c.t * 0.42 + (1 - q) * 2.6;
+    /* screens face the viewer: phones, laptops and racks sway around the front; chips and satellites turn */
+    const spin = -0.55 + c.t * 0.42 + (1 - q) * 2.6, sway = -0.32 + Math.sin(c.t * 0.9) * 0.42 + (1 - q) * 2.6;
     if (st.g.userData.spinAxis === 'y') st.root.rotation.set(0, spin * 0.6, 0);
-    else st.root.rotation.set(0.08 + Math.sin(c.t * 0.5) * 0.04, st.kind === 'laptop' ? -0.5 + Math.sin(c.t * 0.5) * 0.35 + (1 - q) * 2.6 : spin, 0);
+    else st.root.rotation.set(0.08 + Math.sin(c.t * 0.5) * 0.04, st.kind === 'satellite' ? spin : sway, 0);
     if (st.g.userData.hinge) st.g.userData.hinge.rotation.x = lerp(1.45, -0.2, Ease.outBack(clamp((c.t - 0.2) / 0.9)));
     if (st.g.userData.leds) {
       const L = st.g.userData.leds, col = new THREE.Color();
