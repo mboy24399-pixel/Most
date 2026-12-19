@@ -1,6 +1,6 @@
 {
   "updated": "2026-12-19",
-  "n_reels": 0,
+  "n_reels": 2,
   "ready": false,
   "series": {},
   "slot": {},
@@ -8,6 +8,9 @@
   "source": {},
   "mood": {},
   "length": {},
-  "top": [],
+  "top": [
+    "why-force-closing-phone-apps-wastes-batt",
+    "ram-vs-storage-the-desk-analogy"
+  ],
   "bottom": []
 }
