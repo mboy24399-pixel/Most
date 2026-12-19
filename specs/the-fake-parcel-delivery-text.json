@@ -1,0 +1,321 @@
+{
+  "slug": "the-fake-parcel-delivery-text",
+  "title": "The Fake Parcel Delivery Text",
+  "series": "Scam Alert",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "beats": [
+    {
+      "say": "You just *ordered* online and get a delivery failure text.",
+      "card": {
+        "type": "title",
+        "kicker": "SCAM ALERT",
+        "headline": "PACKAGE\nFAILED",
+        "sub": "Check your texts",
+        "strike": "REAL DELIVERY"
+      },
+      "broll": "person looking at phone notification"
+    },
+    {
+      "say": "It looks real, but that panic is *exactly* what scammers want.",
+      "card": {
+        "type": "alert",
+        "kicker": "WARNING",
+        "value": "FAKE",
+        "label": "SMS TRAP",
+        "sub": "Urgent tone used",
+        "cue": "panic"
+      }
+    },
+    {
+      "say": "It feels too much like a huge coincidence to ignore.",
+      "card": {
+        "type": "chat",
+        "user": "Where is my parcel?",
+        "ai": "It matches your recent order by pure coincidence.",
+        "verdict": "CHANCE",
+        "good": true,
+        "cue": "coincidence"
+      }
+    },
+    {
+      "say": "It is just bad timing; scammers blast millions of texts hoping someone ordered *something*.",
+      "card": {
+        "type": "stat",
+        "kicker": "BLAST",
+        "value": "MILLIONS",
+        "label": "RANDOM SMS",
+        "sub": "Pure coincidence",
+        "cue": "millions"
+      }
+    },
+    {
+      "say": "That link leads to a fake login page stealing your *details*.",
+      "card": {
+        "type": "mockui",
+        "app": "Browser",
+        "steps": [
+          {
+            "label": "Tap link",
+            "cue": "link"
+          },
+          {
+            "label": "Enter login"
+          },
+          {
+            "label": "Data stolen"
+          }
+        ],
+        "result": "STOLEN"
+      }
+    },
+    {
+      "say": "Instead, open the carrier's *official* app to check your delivery status.",
+      "card": {
+        "type": "phone",
+        "app": "Delivery App",
+        "lines": [
+          "No pending fees",
+          "Status: Normal"
+        ],
+        "label": "Carrier App",
+        "icon": "shield"
+      }
+    },
+    {
+      "say": "Never tap that link when a delivery failure text arrives.",
+      "card": {
+        "type": "kinetic",
+        "text": "Never tap that delivery text link",
+        "accent": "delivery"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#0C0B08",
+      "bg_bottom": "#1D1A11",
+      "accent": "#F5C542",
+      "text": "#FFF8E7",
+      "muted": "#B3A68A",
+      "font_head": "ArchivoBlack-Regular.ttf",
+      "font_body": "Poppins-SemiBold.ttf",
+      "pattern": "lines",
+      "panel": "glass",
+      "header": "solid",
+      "radius": 22,
+      "glows": 2
+    },
+    "captions": {
+      "font": "Poppins-Black.ttf",
+      "size": 78,
+      "mode": "box",
+      "max_words": 3,
+      "y": 1390,
+      "upper": true,
+      "progress": {
+        "y": 0,
+        "h": 8
+      }
+    },
+    "music": {
+      "key": "F",
+      "bpm": 80,
+      "progression": [
+        [
+          0,
+          "maj9"
+        ],
+        [
+          9,
+          "min9"
+        ],
+        [
+          5,
+          "6"
+        ],
+        [
+          7,
+          "sus4"
+        ]
+      ],
+      "plucks": true,
+      "pluck_density": 0.55,
+      "pattern": [
+        0,
+        2,
+        3,
+        1,
+        2,
+        0,
+        1,
+        3
+      ],
+      "brightness": 0.55,
+      "cutoff": 2800,
+      "reverb": 3.0,
+      "wet": 0.38
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "push",
+    "beat_gap": 0.18,
+    "look": {
+      "name": "punch",
+      "bg": [
+        "matrix",
+        "grid"
+      ],
+      "transitionsGL": [
+        "rgbsplit",
+        "whip",
+        "zoomblur",
+        "luma"
+      ]
+    }
+  },
+  "post": {
+    "title": "Spotting the Fake Parcel Delivery Text Scam",
+    "description": "Parcel delivery phishing texts are everywhere. Learn how to verify your shipments safely using official apps instead of risky SMS links.",
+    "hashtags": [
+      "#scamalert",
+      "#phishing",
+      "#cybersecurity",
+      "#safety",
+      "#shorts"
+    ],
+    "sources": [
+      "Bulk SMS phishing relies on the law of averages so that some recipients happen to be expecting a package at that moment."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3.5-flash-lite",
+    "at": "2026-12-19 06:15:32",
+    "preset": "ink-gold",
+    "review": "required",
+    "brain": {
+      "series": "Scam Alert",
+      "topic_score": "82",
+      "source": "evergreen",
+      "hook": "You just ordered online and get a delivery failure text.",
+      "hook_score": 24,
+      "hooks": [
+        {
+          "text": "Eight out of ten delivery texts are actually scams.",
+          "visual": "Close up of a phone showing multiple SMS alerts.",
+          "question": "How do I identify the very few texts that are real?",
+          "scores": {
+            "specific": 8,
+            "surprising": 7,
+            "visual": 4,
+            "true": 4
+          },
+          "total": 20,
+          "bonus": 0,
+          "ok": false,
+          "why": "judged not fully true; The 80% statistic is likely an unverified exaggeration for the average user."
+        },
+        {
+          "text": "Tracking links aren't safe even if you're expecting a package.",
+          "visual": "A thumb hovering over a blue link in a text message.",
+          "question": "What can happen to my phone if I just click the link?",
+          "scores": {
+            "specific": 5,
+            "surprising": 6,
+            "visual": 3,
+            "true": 9
+          },
+          "total": 14,
+          "bonus": 0,
+          "ok": true,
+          "why": "Accurate warning but lacks a strong visual or specific hook."
+        },
+        {
+          "text": "You just ordered online and get a delivery failure text.",
+          "visual": "A person opening a cardboard box while their phone pings.",
+          "question": "Is this text actually about the package I am currently expecting?",
+          "scores": {
+            "specific": 8,
+            "surprising": 7,
+            "visual": 9,
+            "true": 10
+          },
+          "total": 24,
+          "bonus": 0,
+          "ok": true,
+          "why": "Highly relatable scenario that explains why people fall for the scam."
+        },
+        {
+          "text": "Real delivery companies never ask for redelivery fees via text.",
+          "visual": "A USPS truck driving past a house.",
+          "question": "How should I actually pay if a fee is legitimately due?",
+          "scores": {
+            "specific": 7,
+            "surprising": 5,
+            "visual": 5,
+            "true": 8
+          },
+          "total": 17,
+          "bonus": 0,
+          "ok": true,
+          "why": "A solid rule of thumb, though 'never' is a risky absolute for all global carriers."
+        },
+        {
+          "text": "That redelivery link leads to a cloned carrier website.",
+          "visual": "A browser window loading a site that looks exactly like FedEx.",
+          "question": "How can I tell the difference between a fake site and the real one?",
+          "scores": {
+            "specific": 8,
+            "surprising": 6,
+            "visual": 9,
+            "true": 10
+          },
+          "total": 23,
+          "bonus": 0,
+          "ok": true,
+          "why": "Excellent visual potential to show a side-by-side comparison of websites."
+        }
+      ],
+      "loop": {
+        "question": "Is this text actually about the package I am currently expecting?",
+        "payoff_beat": 4
+      },
+      "example": "A fraudulent parcel delivery notification text message",
+      "retention_misses": [
+        "use at least two pattern-interrupt scenes after the hook (quiz, device3d, globe3d, map, route, whiteboard, scribble, collapse, dominoes, pile, warp, swarm, text3d, bars3d, reveal or alert)"
+      ]
+    },
+    "fact_check": "passed",
+    "fact_check_passes": 2,
+    "slot": {
+      "date": "20261219",
+      "slot": 1,
+      "series": "Scam Alert",
+      "post_time": {
+        "et": "8:00 AM ET",
+        "ist": "6:30 PM IST",
+        "iso": "2026-12-19T18:30+05:30"
+      }
+    },
+    "video": {
+      "duration": 27.64,
+      "fps": 60,
+      "mood": "tense",
+      "bpm": 105.75,
+      "visuals": "motion"
+    }
+  }
+}

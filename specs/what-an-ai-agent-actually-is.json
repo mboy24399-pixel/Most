@@ -1,0 +1,324 @@
+{
+  "slug": "what-an-ai-agent-actually-is",
+  "title": "What an AI Agent Actually Is",
+  "series": "AI News Explained",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "beats": [
+    {
+      "say": "Give an AI a browser and let *it* surf.",
+      "card": {
+        "type": "kinetic",
+        "text": "Give an AI a browser and let it surf.",
+        "accent": "it"
+      },
+      "broll": "person typing at laptop"
+    },
+    {
+      "say": "Unlike normal chat bots that just talk, agents *take* action.",
+      "card": {
+        "type": "compare",
+        "left": {
+          "title": "Chatbot",
+          "rows": [
+            {
+              "text": "Answers prompts",
+              "good": true
+            },
+            {
+              "text": "Uses tools",
+              "good": false
+            }
+          ]
+        },
+        "right": {
+          "title": "Agent",
+          "rows": [
+            {
+              "text": "Answers prompts",
+              "good": true
+            },
+            {
+              "text": "Uses tools",
+              "good": true
+            }
+          ]
+        },
+        "winner": "right",
+        "verdict": "DOES MORE"
+      }
+    },
+    {
+      "say": "It opens a booking tab, clicks buttons, and fills in *forms*.",
+      "card": {
+        "type": "device3d",
+        "device": "laptop",
+        "screen": "BOOKING",
+        "label": "Browser Task",
+        "sub": "Booking a flight tab",
+        "cue": "forms"
+      }
+    },
+    {
+      "say": "It runs loops: plan a step, execute it, then *check* the result.",
+      "card": {
+        "type": "timeline",
+        "parts": [
+          {
+            "text": "Plan",
+            "accent": false,
+            "cue": "plan"
+          },
+          {
+            "text": "Do",
+            "accent": false,
+            "cue": "execute"
+          },
+          {
+            "text": "Check",
+            "accent": true,
+            "cue": "check"
+          }
+        ],
+        "left": {
+          "label": "Start",
+          "value": "Goal"
+        },
+        "right": {
+          "label": "End",
+          "value": "Done"
+        },
+        "note": "Autonomous loop"
+      }
+    },
+    {
+      "say": "If a date field fails, it backs up, fixes the typo, and tries *again*.",
+      "card": {
+        "type": "alert",
+        "kicker": "Error Caught",
+        "value": "FIXED",
+        "label": "Self-Correction",
+        "sub": "Backs up on form error",
+        "cue": "again"
+      }
+    },
+    {
+      "say": "You just set the goal, and let the agent *surf*.",
+      "card": {
+        "type": "kinetic",
+        "text": "You set the goal, and let the agent surf.",
+        "accent": "surf"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#0B0820",
+      "bg_bottom": "#1C1240",
+      "accent": "#B388FF",
+      "text": "#F7F2FF",
+      "muted": "#A99CC9",
+      "font_head": "Montserrat-Black.ttf",
+      "font_body": "Montserrat-Bold.ttf",
+      "pattern": "stars",
+      "panel": "glass",
+      "header": "pill",
+      "radius": 30,
+      "glows": 3
+    },
+    "captions": {
+      "font": "Montserrat-ExtraBold.ttf",
+      "size": 80,
+      "mode": "pop",
+      "max_words": 2,
+      "y": 1370,
+      "upper": true
+    },
+    "music": {
+      "key": "E",
+      "bpm": 72,
+      "progression": [
+        [
+          0,
+          "add9"
+        ],
+        [
+          5,
+          "maj7"
+        ],
+        [
+          9,
+          "min7"
+        ],
+        [
+          7,
+          "sus2"
+        ]
+      ],
+      "plucks": false,
+      "brightness": 0.65,
+      "cutoff": 3200,
+      "reverb": 3.6,
+      "wet": 0.45
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "breathe",
+    "beat_gap": 0.18,
+    "look": {
+      "name": "neon",
+      "bg": [
+        "gyroid",
+        "warp"
+      ],
+      "transitionsGL": [
+        "zoomblur",
+        "luma",
+        "ink",
+        "morph"
+      ]
+    }
+  },
+  "post": {
+    "title": "What an AI Agent Actually Is",
+    "description": "Discover how AI agents go beyond simple chat to use tools, complete multi-step tasks like booking a flight tab, and fix their own mistakes autonomously.",
+    "hashtags": [
+      "#ai",
+      "#tech",
+      "#agents",
+      "#explanation",
+      "#shorts"
+    ],
+    "sources": [
+      "AI agents use tool-use frameworks and feedback loops to perform multi-step digital tasks independently."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3.5-flash-lite",
+    "at": "2026-12-19 06:22:15",
+    "preset": "deep-violet",
+    "review": "required",
+    "brain": {
+      "series": "AI News Explained",
+      "topic_score": "73",
+      "source": "evergreen",
+      "hook": "When you give an AI a browser and let it surf.",
+      "hook_score": 25,
+      "hooks": [
+        {
+          "text": "Seventy percent of people confuse chatbots with autonomous AI agents.",
+          "visual": "Split screen of a chat window and a robotic arm typing.",
+          "question": "What is the actual difference between them?",
+          "scores": {
+            "specific": 8,
+            "surprising": 7,
+            "visual": 4,
+            "true": 7
+          },
+          "total": 19,
+          "bonus": 0,
+          "ok": false,
+          "why": "judged not fully true; Statistic lacks a definitive source, but the distinction is a common point of confusion."
+        },
+        {
+          "text": "Your chatbot cannot actually book your flights or file your taxes.",
+          "visual": "Frustrated person staring at a laptop screen.",
+          "question": "How do you get an AI to do multi-step tasks for you?",
+          "scores": {
+            "specific": 9,
+            "surprising": 6,
+            "visual": 7,
+            "true": 9
+          },
+          "total": 22,
+          "bonus": 0,
+          "ok": true,
+          "why": "Accurate for standard out-of-the-box chatbots most users experience."
+        },
+        {
+          "text": "Watching AI fill out spreadsheets while you drink coffee.",
+          "visual": "Hands holding a coffee mug with a screen scrolling code in the background.",
+          "question": "How does an agent handle software tasks on its own?",
+          "scores": {
+            "specific": 7,
+            "surprising": 5,
+            "visual": 10,
+            "true": 8
+          },
+          "total": 22,
+          "bonus": 0,
+          "ok": true,
+          "why": "Extremely visual and relatable, though slightly generic."
+        },
+        {
+          "text": "AI agents can now write, test, and debug their own computer code.",
+          "visual": "Close-up of lines of code automatically shifting and fixing errors.",
+          "question": "How does the AI know when its code is finally working?",
+          "scores": {
+            "specific": 9,
+            "surprising": 7,
+            "visual": 8,
+            "true": 10
+          },
+          "total": 24,
+          "bonus": 0,
+          "ok": false,
+          "why": "over 11 words; Accurate description of current coding agent capabilities like Devin or AutoGPT."
+        },
+        {
+          "text": "When you give an AI a browser and let it surf.",
+          "visual": "A cursor rapidly clicking through tabs and filling web forms.",
+          "question": "What happens when the agent makes a mistake on a form?",
+          "scores": {
+            "specific": 8,
+            "surprising": 8,
+            "visual": 9,
+            "true": 9
+          },
+          "total": 25,
+          "bonus": 0,
+          "ok": true,
+          "why": "Great hook describing browser-use AI agents in an engaging way."
+        }
+      ],
+      "loop": {
+        "question": "What happens when the agent makes a mistake on a form?",
+        "payoff_beat": 5
+      },
+      "example": "booking a flight tab",
+      "retention_misses": []
+    },
+    "fact_check": "passed",
+    "fact_check_passes": 2,
+    "slot": {
+      "date": "20261219",
+      "slot": 3,
+      "series": "AI News Explained",
+      "post_time": {
+        "et": "8:00 PM ET",
+        "ist": "6:30 AM IST (next day)",
+        "iso": "2026-12-20T06:30+05:30"
+      }
+    },
+    "video": {
+      "duration": 21.59,
+      "fps": 60,
+      "mood": "newsy",
+      "bpm": 109.75,
+      "visuals": "motion"
+    }
+  }
+}
