@@ -1,0 +1,255 @@
+{
+  "slug": "the-your-account-is-locked-email",
+  "title": "The 'Your Account Is Locked' Email Scam Explained",
+  "series": "Scam Alert",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "beats": [
+    {
+      "say": "That urgent locked account email is designed to *panic* you.",
+      "card": {
+        "type": "title",
+        "kicker": "INBOX TRAP",
+        "headline": "ACCOUNT\nLOCKED?",
+        "sub": "Why you should never tap"
+      },
+      "broll": "person checking phone notification"
+    },
+    {
+      "say": "Scammers blast millions of these pretending to be your *bank*.",
+      "card": {
+        "type": "device3d",
+        "device": "phone",
+        "screen": "LOCKED!",
+        "label": "PHISHING ALERT",
+        "sub": "Spoofed bank warning",
+        "cue": "bank"
+      }
+    },
+    {
+      "say": "They invent a deadline so you tap before checking the *sender*.",
+      "card": {
+        "type": "alert",
+        "kicker": "FAKE DEADLINE",
+        "value": "24 HRS",
+        "label": "URGENT ACTION",
+        "sub": "Created to rush your decision",
+        "cue": "deadline"
+      }
+    },
+    {
+      "say": "That button opens an identical copycat site built to *steal* logins.",
+      "card": {
+        "type": "scribble",
+        "text": "Click here to unlock",
+        "mark": "unlock",
+        "note": "Fake phishing link",
+        "cue": "steal"
+      }
+    },
+    {
+      "say": "Legitimate services never ask you to verify passwords through an email *link*.",
+      "card": {
+        "type": "quiz",
+        "question": "Do banks email links to unlock accounts?",
+        "options": [
+          "Yes, to help",
+          "No, never"
+        ],
+        "answer": 1,
+        "verdict": "NEVER",
+        "cue": "link"
+      }
+    },
+    {
+      "say": "Always delete the message and open your official banking *app* directly.",
+      "card": {
+        "type": "mockui",
+        "app": "Bank App",
+        "steps": [
+          {
+            "label": "Ignore email link",
+            "cue": "delete"
+          },
+          {
+            "label": "Open official app",
+            "cue": "official"
+          }
+        ],
+        "result": "SECURE"
+      },
+      "broll": "person opening smartphone app"
+    },
+    {
+      "say": "If your account is actually locked, the real app shows you *safely*.",
+      "card": {
+        "type": "icons",
+        "title": "STAY PROTECTED",
+        "items": [
+          {
+            "icon": "trash",
+            "label": "Delete email",
+            "cue": "locked"
+          },
+          {
+            "icon": "shield",
+            "label": "Use real app",
+            "cue": "safely"
+          }
+        ],
+        "footer": "Never trust urgent inbox links"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#0C0B08",
+      "bg_bottom": "#1D1A11",
+      "accent": "#F5C542",
+      "text": "#FFF8E7",
+      "muted": "#B3A68A",
+      "font_head": "ArchivoBlack-Regular.ttf",
+      "font_body": "Poppins-SemiBold.ttf",
+      "pattern": "lines",
+      "panel": "glass",
+      "header": "solid",
+      "radius": 22,
+      "glows": 2
+    },
+    "captions": {
+      "font": "Poppins-Black.ttf",
+      "size": 78,
+      "mode": "box",
+      "max_words": 3,
+      "y": 1390,
+      "upper": true,
+      "progress": {
+        "y": 0,
+        "h": 8
+      }
+    },
+    "music": {
+      "key": "F",
+      "bpm": 80,
+      "progression": [
+        [
+          0,
+          "maj9"
+        ],
+        [
+          9,
+          "min9"
+        ],
+        [
+          5,
+          "6"
+        ],
+        [
+          7,
+          "sus4"
+        ]
+      ],
+      "plucks": true,
+      "pluck_density": 0.55,
+      "pattern": [
+        0,
+        2,
+        3,
+        1,
+        2,
+        0,
+        1,
+        3
+      ],
+      "brightness": 0.55,
+      "cutoff": 2800,
+      "reverb": 3.0,
+      "wet": 0.38
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "push",
+    "beat_gap": 0.18,
+    "look": {
+      "name": "punch",
+      "bg": [
+        "matrix",
+        "grid"
+      ],
+      "transitionsGL": [
+        "rgbsplit",
+        "whip",
+        "zoomblur",
+        "luma"
+      ]
+    }
+  },
+  "post": {
+    "title": "The 'Your Account Is Locked' Email Scam Explained",
+    "description": "Getting an urgent email that your account is locked is one of the most common phishing lures. Here is how scammers trick you into handing over credentials and the safe way to check.",
+    "hashtags": [
+      "#cybersecurity",
+      "#phishing",
+      "#securitytips",
+      "#scamalert",
+      "#shorts"
+    ],
+    "sources": [
+      "The FTC Consumer Advice alert on phishing highlights that scammers routinely use artificial 24 HRS (24 hours) deadlines to rush victims into clicking fake links.",
+      "FTC guidance on phishing warns that fake account suspension notices and urgent deadlines are classic tactics used to steal login credentials.",
+      "CISA phishing prevention guides state that legitimate companies do not resolve locked accounts via direct unauthenticated email links."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-flash-latest",
+    "at": "2026-12-20 06:38:36",
+    "preset": "ink-gold",
+    "review": "required",
+    "brain": {
+      "series": "Scam Alert",
+      "topic_score": "86",
+      "source": "evergreen",
+      "hook": "",
+      "hook_score": null,
+      "hooks": [],
+      "loop": {
+        "question": "Where does that locked account button actually take you?",
+        "payoff_beat": 4
+      },
+      "example": "A fake security alert claiming your bank account has been suspended",
+      "retention_misses": []
+    },
+    "fact_check": "passed",
+    "fact_check_passes": 1,
+    "slot": {
+      "date": "20261220",
+      "slot": 1,
+      "series": "Scam Alert",
+      "post_time": {
+        "et": "8:00 AM ET",
+        "ist": "6:30 PM IST",
+        "iso": "2026-12-20T18:30+05:30"
+      }
+    },
+    "video": {
+      "duration": 28.05,
+      "fps": 60,
+      "mood": "tense",
+      "bpm": 118.0,
+      "visuals": "motion"
+    }
+  }
+}
