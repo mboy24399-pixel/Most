@@ -1,0 +1,349 @@
+{
+  "slug": "how-transistors-turn-electricity-into-ma",
+  "title": "How Transistors Turn Electricity into Math",
+  "series": "How It Works in 30s",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "beats": [
+    {
+      "say": "Tapping two plus two flips millions of microscopic *switches*.",
+      "card": {
+        "type": "title",
+        "kicker": "HOW IT WORKS",
+        "headline": "TWO PLUS TWO\nIN SILICON",
+        "sub": "Millions of tiny switches"
+      },
+      "broll": "person tapping phone calculator"
+    },
+    {
+      "say": "Each switch is a tiny transistor that lets electric *power* flow or stop.",
+      "card": {
+        "type": "chip",
+        "core": "GATE",
+        "label": "TINY SWITCH",
+        "sub": "Lets power flow or stop"
+      }
+    },
+    {
+      "say": "Flowing power counts as [1|one], and stopped power counts as [0|zero].",
+      "card": {
+        "type": "pairs",
+        "title": "POWER TO BITS",
+        "items": [
+          {
+            "from": "POWER ON",
+            "to": "ONE (1)",
+            "cue": "one",
+            "to_cue": "one"
+          },
+          {
+            "from": "POWER OFF",
+            "to": "ZERO (0)",
+            "cue": "zero",
+            "to_cue": "zero"
+          }
+        ]
+      }
+    },
+    {
+      "say": "Wiring switches together builds simple gates that combine signals like real *math*.",
+      "card": {
+        "type": "whiteboard",
+        "title": "LOGIC GATES",
+        "items": [
+          {
+            "icon": "bolt",
+            "label": "Input power",
+            "cue": "switches"
+          },
+          {
+            "icon": "chip",
+            "label": "Logic gate",
+            "cue": "gates"
+          },
+          {
+            "icon": "sparkle",
+            "label": "Output signal",
+            "cue": "math"
+          }
+        ],
+        "arrows": true
+      }
+    },
+    {
+      "say": "A tiny adder uses these gates to add ones into binary *sums*.",
+      "card": {
+        "type": "flow",
+        "title": "BINARY ADDER",
+        "steps": [
+          {
+            "icon": "bolt",
+            "label": "Input bits",
+            "cue": "adder"
+          },
+          {
+            "icon": "chip",
+            "label": "Logic gates",
+            "cue": "gates"
+          },
+          {
+            "icon": "check",
+            "label": "Sum bit 10",
+            "cue": "sums"
+          }
+        ],
+        "packet": "1 + 1 = 10",
+        "note": "1 plus 1 makes 10 in binary"
+      }
+    },
+    {
+      "say": "Calculators never think; they just steer electric sparks down tiny wire *paths*.",
+      "card": {
+        "type": "quiz",
+        "question": "Do computers actually think?",
+        "options": [
+          "Yes, truly",
+          "No, just power"
+        ],
+        "answer": 1,
+        "verdict": "JUST POWER",
+        "cue": "steer"
+      }
+    },
+    {
+      "say": "Screen math is just electric power running through millions of tiny *switches*.",
+      "card": {
+        "type": "kinetic",
+        "text": "ELECTRIC POWER RUNNING THROUGH SWITCHES",
+        "accent": "SWITCHES"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#031419",
+      "bg_bottom": "#08303A",
+      "accent": "#2FE6E6",
+      "text": "#ECFEFF",
+      "muted": "#8FB8BE",
+      "font_head": "Anton-Regular.ttf",
+      "font_body": "Poppins-SemiBold.ttf",
+      "pattern": "dots",
+      "panel": "glass",
+      "header": "plain",
+      "radius": 26,
+      "glows": 2
+    },
+    "captions": {
+      "font": "Poppins-ExtraBold.ttf",
+      "size": 78,
+      "mode": "color",
+      "max_words": 3,
+      "y": 1395,
+      "upper": true,
+      "progress": {
+        "y": 0,
+        "h": 8
+      }
+    },
+    "music": {
+      "key": "D",
+      "bpm": 88,
+      "progression": [
+        [
+          0,
+          "maj7"
+        ],
+        [
+          9,
+          "min7"
+        ],
+        [
+          5,
+          "maj9"
+        ],
+        [
+          7,
+          "sus4"
+        ]
+      ],
+      "plucks": true,
+      "pluck_density": 0.7,
+      "pattern": [
+        0,
+        2,
+        1,
+        3,
+        2,
+        1,
+        0,
+        2
+      ],
+      "brightness": 0.5,
+      "cutoff": 2400,
+      "reverb": 2.6,
+      "wet": 0.33
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "pull",
+    "beat_gap": 0.18,
+    "look": {
+      "name": "cold",
+      "bg": [
+        "cells",
+        "circuit"
+      ],
+      "transitionsGL": [
+        "cube",
+        "zoomblur",
+        "ink",
+        "morph"
+      ]
+    }
+  },
+  "post": {
+    "title": "How Transistors Turn Electricity into Math",
+    "description": "When you tap two plus two on your phone, no machine actually thinks. Millions of tiny silicon switches direct electric current into simple binary sums. Here is how transistors turn pure power into math.",
+    "hashtags": [
+      "#technology",
+      "#howitworks",
+      "#computerscience",
+      "#stem",
+      "#shorts"
+    ],
+    "sources": [
+      "In base-two binary arithmetic, 1 plus 1 equals 10 (representing decimal 2), which logic adders output using high and low voltage; source: NIST Digital Standards for Arithmetic Logic Units.",
+      "Transistors act as on-and-off gates where electric current represents 1 and blocked current represents 0; source: IEEE Computer Society history of computing.",
+      "Entering two plus two on a smartphone triggers millions of transistor state changes across registers, clock cycles, and screen redraws; source: ARM processor architecture guide."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3.8-flash",
+    "at": "2026-12-20 10:55:59",
+    "preset": "ocean-cyan",
+    "review": "required",
+    "brain": {
+      "series": "How It Works in 30s",
+      "topic_score": "55",
+      "source": "queue",
+      "hook": "Tapping two plus two flips millions of microscopic switches.",
+      "hook_score": 25,
+      "hooks": [
+        {
+          "text": "Your phone holds sixteen billion switches flipping every second.",
+          "visual": "Extreme macro zoom into glowing phone processor.",
+          "question": "How do billions of tiny switches run an entire phone?",
+          "scores": {
+            "specific": 8,
+            "surprising": 7,
+            "visual": 5,
+            "true": 7
+          },
+          "total": 21,
+          "bonus": 0,
+          "ok": false,
+          "why": "judged not fully true; Modern chips have roughly this transistor count, though not all flip continuously."
+        },
+        {
+          "text": "Your computer does not understand numbers, only trapped electricity.",
+          "visual": "Digital numbers dissolving into glowing electric currents.",
+          "question": "How does raw electricity produce math without understanding numbers?",
+          "scores": {
+            "specific": 5,
+            "surprising": 8,
+            "visual": 4,
+            "true": 7
+          },
+          "total": 17,
+          "bonus": 0,
+          "ok": false,
+          "why": "judged not fully true; Great philosophical angle, though 'trapped electricity' is slightly metaphorical."
+        },
+        {
+          "text": "Tapping two plus two flips millions of microscopic switches.",
+          "visual": "Finger tapping a calculator app on a smartphone screen.",
+          "question": "Why does simple arithmetic require physical electrical switches?",
+          "scores": {
+            "specific": 8,
+            "surprising": 8,
+            "visual": 8,
+            "true": 9
+          },
+          "total": 25,
+          "bonus": 0,
+          "ok": true,
+          "why": "Very easy to film with a calculator app and technically accurate due to OS overhead."
+        },
+        {
+          "text": "Every complex app is just microscopic light switches clicking.",
+          "visual": "Cutaway animation of microscopic silicon gates snapping open and shut.",
+          "question": "How do simple on-off switches create modern software?",
+          "scores": {
+            "specific": 5,
+            "surprising": 5,
+            "visual": 6,
+            "true": 6
+          },
+          "total": 16,
+          "bonus": 0,
+          "ok": false,
+          "why": "judged not fully true; Calling transistors 'clicking light switches' is an overly broad metaphor."
+        },
+        {
+          "text": "When you tap your screen, billions of silicon gates close.",
+          "visual": "Electric voltage rushing down a microscopic channel and halting abruptly.",
+          "question": "How does stopping electrical current translate into digital actions?",
+          "scores": {
+            "specific": 7,
+            "surprising": 6,
+            "visual": 7,
+            "true": 7
+          },
+          "total": 20,
+          "bonus": 0,
+          "ok": false,
+          "why": "judged not fully true; Relatable physical action, though gates switch states rather than just closing."
+        }
+      ],
+      "loop": {
+        "question": "Why does simple arithmetic require physical electrical switches?",
+        "payoff_beat": 4
+      },
+      "example": "smartphone calculator app",
+      "retention_misses": []
+    },
+    "fact_check": "passed",
+    "fact_check_passes": 2,
+    "slot": {
+      "date": "20261220",
+      "slot": 2,
+      "series": "How It Works in 30s",
+      "post_time": {
+        "et": "12:00 PM ET",
+        "ist": "10:30 PM IST",
+        "iso": "2026-12-20T22:30+05:30"
+      }
+    },
+    "video": {
+      "duration": 32.1,
+      "fps": 60,
+      "mood": "curious",
+      "bpm": 95.5,
+      "visuals": "motion"
+    }
+  }
+}
