@@ -1,16 +1,69 @@
 {
   "updated": "2026-12-20",
-  "n_reels": 2,
-  "ready": false,
-  "series": {},
+  "n_reels": 8,
+  "ready": true,
+  "series": {
+    "AI Explained": 0.885,
+    "Cyber Basics": 1.002,
+    "How Tech Works": 1.074,
+    "Tech Bytes": 1.012,
+    "Tech Explained": 1.018,
+    "Tech Myths": 1.054
+  },
   "slot": {},
-  "hook_style": {},
+  "hook_style": {
+    "myth": 1.096,
+    "number": 0.885,
+    "statement": 1.011,
+    "you": 1.018
+  },
   "source": {},
   "mood": {},
   "length": {},
   "top": [
+    "how-wireless-chargers-move-power-through",
     "why-force-closing-phone-apps-wastes-batt",
     "ram-vs-storage-the-desk-analogy"
   ],
-  "bottom": []
+  "bottom": [
+    "moth-computer-bug-myth",
+    "how-ai-voice-cloning-copies-a-person"
+  ],
+  "week": {
+    "Mon": [
+      "AI Myth vs Fact",
+      "How It Works in 30s",
+      "Scam Alert"
+    ],
+    "Tue": [
+      "AI News Explained",
+      "AI Myth vs Fact",
+      "Tech You Use Daily"
+    ],
+    "Wed": [
+      "Tech You Use Daily",
+      "AI News Explained",
+      "AI Myth vs Fact"
+    ],
+    "Thu": [
+      "Scam Alert",
+      "How It Works in 30s",
+      "Tech You Use Daily"
+    ],
+    "Fri": [
+      "How It Works in 30s",
+      "Scam Alert",
+      "AI News Explained"
+    ],
+    "Sat": [
+      "AI Myth vs Fact",
+      "How It Works in 30s",
+      "Scam Alert"
+    ],
+    "Sun": [
+      "AI News Explained",
+      "AI Myth vs Fact",
+      "Tech You Use Daily"
+    ]
+  }
 }
