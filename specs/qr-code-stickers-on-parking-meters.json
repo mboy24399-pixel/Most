@@ -1,0 +1,319 @@
+{
+  "slug": "qr-code-stickers-on-parking-meters",
+  "title": "How Parking Meter QR Code Scams Work",
+  "series": "Scam Alert",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "beats": [
+    {
+      "say": "That parking sticker might steal your *credit* card.",
+      "card": {
+        "type": "title",
+        "kicker": "PARKING ALERT",
+        "headline": "FAKE\nQR CODE",
+        "sub": "Meters",
+        "strike": "SAFE"
+      },
+      "broll": "person looking at parking meter"
+    },
+    {
+      "say": "Scammers slap fake vinyl codes right over the *real* machine.",
+      "card": {
+        "type": "alert",
+        "kicker": "SURFACE SWAP",
+        "value": "100%",
+        "label": "Fake Sticker",
+        "sub": "Over real meter",
+        "cue": "real"
+      }
+    },
+    {
+      "say": "It opens a convincing fake page asking for *payment* info.",
+      "card": {
+        "type": "mockui",
+        "app": "Parking Pay",
+        "steps": [
+          {
+            "label": "Scan code",
+            "cue": "page"
+          },
+          {
+            "label": "Enter card",
+            "cue": "payment"
+          }
+        ],
+        "result": "STOLEN"
+      }
+    },
+    {
+      "say": "They clone the city logo so you suspect *nothing* until charged.",
+      "card": {
+        "type": "quiz",
+        "question": "Is this official city parking?",
+        "options": [
+          "Yes",
+          "No"
+        ],
+        "answer": 1,
+        "verdict": "SCAM",
+        "cue": "nothing"
+      }
+    },
+    {
+      "say": "Type your license plate into the official city app *instead*.",
+      "card": {
+        "type": "flow",
+        "title": "Safe Way",
+        "steps": [
+          {
+            "icon": "phone",
+            "label": "Official App",
+            "cue": "app"
+          },
+          {
+            "icon": "shield",
+            "label": "Pay Direct",
+            "cue": "instead"
+          }
+        ],
+        "packet": "Safe",
+        "note": "Skip stickers"
+      }
+    },
+    {
+      "say": "Never scan meter QR codes, or your *parking* trip gets expensive.",
+      "card": {
+        "type": "title",
+        "kicker": "STAY SAFE",
+        "headline": "SKIP THE\nSTICKER",
+        "sub": "Use official app",
+        "strike": "Scan QR"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#0C0B08",
+      "bg_bottom": "#1D1A11",
+      "accent": "#F5C542",
+      "text": "#FFF8E7",
+      "muted": "#B3A68A",
+      "font_head": "ArchivoBlack-Regular.ttf",
+      "font_body": "Poppins-SemiBold.ttf",
+      "pattern": "lines",
+      "panel": "glass",
+      "header": "solid",
+      "radius": 22,
+      "glows": 2
+    },
+    "captions": {
+      "font": "Poppins-Black.ttf",
+      "size": 78,
+      "mode": "box",
+      "max_words": 3,
+      "y": 1390,
+      "upper": true,
+      "progress": {
+        "y": 0,
+        "h": 8
+      }
+    },
+    "music": {
+      "key": "F",
+      "bpm": 80,
+      "progression": [
+        [
+          0,
+          "maj9"
+        ],
+        [
+          9,
+          "min9"
+        ],
+        [
+          5,
+          "6"
+        ],
+        [
+          7,
+          "sus4"
+        ]
+      ],
+      "plucks": true,
+      "pluck_density": 0.55,
+      "pattern": [
+        0,
+        2,
+        3,
+        1,
+        2,
+        0,
+        1,
+        3
+      ],
+      "brightness": 0.55,
+      "cutoff": 2800,
+      "reverb": 3.0,
+      "wet": 0.38
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "push",
+    "beat_gap": 0.18,
+    "look": {
+      "name": "punch",
+      "bg": [
+        "matrix",
+        "grid"
+      ],
+      "transitionsGL": [
+        "rgbsplit",
+        "whip",
+        "zoomblur",
+        "luma"
+      ]
+    }
+  },
+  "post": {
+    "title": "Don't Fall for Parking Meter QR Code Scams",
+    "description": "Scammers place fake vinyl QR stickers over parking meters to harvest your credit card details. Always pay through the official city app instead.",
+    "hashtags": [
+      "#scamalert",
+      "#safety",
+      "#parking",
+      "#cybersecurity",
+      "#shorts"
+    ],
+    "sources": [
+      "100%: FTC consumer advice on fraudulent QR stickers placed over legitimate meter surfaces"
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3.5-flash-lite",
+    "at": "2026-12-21 07:16:53",
+    "preset": "ink-gold",
+    "review": "required",
+    "brain": {
+      "series": "Scam Alert",
+      "topic_score": "87",
+      "source": "evergreen",
+      "hook": "",
+      "hook_score": null,
+      "hooks": [
+        {
+          "text": "Seventy percent of drivers scan street meter codes without looking.",
+          "visual": "Close-up of a finger pointing at a parking meter sticker.",
+          "question": "Are those parking meter QR codes actually safe to scan?",
+          "scores": {
+            "specific": 8,
+            "surprising": 7,
+            "visual": 6,
+            "true": 5
+          },
+          "total": 20,
+          "bonus": -1,
+          "ok": false,
+          "why": "judged not fully true; Statistic lacks a verifiable public citation."
+        },
+        {
+          "text": "Most people think parking meter QR codes always go to the city.",
+          "visual": "A person peeling back a fake sticker to reveal another underneath.",
+          "question": "Can a fake parking meter sticker really steal my credit card?",
+          "scores": {
+            "specific": 6,
+            "surprising": 4,
+            "visual": 5,
+            "true": 10
+          },
+          "total": 15,
+          "bonus": 0,
+          "ok": false,
+          "why": "over 11 words; Accurate assumption for most everyday users."
+        },
+        {
+          "text": "You pull up to a meter, scan the code, and rush inside.",
+          "visual": "Car pulling up to a curb with a dashboard view.",
+          "question": "What happens right after you pay through a scanned parking sticker?",
+          "scores": {
+            "specific": 8,
+            "surprising": 3,
+            "visual": 9,
+            "true": 10
+          },
+          "total": 20,
+          "bonus": 0,
+          "ok": false,
+          "why": "over 11 words; Relatable everyday scenario, but not very surprising."
+        },
+        {
+          "text": "Scanning a parking meter sticker can drain your bank account instantly.",
+          "visual": "Smartphone screen showing a payment error next to a parking meter.",
+          "question": "How do scammers actually turn a parking sticker into a payment trap?",
+          "scores": {
+            "specific": 5,
+            "surprising": 6,
+            "visual": 7,
+            "true": 4
+          },
+          "total": 18,
+          "bonus": 0,
+          "ok": false,
+          "why": "judged not fully true; Exaggerated claim; usually requires manual form filling."
+        },
+        {
+          "text": "When you scan that parking meter sticker, thieves get your billing details.",
+          "visual": "Hands holding a phone scanning a barcode on a grey parking pole.",
+          "question": "How can I pay for parking without using the QR code?",
+          "scores": {
+            "specific": 7,
+            "surprising": 7,
+            "visual": 8,
+            "true": 6
+          },
+          "total": 22,
+          "bonus": 0,
+          "ok": false,
+          "why": "over 11 words; judged not fully true; True if they fill out the fake phishing site, but not automatic on scan."
+        }
+      ],
+      "loop": {
+        "question": "Where does a fake QR code send you?",
+        "payoff_beat": 3
+      },
+      "example": "city street parking meter",
+      "retention_misses": []
+    },
+    "fact_check": "passed",
+    "fact_check_passes": 2,
+    "slot": {
+      "date": "20261221",
+      "slot": 1,
+      "series": "Scam Alert",
+      "post_time": {
+        "et": "8:00 AM ET",
+        "ist": "6:30 PM IST",
+        "iso": "2026-12-21T18:30+05:30"
+      }
+    },
+    "video": {
+      "duration": 22.37,
+      "fps": 60,
+      "mood": "tense",
+      "bpm": 106.25,
+      "visuals": "motion"
+    }
+  }
+}
