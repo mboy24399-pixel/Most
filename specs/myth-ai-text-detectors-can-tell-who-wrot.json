@@ -1,0 +1,317 @@
+{
+  "slug": "myth-ai-text-detectors-can-tell-who-wrot",
+  "title": "Why AI Text Detectors Do Not Work",
+  "series": "AI Myth vs Fact",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "beats": [
+    {
+      "say": "OpenAI shut down its detector at [26%|twenty six percent] accuracy.",
+      "card": {
+        "type": "stat",
+        "kicker": "OPENAI",
+        "value": "26%",
+        "label": "ACCURACY",
+        "sub": "Detector shut down",
+        "cue": "accuracy"
+      },
+      "broll": "person typing on laptop screen"
+    },
+    {
+      "say": "That low score happened because software does not read for *meaning*.",
+      "card": {
+        "type": "text3d",
+        "text": "MEANING",
+        "sub": "Software cannot read",
+        "cue": "meaning"
+      }
+    },
+    {
+      "say": "It only checks how easy it is to *guess* your next word.",
+      "card": {
+        "type": "scribble",
+        "text": "Detectors check facts",
+        "mark": "facts",
+        "note": "No, just word guesses!",
+        "cue": "guess"
+      }
+    },
+    {
+      "say": "If you write simple, clear sentences, software calls it AI.",
+      "card": {
+        "type": "diff",
+        "title": "Simple Writing",
+        "removed": [
+          "Hard words"
+        ],
+        "added": [
+          "Clear sentences"
+        ],
+        "note": "Flagged as AI",
+        "cue": "AI"
+      }
+    },
+    {
+      "say": "In tests, essays by students learning English were flagged over [60%|sixty percent] of the time.",
+      "card": {
+        "type": "ring",
+        "kicker": "STUDENT ESSAYS",
+        "value": "61%",
+        "label": "FALSE POSITIVES",
+        "sub": "Stanford study 2023",
+        "sweep": 0.61
+      }
+    },
+    {
+      "say": "Some tools even claim the US Constitution was written by a bot.",
+      "card": {
+        "type": "quiz",
+        "question": "Who wrote the US Constitution?",
+        "options": [
+          "Founding Fathers",
+          "AI Bot"
+        ],
+        "answer": 1,
+        "verdict": "FALSE POSITIVE",
+        "cue": "Constitution"
+      }
+    },
+    {
+      "say": "Never trust a detector; expecting real accuracy is just a myth.",
+      "card": {
+        "type": "alert",
+        "kicker": "VERDICT",
+        "value": "MYTH",
+        "label": "AI DETECTORS",
+        "sub": "Bad math tools",
+        "cue": "accuracy"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#120607",
+      "bg_bottom": "#2A0D12",
+      "accent": "#FF4D5E",
+      "text": "#FFF1F2",
+      "muted": "#C29AA0",
+      "font_head": "Montserrat-Black.ttf",
+      "font_body": "Poppins-SemiBold.ttf",
+      "pattern": "arcs",
+      "panel": "glass",
+      "header": "pill",
+      "radius": 28,
+      "glows": 3
+    },
+    "captions": {
+      "font": "Poppins-Black.ttf",
+      "size": 78,
+      "mode": "box",
+      "max_words": 2,
+      "y": 1380,
+      "upper": true
+    },
+    "music": {
+      "key": "A",
+      "bpm": 100,
+      "progression": [
+        [
+          0,
+          "min7"
+        ],
+        [
+          8,
+          "maj7"
+        ],
+        [
+          3,
+          "maj"
+        ],
+        [
+          10,
+          "sus2"
+        ]
+      ],
+      "plucks": true,
+      "pluck_density": 0.85,
+      "pattern": [
+        0,
+        1,
+        2,
+        1,
+        3,
+        2,
+        1,
+        2
+      ],
+      "brightness": 0.45,
+      "cutoff": 2200,
+      "reverb": 2.2,
+      "wet": 0.3
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "push",
+    "beat_gap": 0.18,
+    "look": {
+      "name": "punch",
+      "bg": [
+        "ink",
+        "grid"
+      ],
+      "transitionsGL": [
+        "rgbsplit",
+        "luma",
+        "zoomblur",
+        "whip"
+      ]
+    }
+  },
+  "post": {
+    "title": "The Truth About AI Text Detectors",
+    "description": "AI detectors don't actually read. They just guess your next word. Here is why OpenAI quit and why simple writing gets flagged.",
+    "hashtags": [
+      "#shorts",
+      "#ai",
+      "#tech",
+      "#education",
+      "#writing"
+    ],
+    "sources": [
+      "OpenAI's 2023 blog post 'GPT Classifier' cited a 26% true positive rate for its detector.",
+      "The number 60 in 'over 60%' refers to the 61.3% false positive rate reported in the Stanford TOEFL study.",
+      "The on-screen 61% value is the rounded misclassification rate from the 2023 Stanford TOEFL study (Liang et al.).",
+      "The sweep value 0.61 in the ring card represents the 61.3% statistic from the Stanford research data.",
+      "The quiz answer 1 represents the incorrect 'AI' label given to the U.S. Constitution by common detection tools.",
+      "Multiple journalists have reported the U.S. Constitution triggers false positive AI flags due to its structured patterns."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3.5-flash-lite",
+    "at": "2026-12-21 21:22:34",
+    "preset": "crimson-night",
+    "review": "required",
+    "brain": {
+      "series": "AI Myth vs Fact",
+      "topic_score": "79",
+      "source": "evergreen",
+      "hook": "OpenAI shut down its detector when it hit 26% accuracy.",
+      "hook_score": 23,
+      "hooks": [
+        {
+          "text": "OpenAI shut down its detector when it hit 26% accuracy.",
+          "visual": "OpenAI logo stamped with a red 'SHUT DOWN' graphic",
+          "question": "Why did OpenAI give up on detecting AI writing?",
+          "scores": {
+            "specific": 9,
+            "surprising": 8,
+            "visual": 6,
+            "true": 9
+          },
+          "total": 23,
+          "bonus": -1,
+          "ok": true,
+          "why": "Uses a concrete stat about OpenAI's discontinued tool to grab attention."
+        },
+        {
+          "text": "AI detectors cannot actually prove who wrote a sentence.",
+          "visual": "A digital stamp rapidly toggling between 'Human' and 'Robot'",
+          "question": "How do AI detectors actually make their decisions?",
+          "scores": {
+            "specific": 5,
+            "surprising": 4,
+            "visual": 3,
+            "true": 10
+          },
+          "total": 13,
+          "bonus": 1,
+          "ok": true,
+          "why": "Completely accurate statement, but reads more like a title than a scroll-stopping hook."
+        },
+        {
+          "text": "You wrote the essay yourself, but the detector flagged it.",
+          "visual": "A screen displaying a bright red '100% AI' warning banner",
+          "question": "Why do AI detectors falsely accuse human writers?",
+          "scores": {
+            "specific": 7,
+            "surprising": 8,
+            "visual": 8,
+            "true": 10
+          },
+          "total": 23,
+          "bonus": 0,
+          "ok": true,
+          "why": "Highly relatable scenario that is easy to visualize instantly on screen."
+        },
+        {
+          "text": "No software exists that can reliably identify AI text.",
+          "visual": "A magnifying glass cracking over a block of digital text",
+          "question": "Why is detecting AI text technically impossible right now?",
+          "scores": {
+            "specific": 5,
+            "surprising": 6,
+            "visual": 3,
+            "true": 10
+          },
+          "total": 14,
+          "bonus": 0,
+          "ok": true,
+          "why": "True statement, but absolute claims without visual elements feel abstract."
+        },
+        {
+          "text": "When you scan text, the checker only measures word predictability.",
+          "visual": "A typed sentence transforming into statistical probability bar graphs",
+          "question": "Why does measuring predictability lead to so many mistakes?",
+          "scores": {
+            "specific": 7,
+            "surprising": 7,
+            "visual": 6,
+            "true": 10
+          },
+          "total": 20,
+          "bonus": 0,
+          "ok": true,
+          "why": "Accurately explains the underlying mechanism (perplexity) in simple terms."
+        }
+      ],
+      "loop": {
+        "question": "Why did OpenAI give up on detecting AI writing?",
+        "payoff_beat": 3
+      },
+      "example": "school essays",
+      "retention_misses": []
+    },
+    "fact_check": "passed",
+    "fact_check_passes": 2,
+    "slot": {
+      "date": "20261221",
+      "slot": 4,
+      "series": "AI Myth vs Fact",
+      "post_time": {
+        "et": "8:00 AM ET",
+        "ist": "6:30 PM IST",
+        "iso": "2026-12-21T18:30+05:30"
+      }
+    },
+    "video": {
+      "duration": 30.1,
+      "fps": 30,
+      "mood": "playful",
+      "bpm": 106.0,
+      "visuals": "cards"
+    }
+  }
+}

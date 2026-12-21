@@ -1,0 +1,339 @@
+{
+  "slug": "anyone-asking-you-to-pay-in-gift-cards",
+  "title": "How to Spot a Gift Card Scam",
+  "series": "Scam Alert",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "beats": [
+    {
+      "say": "Any *company* demanding payment via gift card is stealing your money.",
+      "card": {
+        "type": "title",
+        "kicker": "SCAM ALERT",
+        "headline": "GIFT CARD\nDEMANDS",
+        "sub": "Instant red flag",
+        "strike": "Valid payment"
+      },
+      "broll": "person holding store gift cards"
+    },
+    {
+      "say": "Real offices never ask for codes off plastic cards.",
+      "card": {
+        "type": "alert",
+        "kicker": "RULE ONE",
+        "value": "NEVER",
+        "label": "Real companies",
+        "sub": "No card codes",
+        "cue": "never"
+      }
+    },
+    {
+      "say": "Scammers tell you to buy cards and read the PINs over the phone.",
+      "card": {
+        "type": "flow",
+        "title": "Scammer Tactic",
+        "steps": [
+          {
+            "icon": "phone",
+            "label": "Call"
+          },
+          {
+            "icon": "sparkle",
+            "label": "Buy",
+            "cue": "buy"
+          },
+          {
+            "icon": "lock",
+            "label": "Read",
+            "cue": "read"
+          }
+        ],
+        "packet": "PIN",
+        "note": "FTC consumer alert on gift card scams"
+      }
+    },
+    {
+      "say": "That is how you spot a gift card payment scam instantly.",
+      "card": {
+        "type": "search",
+        "query": "gift card payment",
+        "results": [
+          "Legit utility bill",
+          "Store purchase only"
+        ],
+        "flag": 0,
+        "label": "Instant check",
+        "cue": "spot"
+      }
+    },
+    {
+      "say": "Once they have those numbers, your cash is gone forever.",
+      "card": {
+        "type": "collapse",
+        "title": "Funds Lost",
+        "blocks": [
+          "Call",
+          "PIN read",
+          "Cash gone"
+        ],
+        "cue": "gone",
+        "result": "SCAMMED"
+      }
+    },
+    {
+      "say": "Hang up and report it immediately.",
+      "card": {
+        "type": "icons",
+        "title": "What to do",
+        "items": [
+          {
+            "icon": "phone",
+            "label": "Hang up",
+            "cue": "hang"
+          },
+          {
+            "icon": "shield",
+            "label": "Report",
+            "cue": "report"
+          }
+        ],
+        "footer": "Stay safe"
+      }
+    },
+    {
+      "say": "Because any company demanding payment via gift card is a scam.",
+      "card": {
+        "type": "scribble",
+        "text": "Gift card demands equal scam",
+        "mark": "scam",
+        "note": "Always a scam",
+        "cue": "scam"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#0C0B08",
+      "bg_bottom": "#1D1A11",
+      "accent": "#F5C542",
+      "text": "#FFF8E7",
+      "muted": "#B3A68A",
+      "font_head": "ArchivoBlack-Regular.ttf",
+      "font_body": "Poppins-SemiBold.ttf",
+      "pattern": "lines",
+      "panel": "glass",
+      "header": "solid",
+      "radius": 22,
+      "glows": 2
+    },
+    "captions": {
+      "font": "Poppins-Black.ttf",
+      "size": 78,
+      "mode": "box",
+      "max_words": 3,
+      "y": 1390,
+      "upper": true,
+      "progress": {
+        "y": 0,
+        "h": 8
+      }
+    },
+    "music": {
+      "key": "F",
+      "bpm": 80,
+      "progression": [
+        [
+          0,
+          "maj9"
+        ],
+        [
+          9,
+          "min9"
+        ],
+        [
+          5,
+          "6"
+        ],
+        [
+          7,
+          "sus4"
+        ]
+      ],
+      "plucks": true,
+      "pluck_density": 0.55,
+      "pattern": [
+        0,
+        2,
+        3,
+        1,
+        2,
+        0,
+        1,
+        3
+      ],
+      "brightness": 0.55,
+      "cutoff": 2800,
+      "reverb": 3.0,
+      "wet": 0.38
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "push",
+    "beat_gap": 0.18,
+    "look": {
+      "name": "punch",
+      "bg": [
+        "matrix",
+        "grid"
+      ],
+      "transitionsGL": [
+        "rgbsplit",
+        "whip",
+        "zoomblur",
+        "luma"
+      ]
+    }
+  },
+  "post": {
+    "title": "How to Spot a Gift Card Scam",
+    "description": "Learn the telltale signs of gift card payment demands. Real organizations never accept gift cards for bills or fees.",
+    "hashtags": [
+      "#scamalert",
+      "#fraudprevention",
+      "#cybersecurity",
+      "#safetytips",
+      "#shorts"
+    ],
+    "sources": [
+      "FTC consumer alert on gift card scams: fraudsters demand gift card PINs over the phone."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3.5-flash-lite",
+    "at": "2026-12-21 21:33:21",
+    "preset": "ink-gold",
+    "review": "required",
+    "brain": {
+      "series": "Scam Alert",
+      "topic_score": "86",
+      "source": "evergreen",
+      "hook": "Any company demanding payment via gift card is stealing your money.",
+      "hook_score": 18,
+      "hooks": [
+        {
+          "text": "Three thousand dollars in Apple cards still will not fix your IRS tax bill.",
+          "visual": "Close up of an elderly person holding gift cards near a phone.",
+          "question": "Why won't the IRS accept gift cards for payment?",
+          "scores": {
+            "specific": 9,
+            "surprising": 8,
+            "visual": 9,
+            "true": 10
+          },
+          "total": 26,
+          "bonus": -1,
+          "ok": false,
+          "why": "over 11 words; Clear, specific, and accurately reflects a common scam."
+        },
+        {
+          "text": "The IRS actually prefers getting paid in Target gift cards.",
+          "visual": "A person looking confused at a smartphone screen with gift card logos.",
+          "question": "Do government agencies really accept payment in retail gift cards?",
+          "scores": {
+            "specific": 8,
+            "surprising": 9,
+            "visual": 8,
+            "true": 0
+          },
+          "total": 26,
+          "bonus": 1,
+          "ok": false,
+          "why": "judged not fully true; Completely false and misleading, the IRS never accepts gift cards."
+        },
+        {
+          "text": "Standing at the pharmacy checkout buying five hundred dollars in Steam cards.",
+          "visual": "Over-the-shoulder shot of someone at a brightly lit store register.",
+          "question": "What happens if you actually buy these cards for a caller?",
+          "scores": {
+            "specific": 8,
+            "surprising": 6,
+            "visual": 10,
+            "true": 10
+          },
+          "total": 24,
+          "bonus": -1,
+          "ok": false,
+          "why": "over 11 words; Very visual, though slightly less surprising as a hook."
+        },
+        {
+          "text": "Any company demanding payment via gift card is stealing your money.",
+          "visual": "A bold text overlay appearing over a flashing red warning icon.",
+          "question": "How can you instantly spot a gift card payment scam?",
+          "scores": {
+            "specific": 7,
+            "surprising": 5,
+            "visual": 6,
+            "true": 10
+          },
+          "total": 18,
+          "bonus": 0,
+          "ok": true,
+          "why": "True statement, but a bit generic and less visually arresting."
+        },
+        {
+          "text": "You read the card numbers over the phone and your bank account empties.",
+          "visual": "Fingers scratching off the silver foil on the back of a gift card.",
+          "question": "Can you get your money back after giving the PINs away?",
+          "scores": {
+            "specific": 9,
+            "surprising": 7,
+            "visual": 9,
+            "true": 10
+          },
+          "total": 25,
+          "bonus": 0,
+          "ok": false,
+          "why": "over 11 words; Accurately describes the mechanism of the scam with strong imagery."
+        }
+      ],
+      "loop": {
+        "question": "How can you instantly spot a gift card payment scam?",
+        "payoff_beat": 4
+      },
+      "example": "purchasing store gift cards over the phone to pay a fake utility bill",
+      "retention_misses": []
+    },
+    "fact_check": "passed",
+    "fact_check_passes": 2,
+    "slot": {
+      "date": "20261221",
+      "slot": 6,
+      "series": "Scam Alert",
+      "post_time": {
+        "et": "8:00 PM ET",
+        "ist": "6:30 AM IST (next day)",
+        "iso": "2026-12-22T06:30+05:30"
+      }
+    },
+    "video": {
+      "duration": 24.22,
+      "fps": 60,
+      "mood": "tense",
+      "bpm": 113.5,
+      "visuals": "motion"
+    }
+  }
+}
