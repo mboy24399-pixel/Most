@@ -1,0 +1,327 @@
+{
+  "slug": "how-a-qr-code-still-scans-when-it-s-dama",
+  "title": "How a QR Code Survives Damage",
+  "series": "How It Works in 30s",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "beats": [
+    {
+      "say": "A QR code works even with [30%|thirty percent] missing.",
+      "card": {
+        "type": "title",
+        "kicker": "HOW IT WORKS",
+        "headline": "30% MISSING",
+        "sub": "STILL SCANS",
+        "strike": "PERFECT IMAGE"
+      },
+      "broll": "person scanning code on a table"
+    },
+    {
+      "say": "Tear it or spill coffee on it, yet it still opens that restaurant menu.",
+      "card": {
+        "type": "device3d",
+        "device": "phone",
+        "screen": "MENU",
+        "label": "DAMAGED CODE",
+        "sub": "TORN STICKER",
+        "cue": "menu"
+      }
+    },
+    {
+      "say": "The secret is a math trick called Reed-Solomon error correction.",
+      "card": {
+        "type": "scribble",
+        "text": "REED-SOLOMON ERROR CORRECTION",
+        "mark": "REED-SOLOMON",
+        "note": "THE MATH TRICK",
+        "cue": "math"
+      }
+    },
+    {
+      "say": "The black squares store your link plus layers of extra backup data.",
+      "card": {
+        "type": "icons",
+        "title": "DATA LAYERS",
+        "items": [
+          {
+            "icon": "link",
+            "label": "THE URL",
+            "cue": "link"
+          },
+          {
+            "icon": "database",
+            "label": "BACKUP",
+            "cue": "extra"
+          },
+          {
+            "icon": "sparkle",
+            "label": "REPAIR",
+            "cue": "data"
+          }
+        ],
+        "footer": "BUILT-IN REDUNDANCY"
+      }
+    },
+    {
+      "say": "The scanner uses this math to solve the puzzle and fill in the blanks.",
+      "card": {
+        "type": "grid",
+        "title": "REBUILDING DATA",
+        "cols": 6,
+        "rows": 6,
+        "fill": 36,
+        "label": "MATH SOLVES IT"
+      }
+    },
+    {
+      "say": "This redundancy allows for huge chunks of the pattern to be totally unreadable.",
+      "card": {
+        "type": "quiz",
+        "question": "Does a QR code need every square to work?",
+        "options": [
+          "YES",
+          "NO"
+        ],
+        "answer": 1,
+        "verdict": "MYTH",
+        "cue": "unreadable"
+      }
+    },
+    {
+      "say": "So even with [30%|thirty percent] missing, that damaged QR code will still scan.",
+      "card": {
+        "type": "kinetic",
+        "text": "30 PERCENT MISSING STILL SCAN",
+        "accent": "SCAN"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#031419",
+      "bg_bottom": "#08303A",
+      "accent": "#2FE6E6",
+      "text": "#ECFEFF",
+      "muted": "#8FB8BE",
+      "font_head": "Anton-Regular.ttf",
+      "font_body": "Poppins-SemiBold.ttf",
+      "pattern": "dots",
+      "panel": "glass",
+      "header": "plain",
+      "radius": 26,
+      "glows": 2
+    },
+    "captions": {
+      "font": "Poppins-ExtraBold.ttf",
+      "size": 78,
+      "mode": "color",
+      "max_words": 3,
+      "y": 1395,
+      "upper": true,
+      "progress": {
+        "y": 0,
+        "h": 8
+      }
+    },
+    "music": {
+      "key": "D",
+      "bpm": 88,
+      "progression": [
+        [
+          0,
+          "maj7"
+        ],
+        [
+          9,
+          "min7"
+        ],
+        [
+          5,
+          "maj9"
+        ],
+        [
+          7,
+          "sus4"
+        ]
+      ],
+      "plucks": true,
+      "pluck_density": 0.7,
+      "pattern": [
+        0,
+        2,
+        1,
+        3,
+        2,
+        1,
+        0,
+        2
+      ],
+      "brightness": 0.5,
+      "cutoff": 2400,
+      "reverb": 2.6,
+      "wet": 0.33
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "pull",
+    "beat_gap": 0.18,
+    "look": {
+      "name": "cold",
+      "bg": [
+        "cells",
+        "circuit"
+      ],
+      "transitionsGL": [
+        "cube",
+        "zoomblur",
+        "ink",
+        "morph"
+      ]
+    }
+  },
+  "post": {
+    "title": "Why Damaged QR Codes Still Work",
+    "description": "Ever wondered how a ripped or dirty QR code still works? It’s all thanks to a math trick called Reed-Solomon error correction that fills in the blanks.",
+    "hashtags": [
+      "tech",
+      "qrcode",
+      "howitworks",
+      "math",
+      "shorts"
+    ],
+    "sources": [
+      "30% missing: QR Code Level H error correction allows for approximately 30% recovery of missing data (ISO/IEC 18004).",
+      "6: The number of columns and rows used in the symbolic grid visualization.",
+      "36: Total modules in the visualization grid calculated as 6 multiplied by 6.",
+      "Reed-Solomon: The error correction algorithm used to reconstruct data in QR codes."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3-flash-preview",
+    "at": "2026-12-21 13:03:43",
+    "preset": "ocean-cyan",
+    "review": "required",
+    "brain": {
+      "series": "How It Works in 30s",
+      "topic_score": "77",
+      "source": "evergreen",
+      "hook": "A QR code works even with thirty percent missing.",
+      "hook_score": 25,
+      "hooks": [
+        {
+          "text": "A QR code works even with thirty percent missing.",
+          "visual": "A QR code with a corner torn off.",
+          "question": "How can the scanner read the link without all the pieces?",
+          "scores": {
+            "specific": 9,
+            "surprising": 8,
+            "visual": 8,
+            "true": 10
+          },
+          "total": 25,
+          "bonus": -1,
+          "ok": true,
+          "why": "Uses a precise percentage and creates a strong visual of a damaged code."
+        },
+        {
+          "text": "Most people think every QR square is unique data.",
+          "visual": "A magnifying glass hovering over various black and white squares.",
+          "question": "If the squares aren't all unique, what are the others doing?",
+          "scores": {
+            "specific": 4,
+            "surprising": 3,
+            "visual": 3,
+            "true": 7
+          },
+          "total": 10,
+          "bonus": 0,
+          "ok": false,
+          "why": "judged not fully true; Focuses on a common misconception rather than a compelling visual or fact."
+        },
+        {
+          "text": "Your phone still reads that scratched, dirty QR sticker.",
+          "visual": "A phone scanning a faded, scratched sticker on a table.",
+          "question": "How does the scanner ignore the physical damage and see the code?",
+          "scores": {
+            "specific": 6,
+            "surprising": 5,
+            "visual": 9,
+            "true": 10
+          },
+          "total": 20,
+          "bonus": 0,
+          "ok": true,
+          "why": "Very relatable and easy to show on screen, though less surprising than a stat."
+        },
+        {
+          "text": "QR codes hide a backup of themselves inside.",
+          "visual": "A QR code splitting into two semi-transparent layers.",
+          "question": "Where is the redundant information stored in that small pattern?",
+          "scores": {
+            "specific": 6,
+            "surprising": 7,
+            "visual": 6,
+            "true": 8
+          },
+          "total": 19,
+          "bonus": 0,
+          "ok": true,
+          "why": "Good conceptual hook, though 'backup' is a simplified analogy for error correction."
+        },
+        {
+          "text": "Your camera secretly repairs broken data during every scan.",
+          "visual": "A digital overlay showing pixels fixing themselves on a screen.",
+          "question": "How does the software calculate the correct data from a broken image?",
+          "scores": {
+            "specific": 5,
+            "surprising": 7,
+            "visual": 4,
+            "true": 5
+          },
+          "total": 16,
+          "bonus": 0,
+          "ok": false,
+          "why": "judged not fully true; Misleadingly implies the camera hardware repairs it rather than the software algorithm."
+        }
+      ],
+      "loop": {
+        "question": "How can the scanner read the link without all the pieces?",
+        "payoff_beat": 5
+      },
+      "example": "torn restaurant menu sticker",
+      "retention_misses": []
+    },
+    "fact_check": "passed",
+    "fact_check_passes": 2,
+    "slot": {
+      "date": "20261221",
+      "slot": 2,
+      "series": "How It Works in 30s",
+      "post_time": {
+        "et": "12:00 PM ET",
+        "ist": "10:30 PM IST",
+        "iso": "2026-12-21T22:30+05:30"
+      }
+    },
+    "video": {
+      "duration": 29.42,
+      "fps": 60,
+      "mood": "curious",
+      "bpm": 100.5,
+      "visuals": "motion"
+    }
+  }
+}

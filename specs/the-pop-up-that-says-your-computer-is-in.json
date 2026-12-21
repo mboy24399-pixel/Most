@@ -1,0 +1,357 @@
+{
+  "slug": "the-pop-up-that-says-your-computer-is-in",
+  "title": "The Fake Virus Pop-Up Scam Explained",
+  "series": "Scam Alert",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "beats": [
+    {
+      "say": "That *panic* when a sudden red warning locks your laptop browser.",
+      "card": {
+        "type": "title",
+        "kicker": "SECURITY ALERT",
+        "headline": "LAPTOP\nLOCKED",
+        "sub": "fake virus warning",
+        "strike": "real threat"
+      },
+      "broll": "person looking worried at laptop screen"
+    },
+    {
+      "say": "It looks like an official alert from Windows or Apple.",
+      "card": {
+        "type": "compare",
+        "left": {
+          "title": "Real Alert",
+          "rows": [
+            {
+              "text": "Sits in system tray",
+              "good": true
+            },
+            {
+              "text": "Never asks to call",
+              "good": true
+            }
+          ]
+        },
+        "right": {
+          "title": "Fake Pop-up",
+          "rows": [
+            {
+              "text": "Traps browser tab",
+              "good": true
+            },
+            {
+              "text": "Shows phone number",
+              "good": false
+            }
+          ]
+        },
+        "winner": "right",
+        "verdict": "IT IS A SCAM"
+      }
+    },
+    {
+      "say": "The page loops fake alarm sounds and blocks your escape buttons.",
+      "card": {
+        "type": "alert",
+        "kicker": "TRAP",
+        "value": "LOCKED",
+        "label": "Browser window frozen",
+        "sub": "do not call"
+      }
+    },
+    {
+      "say": "They want you to dial their number and let them inside.",
+      "card": {
+        "type": "flow",
+        "title": "Scam Trap",
+        "steps": [
+          {
+            "icon": "warning",
+            "label": "fake pop-up",
+            "cue": "dial"
+          },
+          {
+            "icon": "phone",
+            "label": "call number",
+            "cue": "dial"
+          },
+          {
+            "icon": "lock",
+            "label": "remote access",
+            "cue": "inside"
+          }
+        ],
+        "packet": "access",
+        "note": "Scammer gets control"
+      }
+    },
+    {
+      "say": "Force-quit your browser using [Ctrl+Shift+Esc|control shift escape] on Windows or [Cmd+Option+Esc|command option escape] on Mac.",
+      "card": {
+        "type": "icons",
+        "title": "Force Quit",
+        "items": [
+          {
+            "icon": "key",
+            "label": "Task Manager",
+            "cue": "Windows"
+          },
+          {
+            "icon": "key",
+            "label": "Force Quit",
+            "cue": "Mac"
+          }
+        ],
+        "footer": "safely kills the tab"
+      }
+    },
+    {
+      "say": "Real security software never demands a phone call.",
+      "card": {
+        "type": "quiz",
+        "question": "Does antivirus ever make you call a toll free number?",
+        "options": [
+          "Yes",
+          "No"
+        ],
+        "answer": 1,
+        "verdict": "NEVER",
+        "cue": "never"
+      }
+    },
+    {
+      "say": "Close the tab, ignore the panic, and protect your laptop.",
+      "card": {
+        "type": "kinetic",
+        "text": "Protect your laptop",
+        "accent": "laptop"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#0C0B08",
+      "bg_bottom": "#1D1A11",
+      "accent": "#F5C542",
+      "text": "#FFF8E7",
+      "muted": "#B3A68A",
+      "font_head": "ArchivoBlack-Regular.ttf",
+      "font_body": "Poppins-SemiBold.ttf",
+      "pattern": "lines",
+      "panel": "glass",
+      "header": "solid",
+      "radius": 22,
+      "glows": 2
+    },
+    "captions": {
+      "font": "Poppins-Black.ttf",
+      "size": 78,
+      "mode": "box",
+      "max_words": 3,
+      "y": 1390,
+      "upper": true,
+      "progress": {
+        "y": 0,
+        "h": 8
+      }
+    },
+    "music": {
+      "key": "F",
+      "bpm": 80,
+      "progression": [
+        [
+          0,
+          "maj9"
+        ],
+        [
+          9,
+          "min9"
+        ],
+        [
+          5,
+          "6"
+        ],
+        [
+          7,
+          "sus4"
+        ]
+      ],
+      "plucks": true,
+      "pluck_density": 0.55,
+      "pattern": [
+        0,
+        2,
+        3,
+        1,
+        2,
+        0,
+        1,
+        3
+      ],
+      "brightness": 0.55,
+      "cutoff": 2800,
+      "reverb": 3.0,
+      "wet": 0.38
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "push",
+    "beat_gap": 0.18,
+    "look": {
+      "name": "punch",
+      "bg": [
+        "matrix",
+        "grid"
+      ],
+      "transitionsGL": [
+        "rgbsplit",
+        "whip",
+        "zoomblur",
+        "luma"
+      ]
+    }
+  },
+  "post": {
+    "title": "How to handle the fake virus pop-up scam",
+    "description": "A sudden red warning locking your browser is almost always a browser trap, not a real virus. Learn how to safely force-quit your browser without calling the scammers.",
+    "hashtags": [
+      "#scamalert",
+      "#cybersecurity",
+      "#techsupport",
+      "#safety",
+      "#shorts"
+    ],
+    "sources": [
+      "Force-quit shortcuts: Ctrl+Shift+Esc for Windows Task Manager, Cmd+Option+Esc for macOS Force Quit Applications."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3.5-flash-lite",
+    "at": "2026-12-21 13:07:28",
+    "preset": "ink-gold",
+    "review": "required",
+    "brain": {
+      "series": "Scam Alert",
+      "topic_score": "86",
+      "source": "evergreen",
+      "hook": "That panic when a sudden red warning locks your laptop browser.",
+      "hook_score": 26,
+      "hooks": [
+        {
+          "text": "Over ninety percent of fake virus pop-ups demand you call a number.",
+          "visual": "A glaring red warning screen with a phone number in giant text.",
+          "question": "How do you know if a virus warning on your screen is actually real?",
+          "scores": {
+            "specific": 8,
+            "surprising": 6,
+            "visual": 7,
+            "true": 10
+          },
+          "total": 20,
+          "bonus": -1,
+          "ok": false,
+          "why": "over 11 words; accurate statistic about tech support scams"
+        },
+        {
+          "text": "Real security software never asks you to call a support line.",
+          "visual": "A standard antivirus window showing a normal scan status.",
+          "question": "What actually happens when you dial the number on a virus alert?",
+          "scores": {
+            "specific": 8,
+            "surprising": 4,
+            "visual": 6,
+            "true": 10
+          },
+          "total": 19,
+          "bonus": 1,
+          "ok": true,
+          "why": "solid safety rule for antivirus software"
+        },
+        {
+          "text": "That panic when a sudden red warning locks your laptop browser.",
+          "visual": "A person staring anxiously at a frozen laptop screen.",
+          "question": "What is the safest way to close a browser that refuses to shut down?",
+          "scores": {
+            "specific": 9,
+            "surprising": 7,
+            "visual": 10,
+            "true": 10
+          },
+          "total": 26,
+          "bonus": 0,
+          "ok": true,
+          "why": "highly relatable visual and emotional hook"
+        },
+        {
+          "text": "Allowing remote access to a stranger hands them your entire digital life.",
+          "visual": "A cursor moving across a desktop while a shadowy hand types.",
+          "question": "What can a scammer actually see and steal once they take over your computer?",
+          "scores": {
+            "specific": 7,
+            "surprising": 5,
+            "visual": 8,
+            "true": 10
+          },
+          "total": 20,
+          "bonus": 0,
+          "ok": false,
+          "why": "over 11 words; true statement about remote access risks"
+        },
+        {
+          "text": "Closing the suspicious browser tab instantly stops the entire scam in its tracks.",
+          "visual": "A mouse cursor clicking the small 'X' to close a browser tab.",
+          "question": "Does simply closing the window delete any malware that might have downloaded?",
+          "scores": {
+            "specific": 9,
+            "surprising": 8,
+            "visual": 9,
+            "true": 10
+          },
+          "total": 26,
+          "bonus": 0,
+          "ok": false,
+          "why": "over 11 words; actionable and surprising truth for many non-technical users"
+        }
+      ],
+      "loop": {
+        "question": "What is the safest way to close a browser that refuses to shut down?",
+        "payoff_beat": 5
+      },
+      "example": "Chrome browser on a MacBook",
+      "retention_misses": []
+    },
+    "fact_check": "passed",
+    "fact_check_passes": 2,
+    "slot": {
+      "date": "20261221",
+      "slot": 3,
+      "series": "Scam Alert",
+      "post_time": {
+        "et": "8:00 PM ET",
+        "ist": "6:30 AM IST (next day)",
+        "iso": "2026-12-22T06:30+05:30"
+      }
+    },
+    "video": {
+      "duration": 27.19,
+      "fps": 60,
+      "mood": "tense",
+      "bpm": 114.25,
+      "visuals": "motion"
+    }
+  }
+}
