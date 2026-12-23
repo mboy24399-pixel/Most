@@ -1,0 +1,384 @@
+{
+  "slug": "how-phone-night-mode-sees-in-the-dark",
+  "title": "How Phone Night Mode Sees in the Dark",
+  "series": "How It Works in 30s",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "beats": [
+    {
+      "say": "Your phone snaps [8|eight] photos in one single second.",
+      "card": {
+        "type": "stat",
+        "kicker": "Night Mode",
+        "value": "8",
+        "label": "Shots per second",
+        "sub": "Captured instantly",
+        "cue": "eight"
+      },
+      "broll": "person holding phone in dark room"
+    },
+    {
+      "say": "That is not one picture. It is a burst of dark frames.",
+      "card": {
+        "type": "compare",
+        "left": {
+          "title": "One Shot",
+          "rows": [
+            {
+              "text": "Very grainy",
+              "good": false
+            },
+            {
+              "text": "Hard to see",
+              "good": false
+            }
+          ]
+        },
+        "right": {
+          "title": "Night Mode",
+          "rows": [
+            {
+              "text": "Burst of frames",
+              "good": true
+            },
+            {
+              "text": "Averaged out",
+              "good": true
+            }
+          ]
+        },
+        "winner": "right",
+        "verdict": "STACKED"
+      }
+    },
+    {
+      "say": "Why is my phone taking multiple pictures at night? Because sensors are too noisy.",
+      "card": {
+        "type": "quiz",
+        "question": "Why take many shots instead of one long exposure?",
+        "options": [
+          "Blur from hands",
+          "Too much noise"
+        ],
+        "answer": 1,
+        "verdict": "NOISE",
+        "cue": "Because"
+      }
+    },
+    {
+      "say": "Each raw shot is full of random digital grain and speckles.",
+      "card": {
+        "type": "reveal",
+        "word": "NOISE",
+        "label": "Random specks",
+        "sub": "Hidden in the dark",
+        "cue": "grain"
+      }
+    },
+    {
+      "say": "The software finds stationary anchors across every single frame.",
+      "card": {
+        "type": "network",
+        "from": {
+          "icon": "camera",
+          "label": "Frame 1"
+        },
+        "to": {
+          "icon": "cpu",
+          "label": "Align"
+        },
+        "packet": "anchor",
+        "hops": 2,
+        "label": "Matching points",
+        "cue": "anchors"
+      }
+    },
+    {
+      "say": "It lines up your slight hand tremors perfectly.",
+      "card": {
+        "type": "flow",
+        "title": "Motion Correction",
+        "steps": [
+          {
+            "icon": "sparkle",
+            "label": "Shake",
+            "cue": "tremors"
+          },
+          {
+            "icon": "sparkle",
+            "label": "Shift",
+            "cue": "perfectly"
+          },
+          {
+            "icon": "check",
+            "label": "Stable",
+            "cue": "perfectly"
+          }
+        ],
+        "packet": "shift",
+        "note": "Sub-pixel alignment"
+      }
+    },
+    {
+      "say": "Then it averages them, washing out random noise while boosting signal.",
+      "card": {
+        "type": "bars3d",
+        "title": "Noise Reduction",
+        "items": [
+          {
+            "label": "Raw",
+            "value": 1.0,
+            "display": "Grainy",
+            "cue": "averages"
+          },
+          {
+            "label": "Clean",
+            "value": 0.2,
+            "display": "Clear",
+            "cue": "boosting"
+          }
+        ],
+        "note": "Random errors cancel out"
+      }
+    },
+    {
+      "say": "That is how your phone turns [8|eight] quick snaps into one clear night shot.",
+      "card": {
+        "type": "stat",
+        "kicker": "Result",
+        "value": "1",
+        "label": "Clear Photo",
+        "sub": "From eight dark frames",
+        "cue": "eight"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#031419",
+      "bg_bottom": "#08303A",
+      "accent": "#2FE6E6",
+      "text": "#ECFEFF",
+      "muted": "#8FB8BE",
+      "font_head": "Anton-Regular.ttf",
+      "font_body": "Poppins-SemiBold.ttf",
+      "pattern": "dots",
+      "panel": "glass",
+      "header": "plain",
+      "radius": 26,
+      "glows": 2
+    },
+    "captions": {
+      "font": "Poppins-ExtraBold.ttf",
+      "size": 78,
+      "mode": "color",
+      "max_words": 3,
+      "y": 1395,
+      "upper": true,
+      "progress": {
+        "y": 0,
+        "h": 8
+      }
+    },
+    "music": {
+      "key": "D",
+      "bpm": 88,
+      "progression": [
+        [
+          0,
+          "maj7"
+        ],
+        [
+          9,
+          "min7"
+        ],
+        [
+          5,
+          "maj9"
+        ],
+        [
+          7,
+          "sus4"
+        ]
+      ],
+      "plucks": true,
+      "pluck_density": 0.7,
+      "pattern": [
+        0,
+        2,
+        1,
+        3,
+        2,
+        1,
+        0,
+        2
+      ],
+      "brightness": 0.5,
+      "cutoff": 2400,
+      "reverb": 2.6,
+      "wet": 0.33
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "pull",
+    "beat_gap": 0.18,
+    "look": {
+      "name": "cold",
+      "bg": [
+        "cells",
+        "circuit"
+      ],
+      "transitionsGL": [
+        "cube",
+        "zoomblur",
+        "ink",
+        "morph"
+      ]
+    }
+  },
+  "post": {
+    "title": "How Phone Night Mode Actually Works in 30s",
+    "description": "Ever wondered how your phone captures bright photos in the dark? It takes a rapid burst of frames and stacks them to beat sensor noise.",
+    "hashtags": [
+      "#shorts",
+      "#tech",
+      "#photography",
+      "#howitworks",
+      "#ai"
+    ],
+    "sources": [
+      "8: Number of photos captured in a typical night mode burst sequence (Apple iPhone / Google Pixel computational photography whitepapers)",
+      "1.0: Relative baseline noise level of a single raw camera frame before averaging",
+      "0.2: Relative reduced noise level after frame stacking and averaging",
+      "8: Number of quick snaps combined into the final image"
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3.5-flash-lite",
+    "at": "2026-12-23 07:27:21",
+    "preset": "ocean-cyan",
+    "review": "required",
+    "brain": {
+      "series": "How It Works in 30s",
+      "topic_score": "79",
+      "source": "evergreen",
+      "hook": "Your phone snaps eight photos in one single second.",
+      "hook_score": 25,
+      "hooks": [
+        {
+          "text": "Your phone snaps eight photos in one single second.",
+          "visual": "Finger tapping shutter button in darkness",
+          "question": "Why is my phone taking multiple pictures at night?",
+          "scores": {
+            "specific": 9,
+            "surprising": 8,
+            "visual": 8,
+            "true": 10
+          },
+          "total": 25,
+          "bonus": -1,
+          "ok": true,
+          "why": "Accurately describes multi-frame stacking in night mode."
+        },
+        {
+          "text": "Night mode isn't just turning up your screen brightness.",
+          "visual": "Switching night mode toggle on and off",
+          "question": "How is it actually brightening the dark image?",
+          "scores": {
+            "specific": 2,
+            "surprising": 1,
+            "visual": 3,
+            "true": 10
+          },
+          "total": 7,
+          "bonus": 1,
+          "ok": true,
+          "why": "Too vague and obvious; lacks a strong visual or surprising angle."
+        },
+        {
+          "text": "Staring at a pitch black room waiting for the shutter.",
+          "visual": "Person holding phone still in dark room",
+          "question": "What is the phone doing during those long seconds?",
+          "scores": {
+            "specific": 6,
+            "surprising": 4,
+            "visual": 9,
+            "true": 8
+          },
+          "total": 19,
+          "bonus": 0,
+          "ok": true,
+          "why": "Relatable action, but a bit passive as a hook."
+        },
+        {
+          "text": "Your phone literally invents light that isn't even there.",
+          "visual": "Dark blurry photo transforming into clear night shot",
+          "question": "How does software create a clear picture in the dark?",
+          "scores": {
+            "specific": 3,
+            "surprising": 9,
+            "visual": 7,
+            "true": 3
+          },
+          "total": 19,
+          "bonus": 0,
+          "ok": false,
+          "why": "judged not fully true; Misleading because AI enhances existing photons rather than inventing light from nothing."
+        },
+        {
+          "text": "Pressing the shutter button in a pitch black room.",
+          "visual": "Close up of phone screen capturing a dark street",
+          "question": "How do those stacked shots become one clear photo?",
+          "scores": {
+            "specific": 8,
+            "surprising": 5,
+            "visual": 10,
+            "true": 10
+          },
+          "total": 23,
+          "bonus": 0,
+          "ok": true,
+          "why": "Highly visual and sets up the exact scenario well."
+        }
+      ],
+      "loop": {
+        "question": "Why is my phone taking multiple pictures at night?",
+        "payoff_beat": 3
+      },
+      "example": "taking a photo of a dark room with an iPhone",
+      "retention_misses": []
+    },
+    "fact_check": "passed",
+    "fact_check_passes": 2,
+    "slot": {
+      "date": "20261223",
+      "slot": 3,
+      "series": "How It Works in 30s",
+      "post_time": {
+        "et": "8:00 PM ET",
+        "ist": "6:30 AM IST (next day)",
+        "iso": "2026-12-24T06:30+05:30"
+      }
+    },
+    "video": {
+      "duration": 30.7,
+      "fps": 60,
+      "mood": "curious",
+      "bpm": 90.0,
+      "visuals": "motion"
+    }
+  }
+}

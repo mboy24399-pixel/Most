@@ -1,0 +1,317 @@
+{
+  "slug": "what-an-ai-context-window-is",
+  "title": "What an AI Context Window Is",
+  "series": "AI News Explained",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "beats": [
+    {
+      "say": "[Pasting|pasting] a long PDF pushes your old [instructions|instructions] out.",
+      "card": {
+        "type": "title",
+        "kicker": "AI Memory Limit",
+        "headline": "PDF Pushes\nOut Old\nInstructions",
+        "sub": "The AI context window limit",
+        "strike": "Infinite memory"
+      },
+      "broll": "person dropping file into chat window"
+    },
+    {
+      "say": "Your chat bot holds roughly [100000|one hundred thousand] words max.",
+      "card": {
+        "type": "stat",
+        "kicker": "Memory Size",
+        "value": "128K",
+        "label": "Tokens max",
+        "sub": "About 100,000 words",
+        "cue": "words"
+      }
+    },
+    {
+      "say": "That fixed space is called the context window, and it acts like a sliding *desk*.",
+      "card": {
+        "type": "quiz",
+        "question": "What happens when text exceeds the context window?",
+        "options": [
+          "It gets saved",
+          "Old text drops out"
+        ],
+        "answer": 1,
+        "verdict": "DROPS OUT",
+        "cue": "desk"
+      }
+    },
+    {
+      "say": "As you add new [pages|pages] at the front, old ones slide off the back edge.",
+      "card": {
+        "type": "flow",
+        "title": "Memory Shift",
+        "steps": [
+          {
+            "icon": "file",
+            "label": "New text",
+            "cue": "pages"
+          },
+          {
+            "icon": "server",
+            "label": "Window"
+          },
+          {
+            "icon": "trash",
+            "label": "Dropped"
+          }
+        ],
+        "packet": "Text",
+        "note": "Oldest data falls out first"
+      }
+    },
+    {
+      "say": "The model cannot look outside this box, so dropped rules simply *vanish*.",
+      "card": {
+        "type": "alert",
+        "kicker": "Blind Spot",
+        "value": "0%",
+        "label": "Retention outside",
+        "sub": "Completely forgotten",
+        "cue": "vanish"
+      }
+    },
+    {
+      "say": "To keep past notes safe, summarize chapters before sending them in.",
+      "card": {
+        "type": "icons",
+        "title": "Smart Fix",
+        "items": [
+          {
+            "icon": "file",
+            "label": "Summarize",
+            "cue": "safe"
+          },
+          {
+            "icon": "check",
+            "label": "Keep short"
+          }
+        ],
+        "footer": "Stay inside the limit"
+      }
+    },
+    {
+      "say": "That is why pasting a massive PDF makes your initial instructions disappear.",
+      "card": {
+        "type": "kinetic",
+        "text": "Pasting a long PDF makes instructions disappear",
+        "accent": "PDF"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#0B0820",
+      "bg_bottom": "#1C1240",
+      "accent": "#B388FF",
+      "text": "#F7F2FF",
+      "muted": "#A99CC9",
+      "font_head": "Montserrat-Black.ttf",
+      "font_body": "Montserrat-Bold.ttf",
+      "pattern": "stars",
+      "panel": "glass",
+      "header": "pill",
+      "radius": 30,
+      "glows": 3
+    },
+    "captions": {
+      "font": "Montserrat-ExtraBold.ttf",
+      "size": 80,
+      "mode": "pop",
+      "max_words": 2,
+      "y": 1370,
+      "upper": true
+    },
+    "music": {
+      "key": "E",
+      "bpm": 72,
+      "progression": [
+        [
+          0,
+          "add9"
+        ],
+        [
+          5,
+          "maj7"
+        ],
+        [
+          9,
+          "min7"
+        ],
+        [
+          7,
+          "sus2"
+        ]
+      ],
+      "plucks": false,
+      "brightness": 0.65,
+      "cutoff": 3200,
+      "reverb": 3.6,
+      "wet": 0.45
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "breathe",
+    "beat_gap": 0.18,
+    "look": {
+      "name": "neon",
+      "bg": [
+        "gyroid",
+        "warp"
+      ],
+      "transitionsGL": [
+        "zoomblur",
+        "luma",
+        "ink",
+        "morph"
+      ]
+    }
+  },
+  "post": {
+    "title": "What an AI Context Window Is Explained",
+    "description": "Ever wonder why chat bots suddenly forget your first prompt? It is all about the context window limit. Here is how AI memory actually works.",
+    "hashtags": [
+      "#ai",
+      "#technology",
+      "#chatgpt",
+      "#explainers",
+      "#shorts"
+    ],
+    "sources": [
+      "100000 words approx 128K tokens standard large language model context limit (OpenAI GPT-4 technical specifications)."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3.5-flash-lite",
+    "at": "2026-12-23 07:22:54",
+    "preset": "deep-violet",
+    "review": "required",
+    "brain": {
+      "series": "AI News Explained",
+      "topic_score": "73",
+      "source": "evergreen",
+      "hook": "Pasting a long PDF pushes your old instructions out.",
+      "hook_score": 26,
+      "hooks": [
+        {
+          "text": "This AI reads two million words at the same time.",
+          "visual": "A massive stack of books reaching the ceiling.",
+          "question": "How can a computer process that much information simultaneously?",
+          "scores": {
+            "specific": 8,
+            "surprising": 7,
+            "visual": 8,
+            "true": 9
+          },
+          "total": 23,
+          "bonus": -1,
+          "ok": true,
+          "why": "Great concrete numbers, though exact limits vary by model."
+        },
+        {
+          "text": "AI doesn't actually store every word you've ever typed.",
+          "visual": "Digital chat bubbles fading into thin air.",
+          "question": "Where does my conversation history actually go?",
+          "scores": {
+            "specific": 4,
+            "surprising": 4,
+            "visual": 5,
+            "true": 10
+          },
+          "total": 14,
+          "bonus": 1,
+          "ok": true,
+          "why": "Accurate, but a bit vague about how context windows work."
+        },
+        {
+          "text": "Your AI forgets the beginning of long conversations.",
+          "visual": "A robot scratching its head at a long scroll.",
+          "question": "Why does the AI lose track of what we discussed earlier?",
+          "scores": {
+            "specific": 8,
+            "surprising": 6,
+            "visual": 8,
+            "true": 10
+          },
+          "total": 22,
+          "bonus": 0,
+          "ok": true,
+          "why": "Very relatable problem for everyday users."
+        },
+        {
+          "text": "If it's not in the window, the AI is blind.",
+          "visual": "A spotlight on one sentence with surrounding text blacked out.",
+          "question": "What limits what the AI can actually see and use?",
+          "scores": {
+            "specific": 3,
+            "surprising": 5,
+            "visual": 6,
+            "true": 7
+          },
+          "total": 15,
+          "bonus": 1,
+          "ok": false,
+          "why": "judged not fully true; A bit dramatic and metaphorical, but gets the point across."
+        },
+        {
+          "text": "Pasting a long PDF pushes your old instructions out.",
+          "visual": "New paper entering a slot and pushing old paper out.",
+          "question": "How does adding new data change what the AI remembers?",
+          "scores": {
+            "specific": 9,
+            "surprising": 8,
+            "visual": 9,
+            "true": 10
+          },
+          "total": 26,
+          "bonus": 0,
+          "ok": true,
+          "why": "Highly specific and visualizes the exact mechanism of overflow."
+        }
+      ],
+      "loop": {
+        "question": "How does adding new data change what the AI remembers?",
+        "payoff_beat": 3
+      },
+      "example": "uploading a long PDF report to a chat bot",
+      "retention_misses": []
+    },
+    "fact_check": "passed",
+    "fact_check_passes": 2,
+    "slot": {
+      "date": "20261223",
+      "slot": 2,
+      "series": "AI News Explained",
+      "post_time": {
+        "et": "12:00 PM ET",
+        "ist": "10:30 PM IST",
+        "iso": "2026-12-23T22:30+05:30"
+      }
+    },
+    "video": {
+      "duration": 29.6,
+      "fps": 60,
+      "mood": "newsy",
+      "bpm": 108.0,
+      "visuals": "motion"
+    }
+  }
+}
