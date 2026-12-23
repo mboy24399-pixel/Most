@@ -1,0 +1,360 @@
+{
+  "slug": "why-your-phone-shows-less-storage-than-a",
+  "title": "Why Your Phone Has Less Storage Than Advertised",
+  "series": "Tech You Use Daily",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "beats": [
+    {
+      "say": "Your [128GB phone|one hundred twenty eight gigabyte phone] loses *seven* gigabytes instantly.",
+      "card": {
+        "type": "stat",
+        "kicker": "STORAGE LOSS",
+        "value": "-7 GB",
+        "label": "MISSING SPACE",
+        "sub": "Right out of the box",
+        "cue": "instantly"
+      },
+      "broll": "person unboxing new phone"
+    },
+    {
+      "say": "You were not *scammed*. The maker and phone just count differently.",
+      "card": {
+        "type": "device3d",
+        "device": "phone",
+        "screen": "128 GB",
+        "label": "STORAGE GAP",
+        "sub": "Box label vs system",
+        "cue": "differently"
+      }
+    },
+    {
+      "say": "Storage makers use decimal math, where one gigabyte is one *billion* bytes.",
+      "card": {
+        "type": "equation",
+        "kicker": "DECIMAL MATH",
+        "parts": [
+          {
+            "text": "1 GB",
+            "label": "MAKER",
+            "accent": true,
+            "cue": "gigabyte"
+          },
+          {
+            "text": "=",
+            "accent": false
+          },
+          {
+            "text": "1,000,000,000",
+            "label": "BYTES",
+            "accent": false,
+            "cue": "billion"
+          }
+        ],
+        "note": "SI metric standard"
+      }
+    },
+    {
+      "say": "Your phone uses binary, where one gigabyte takes *more* raw bytes.",
+      "card": {
+        "type": "whiteboard",
+        "title": "BINARY COUNTING",
+        "items": [
+          {
+            "icon": "chip",
+            "label": "1,024 Megabytes",
+            "cue": "binary"
+          },
+          {
+            "icon": "phone",
+            "label": "One System GB",
+            "cue": "gigabyte"
+          }
+        ],
+        "arrows": true
+      }
+    },
+    {
+      "say": "That conversion alone turns [128GB|one hundred twenty eight gigabytes] into just one hundred *nineteen*.",
+      "card": {
+        "type": "scribble",
+        "text": "128 GB becomes 119 GB",
+        "mark": "119 GB",
+        "note": "8.8 GB lost",
+        "cue": "nineteen"
+      }
+    },
+    {
+      "say": "On top of that, system software takes up *real* storage space.",
+      "card": {
+        "type": "bars",
+        "title": "STORAGE USAGE",
+        "items": [
+          {
+            "label": "System OS",
+            "value": 15,
+            "display": "15 GB",
+            "cue": "system"
+          },
+          {
+            "label": "User Data",
+            "value": 104,
+            "display": "104 GB",
+            "cue": "space"
+          }
+        ],
+        "note": "Operating system files"
+      }
+    },
+    {
+      "say": "Always check *system* size before choosing your next [128GB phone|one hundred twenty eight gigabyte phone].",
+      "card": {
+        "type": "icons",
+        "title": "BUYER CHECKLIST",
+        "items": [
+          {
+            "icon": "search",
+            "label": "Check OS Size",
+            "cue": "system"
+          },
+          {
+            "icon": "chip",
+            "label": "Account For Math",
+            "cue": "choosing"
+          }
+        ],
+        "footer": "Know your true usable space"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#06131A",
+      "bg_bottom": "#0C2730",
+      "accent": "#FF8A3D",
+      "text": "#F2FAF9",
+      "muted": "#8FAAA8",
+      "font_head": "ArchivoBlack-Regular.ttf",
+      "font_body": "Montserrat-Bold.ttf",
+      "pattern": "lines",
+      "panel": "stripe",
+      "header": "solid",
+      "radius": 20,
+      "glows": 2
+    },
+    "captions": {
+      "font": "Montserrat-ExtraBold.ttf",
+      "size": 76,
+      "mode": "color",
+      "max_words": 3,
+      "y": 1400,
+      "upper": true,
+      "progress": {
+        "y": 0,
+        "h": 9
+      }
+    },
+    "music": {
+      "key": "A",
+      "bpm": 100,
+      "progression": [
+        [
+          0,
+          "min7"
+        ],
+        [
+          8,
+          "maj7"
+        ],
+        [
+          3,
+          "maj"
+        ],
+        [
+          10,
+          "sus2"
+        ]
+      ],
+      "plucks": true,
+      "pluck_density": 0.85,
+      "pattern": [
+        0,
+        1,
+        2,
+        1,
+        3,
+        2,
+        1,
+        2
+      ],
+      "brightness": 0.45,
+      "cutoff": 2200,
+      "reverb": 2.2,
+      "wet": 0.3
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "breathe",
+    "beat_gap": 0.18,
+    "look": {
+      "name": "film",
+      "bg": [
+        "mesh",
+        "turing"
+      ],
+      "transitionsGL": [
+        "curl",
+        "cube",
+        "whip",
+        "zoomblur"
+      ]
+    }
+  },
+  "post": {
+    "title": "Why your phone has less storage than the box says",
+    "description": "Ever wondered why your new 128GB phone shows less usable space right out of the box? It comes down to a clash between decimal marketing units and binary computing math.",
+    "hashtags": [
+      "#tech",
+      "#phones",
+      "#storage",
+      "#explainer",
+      "#shorts"
+    ],
+    "sources": [
+      "-7 GB: Advertised 128 GB drives lose over 7 GB of formatted space immediately due to decimal vs binary calculation differences.",
+      "128 GB: The advertised packaging capacity of a phone, calculated as 128,000,000,000 bytes by storage manufacturers.",
+      "1 GB and 1,000,000,000: Storage manufacturers follow SI decimal units where 1 gigabyte equals exactly 1,000,000,000 bytes.",
+      "1,024: Operating systems count in binary where 1 binary gigabyte equals 1,024 megabytes (or 1,073,741,824 bytes) according to JEDEC and IEC 60027-2 standards.",
+      "119 GB and 8.8 GB: Dividing 128,000,000,000 bytes by 1,073,741,824 bytes yields approximately 119.2 binary GB, losing 8.8 GB to unit conversion alone.",
+      "15 GB and 104 GB: Mobile operating systems typically occupy roughly 15 GB of storage, leaving about 104 GB of personal user space on a 128 GB phone."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-flash-latest",
+    "at": "2026-12-23 19:16:32",
+    "preset": "teal-ember",
+    "review": "required",
+    "brain": {
+      "series": "Tech You Use Daily",
+      "topic_score": "80",
+      "source": "evergreen",
+      "hook": "Your 128 gigabyte phone loses seven gigabytes instantly.",
+      "hook_score": 22,
+      "hooks": [
+        {
+          "text": "Your 128 gigabyte phone loses seven gigabytes instantly.",
+          "visual": "A smartphone box fading into a storage screen reading 121GB.",
+          "question": "Where do those missing seven gigabytes actually go?",
+          "scores": {
+            "specific": 8,
+            "surprising": 7,
+            "visual": 7,
+            "true": 9
+          },
+          "total": 22,
+          "bonus": -1,
+          "ok": true,
+          "why": "Uses concrete numbers that build immediate curiosity and visual setup."
+        },
+        {
+          "text": "Phone makers and your phone define a gigabyte differently.",
+          "visual": "Split screen comparing a box label with a phone settings menu.",
+          "question": "How does a math difference shrink your available storage space?",
+          "scores": {
+            "specific": 6,
+            "surprising": 6,
+            "visual": 4,
+            "true": 9
+          },
+          "total": 16,
+          "bonus": 0,
+          "ok": true,
+          "why": "Accurately names the decimal vs binary conflict but is abstract visually."
+        },
+        {
+          "text": "You unbox a new phone and storage is already missing.",
+          "visual": "Hands opening a fresh smartphone box while storage bar fills up.",
+          "question": "Why is a brand-new, empty phone already partially full?",
+          "scores": {
+            "specific": 4,
+            "surprising": 6,
+            "visual": 7,
+            "true": 9
+          },
+          "total": 17,
+          "bonus": 0,
+          "ok": true,
+          "why": "Relatable unboxing visual, but lacks specific details or numbers."
+        },
+        {
+          "text": "You never get the full storage printed on your box.",
+          "visual": "Close-up of a phone box print 256GB getting red line through it.",
+          "question": "Why is it impossible to access all advertised phone storage?",
+          "scores": {
+            "specific": 4,
+            "surprising": 5,
+            "visual": 6,
+            "true": 10
+          },
+          "total": 15,
+          "bonus": 0,
+          "ok": true,
+          "why": "The absolute 'never' holds true, though the hook is somewhat generic."
+        },
+        {
+          "text": "When you open storage settings, math shrinks your gigabytes.",
+          "visual": "A finger tapping storage settings while gear graphics spin behind it.",
+          "question": "What two factors reduce your total storage capacity right away?",
+          "scores": {
+            "specific": 6,
+            "surprising": 8,
+            "visual": 7,
+            "true": 9
+          },
+          "total": 21,
+          "bonus": 0,
+          "ok": true,
+          "why": "Blaming math creates an intriguing and scroll-stopping angle."
+        }
+      ],
+      "loop": {
+        "question": "Where do those missing seven gigabytes actually go?",
+        "payoff_beat": 4
+      },
+      "example": "128GB phone",
+      "retention_misses": []
+    },
+    "fact_check": "skipped",
+    "fact_check_passes": 0,
+    "slot": {
+      "date": "20261223",
+      "slot": 4,
+      "series": "Tech You Use Daily",
+      "post_time": {
+        "et": "8:00 AM ET",
+        "ist": "6:30 PM IST",
+        "iso": "2026-12-23T18:30+05:30"
+      }
+    },
+    "video": {
+      "duration": 32.1,
+      "fps": 30,
+      "mood": "upbeat",
+      "bpm": 119.25,
+      "visuals": "motion"
+    }
+  }
+}
