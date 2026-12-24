@@ -1,78 +1,86 @@
 {
-  "updated": "2026-12-24",
-  "n_reels": 9,
+  "updated": "2026-12-25",
+  "n_reels": 13,
   "ready": true,
   "series": {
-    "AI Explained": 0.881,
-    "Cyber Basics": 1.004,
-    "How Tech Works": 1.082,
-    "Scam Alert": 0.989,
-    "Tech Bytes": 1.014,
-    "Tech Explained": 1.021,
-    "Tech Myths": 1.06
+    "AI Explained": 0.986,
+    "Cyber Basics": 1.014,
+    "How It Works in 30s": 1.019,
+    "How Tech Works": 1.034,
+    "Scam Alert": 0.909,
+    "Tech Bytes": 1.015,
+    "Tech Explained": 1.016,
+    "Tech Myths": 1.031,
+    "Tech You Use Daily": 1.022
   },
   "slot": {
-    "3": 0.989
+    "1": 1.03,
+    "3": 1.011,
+    "5": 1.019,
+    "6": 0.887
   },
   "hook_style": {
-    "myth": 1.106,
-    "number": 0.881,
-    "statement": 1.004,
-    "you": 1.021
+    "myth": 1.048,
+    "number": 1.018,
+    "statement": 0.94,
+    "you": 1.016
   },
   "source": {
-    "evergreen": 0.989
+    "evergreen": 0.945
   },
   "mood": {
-    "tense": 0.989
+    "curious": 1.019,
+    "tense": 0.909,
+    "upbeat": 1.022
   },
   "length": {
-    "medium": 0.989
+    "medium": 1.028,
+    "short": 0.913
   },
   "top": [
     "how-wireless-chargers-move-power-through",
     "why-force-closing-phone-apps-wastes-batt",
-    "ram-vs-storage-the-desk-analogy"
+    "why-your-phone-feels-slower-over-time"
   ],
   "bottom": [
-    "the-friendly-wrong-number-text",
-    "how-ai-voice-cloning-copies-a-person"
+    "how-ai-voice-cloning-copies-a-person",
+    "anyone-asking-you-to-pay-in-gift-cards"
   ],
   "week": {
     "Mon": [
+      "Tech You Use Daily",
       "AI Myth vs Fact",
-      "How It Works in 30s",
-      "Tech You Use Daily"
+      "How It Works in 30s"
     ],
     "Tue": [
+      "Tech You Use Daily",
       "AI News Explained",
-      "AI Myth vs Fact",
-      "Scam Alert"
+      "How It Works in 30s"
     ],
     "Wed": [
       "Tech You Use Daily",
       "AI News Explained",
-      "AI Myth vs Fact"
+      "How It Works in 30s"
     ],
     "Thu": [
-      "How It Works in 30s",
       "Tech You Use Daily",
-      "Scam Alert"
+      "Scam Alert",
+      "AI Myth vs Fact"
     ],
     "Fri": [
       "How It Works in 30s",
-      "AI News Explained",
-      "AI Myth vs Fact"
+      "AI Myth vs Fact",
+      "AI News Explained"
     ],
     "Sat": [
-      "AI Myth vs Fact",
-      "How It Works in 30s",
-      "Scam Alert"
+      "Tech You Use Daily",
+      "Scam Alert",
+      "How It Works in 30s"
     ],
     "Sun": [
       "AI News Explained",
-      "Tech You Use Daily",
-      "Scam Alert"
+      "Scam Alert",
+      "AI Myth vs Fact"
     ]
   }
 }
