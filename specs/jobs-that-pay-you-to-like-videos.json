@@ -1,0 +1,337 @@
+{
+  "slug": "jobs-that-pay-you-to-like-videos",
+  "title": "The YouTube Like Task Scam",
+  "series": "Scam Alert",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "beats": [
+    {
+      "say": "You just got a text offering money for YouTube likes.",
+      "card": {
+        "type": "title",
+        "kicker": "SCAM ALERT",
+        "headline": "GET PAID\nFOR LIKES?",
+        "sub": "The task scam revealed"
+      },
+      "broll": "person scrolling phone at night"
+    },
+    {
+      "say": "Just like videos and send screenshots to get [$5|five dollars].",
+      "card": {
+        "type": "phone",
+        "app": "Messages",
+        "lines": [
+          "Like 3 videos",
+          "Earn $5 now"
+        ],
+        "label": "Easy Money Offer",
+        "icon": "phone"
+      }
+    },
+    {
+      "say": "Is it real? No, this is a calculated *task scam*.",
+      "card": {
+        "type": "alert",
+        "kicker": "WARNING",
+        "value": "TASK SCAM",
+        "label": "FAKE JOB",
+        "sub": "Calculated deception",
+        "cue": "scam"
+      }
+    },
+    {
+      "say": "They pay a tiny reward first to earn your *trust*.",
+      "card": {
+        "type": "dominoes",
+        "items": [
+          "Text",
+          "Likes",
+          "Small Pay",
+          "Trust",
+          "Big Loss"
+        ],
+        "cue": "trust",
+        "result": "SCAMMED"
+      }
+    },
+    {
+      "say": "Then, they demand a deposit to unlock VIP tiers.",
+      "card": {
+        "type": "scribble",
+        "text": "PAY $100 TO UNLOCK VIP",
+        "mark": "PAY",
+        "note": "Never pay to work!",
+        "cue": "deposit"
+      },
+      "broll": "hand holding credit card"
+    },
+    {
+      "say": "Once you pay big, the recruiters *vanish* with your cash.",
+      "card": {
+        "type": "collapse",
+        "title": "THE DISAPPEARANCE",
+        "blocks": [
+          "Recruiter",
+          "App",
+          "Your Money"
+        ],
+        "cue": "vanish",
+        "result": "GONE"
+      }
+    },
+    {
+      "say": "A real job never makes you pay for work.",
+      "card": {
+        "type": "icons",
+        "title": "RED FLAGS",
+        "items": [
+          {
+            "icon": "shield",
+            "label": "No upfront fees",
+            "cue": "pay"
+          },
+          {
+            "icon": "warning",
+            "label": "Block sender",
+            "cue": "work"
+          }
+        ],
+        "footer": "Protect your money"
+      }
+    },
+    {
+      "say": "If a text offers money for likes, block it.",
+      "card": {
+        "type": "kinetic",
+        "text": "BLOCK THE SENDER",
+        "accent": "BLOCK"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#0C0B08",
+      "bg_bottom": "#1D1A11",
+      "accent": "#F5C542",
+      "text": "#FFF8E7",
+      "muted": "#B3A68A",
+      "font_head": "ArchivoBlack-Regular.ttf",
+      "font_body": "Poppins-SemiBold.ttf",
+      "pattern": "lines",
+      "panel": "glass",
+      "header": "solid",
+      "radius": 22,
+      "glows": 2
+    },
+    "captions": {
+      "font": "Poppins-Black.ttf",
+      "size": 78,
+      "mode": "box",
+      "max_words": 3,
+      "y": 1390,
+      "upper": true,
+      "progress": {
+        "y": 0,
+        "h": 8
+      }
+    },
+    "music": {
+      "key": "F",
+      "bpm": 80,
+      "progression": [
+        [
+          0,
+          "maj9"
+        ],
+        [
+          9,
+          "min9"
+        ],
+        [
+          5,
+          "6"
+        ],
+        [
+          7,
+          "sus4"
+        ]
+      ],
+      "plucks": true,
+      "pluck_density": 0.55,
+      "pattern": [
+        0,
+        2,
+        3,
+        1,
+        2,
+        0,
+        1,
+        3
+      ],
+      "brightness": 0.55,
+      "cutoff": 2800,
+      "reverb": 3.0,
+      "wet": 0.38
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "push",
+    "beat_gap": 0.18,
+    "look": {
+      "name": "punch",
+      "bg": [
+        "matrix",
+        "grid"
+      ],
+      "transitionsGL": [
+        "rgbsplit",
+        "whip",
+        "zoomblur",
+        "luma"
+      ]
+    }
+  },
+  "post": {
+    "title": "Don't fall for the 'YouTube Like' job scam!",
+    "description": "If you get a text offering easy money for liking videos, it's likely a task scam. Learn the red flags before you lose your hard-earned cash.",
+    "hashtags": [
+      "scamalert",
+      "taskscam",
+      "onlinesafety",
+      "shorts"
+    ],
+    "sources": [
+      "FTC consumer alert on task scams and paying for work",
+      "Number 5 on screen for initial small reward",
+      "Number 100 on screen for typical fake deposit requirement"
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3-flash-preview",
+    "at": "2026-12-24 19:06:02",
+    "preset": "ink-gold",
+    "review": "required",
+    "brain": {
+      "series": "Scam Alert",
+      "topic_score": "81",
+      "source": "evergreen",
+      "hook": "You just got a text offering money for YouTube likes.",
+      "hook_score": 24,
+      "hooks": [
+        {
+          "text": "That first twenty dollars you earned liking videos is a trap.",
+          "visual": "A hand holding a phone showing a $20 digital balance.",
+          "question": "Why is my first payout considered a trap?",
+          "scores": {
+            "specific": 8,
+            "surprising": 7,
+            "visual": 6,
+            "true": 10
+          },
+          "total": 21,
+          "bonus": -1,
+          "ok": true,
+          "why": "Uses a specific dollar amount and identifies the psychological trap effectively."
+        },
+        {
+          "text": "Paying to unlock tasks is a scam, not an investment.",
+          "visual": "A finger hovering over a 'Deposit to Unlock' button.",
+          "question": "Why should I never pay to access work tasks?",
+          "scores": {
+            "specific": 7,
+            "surprising": 4,
+            "visual": 5,
+            "true": 10
+          },
+          "total": 17,
+          "bonus": 1,
+          "ok": true,
+          "why": "Direct and accurate but feels more like a warning than a hook."
+        },
+        {
+          "text": "You just got a text offering money for YouTube likes.",
+          "visual": "A smartphone notification showing a message about video-liking jobs.",
+          "question": "Is this text message actually a scam?",
+          "scores": {
+            "specific": 9,
+            "surprising": 6,
+            "visual": 9,
+            "true": 10
+          },
+          "total": 24,
+          "bonus": 0,
+          "ok": true,
+          "why": "Extremely relatable and easy to visualize with a screenshot of a text message."
+        },
+        {
+          "text": "Legitimate employers never ask you for money to start working.",
+          "visual": "A large red X appearing over a 'Pay Processing Fee' screen.",
+          "question": "How can I tell a real job from a task scam?",
+          "scores": {
+            "specific": 5,
+            "surprising": 3,
+            "visual": 2,
+            "true": 10
+          },
+          "total": 11,
+          "bonus": 1,
+          "ok": true,
+          "why": "A universal truth but lacks the punch or visual interest needed for a reel."
+        },
+        {
+          "text": "Small initial payouts are bait for a much larger theft.",
+          "visual": "A fishing hook with a small coin moving toward a trap.",
+          "question": "How do small payouts lead to me losing money?",
+          "scores": {
+            "specific": 6,
+            "surprising": 7,
+            "visual": 4,
+            "true": 10
+          },
+          "total": 17,
+          "bonus": 0,
+          "ok": true,
+          "why": "Accurately describes the scam cycle but is slightly more abstract."
+        }
+      ],
+      "loop": {
+        "question": "Is this text message actually a scam?",
+        "payoff_beat": 3
+      },
+      "example": "YouTube video task scam",
+      "retention_misses": []
+    },
+    "fact_check": "passed",
+    "fact_check_passes": 2,
+    "slot": {
+      "date": "20261224",
+      "slot": 6,
+      "series": "Scam Alert",
+      "post_time": {
+        "et": "8:00 PM ET",
+        "ist": "6:30 AM IST (next day)",
+        "iso": "2026-12-25T06:30+05:30"
+      }
+    },
+    "video": {
+      "duration": 24.77,
+      "fps": 60,
+      "mood": "tense",
+      "bpm": 108.5,
+      "visuals": "motion"
+    }
+  }
+}
