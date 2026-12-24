@@ -1,0 +1,315 @@
+{
+  "slug": "why-your-laptop-fan-suddenly-gets-loud",
+  "title": "Why Your Laptop Fan Gets Loud",
+  "series": "Tech You Use Daily",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "beats": [
+    {
+      "say": "Using your laptop on a blanket is actually *suffocating* it.",
+      "card": {
+        "type": "title",
+        "kicker": "HARDWARE",
+        "headline": "BLANKETS\nSUFFOCATE\nLAPTOPS",
+        "sub": "Why the fan gets loud"
+      },
+      "broll": "person using laptop on bed"
+    },
+    {
+      "say": "Your processor makes heat whenever you open a big app or game.",
+      "card": {
+        "type": "chip",
+        "core": "CPU",
+        "label": "HEAT SOURCE",
+        "sub": "Active load"
+      }
+    },
+    {
+      "say": "The fan spins to pull in cool air and blow heat away.",
+      "card": {
+        "type": "icons",
+        "title": "AIRFLOW",
+        "items": [
+          {
+            "icon": "cloud",
+            "label": "COOL AIR",
+            "cue": "cool"
+          },
+          {
+            "icon": "bolt",
+            "label": "HEAT OUT",
+            "cue": "away"
+          }
+        ],
+        "footer": "Steady cycle"
+      }
+    },
+    {
+      "say": "But soft fabrics block the vents, trapping that heat inside the case.",
+      "card": {
+        "type": "device3d",
+        "device": "laptop",
+        "screen": "HOT",
+        "label": "BLOCKED",
+        "sub": "Vents covered",
+        "cue": "block"
+      },
+      "broll": "close up of laptop side vents"
+    },
+    {
+      "say": "When heat builds up, the fan hits max speed to protect the chips.",
+      "card": {
+        "type": "alert",
+        "kicker": "CRITICAL",
+        "value": "95C",
+        "label": "OVERHEATING",
+        "sub": "Fan speed maximized"
+      }
+    },
+    {
+      "say": "That roar is just your computer's cry for some *breathing* room.",
+      "card": {
+        "type": "text3d",
+        "text": "ROAR",
+        "sub": "Max fan speed",
+        "cue": "roar"
+      }
+    },
+    {
+      "say": "Use hard surfaces to help avoid choking your laptop again.",
+      "card": {
+        "type": "reveal",
+        "word": "CLEAR",
+        "label": "THE FIX",
+        "sub": "Keep vents open",
+        "cue": "choking"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#06131A",
+      "bg_bottom": "#0C2730",
+      "accent": "#FF8A3D",
+      "text": "#F2FAF9",
+      "muted": "#8FAAA8",
+      "font_head": "ArchivoBlack-Regular.ttf",
+      "font_body": "Montserrat-Bold.ttf",
+      "pattern": "lines",
+      "panel": "stripe",
+      "header": "solid",
+      "radius": 20,
+      "glows": 2
+    },
+    "captions": {
+      "font": "Montserrat-ExtraBold.ttf",
+      "size": 76,
+      "mode": "color",
+      "max_words": 3,
+      "y": 1400,
+      "upper": true,
+      "progress": {
+        "y": 0,
+        "h": 9
+      }
+    },
+    "music": {
+      "key": "A",
+      "bpm": 100,
+      "progression": [
+        [
+          0,
+          "min7"
+        ],
+        [
+          8,
+          "maj7"
+        ],
+        [
+          3,
+          "maj"
+        ],
+        [
+          10,
+          "sus2"
+        ]
+      ],
+      "plucks": true,
+      "pluck_density": 0.85,
+      "pattern": [
+        0,
+        1,
+        2,
+        1,
+        3,
+        2,
+        1,
+        2
+      ],
+      "brightness": 0.45,
+      "cutoff": 2200,
+      "reverb": 2.2,
+      "wet": 0.3
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "breathe",
+    "beat_gap": 0.18,
+    "look": {
+      "name": "film",
+      "bg": [
+        "mesh",
+        "turing"
+      ],
+      "transitionsGL": [
+        "curl",
+        "cube",
+        "whip",
+        "zoomblur"
+      ]
+    }
+  },
+  "post": {
+    "title": "Why Your Laptop Fan Gets Loud",
+    "description": "If your laptop sounds like a jet engine, check your desk surface. Blocking intake vents traps heat and forces the cooling fan to spin at maximum speed.",
+    "hashtags": [
+      "laptop",
+      "tech",
+      "hardware",
+      "pcgaming",
+      "shorts"
+    ],
+    "sources": [
+      "95C: Intel and AMD processors often hit thermal junction maximums around 95-100 degrees Celsius, triggering maximum fan speeds.",
+      "Vents: Laptop manufacturers like Apple and Dell explicitly warn against using devices on soft surfaces like pillows or blankets to ensure proper airflow."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3.5-flash-lite",
+    "at": "2026-12-24 07:34:56",
+    "preset": "teal-ember",
+    "review": "required",
+    "brain": {
+      "series": "Tech You Use Daily",
+      "topic_score": "74",
+      "source": "evergreen",
+      "hook": "Using your laptop on a blanket is actually suffocating it.",
+      "hook_score": 23,
+      "hooks": [
+        {
+          "text": "Your laptop’s brain hits two hundred degrees in seconds.",
+          "visual": "Macro shot of a CPU with a digital thermometer rising rapidly.",
+          "question": "How does the laptop prevent itself from burning up at those temperatures?",
+          "scores": {
+            "specific": 8,
+            "surprising": 9,
+            "visual": 7,
+            "true": 7
+          },
+          "total": 24,
+          "bonus": -1,
+          "ok": false,
+          "why": "judged not fully true; Strong hook but 200 degrees is the absolute thermal limit, not a standard spike."
+        },
+        {
+          "text": "That jet engine sound isn’t always a computer virus.",
+          "visual": "Animated laptop morphing into a roaring jet engine on a desk.",
+          "question": "If it isn't a virus, what is triggering that sudden loud noise?",
+          "scores": {
+            "specific": 4,
+            "surprising": 3,
+            "visual": 5,
+            "true": 10
+          },
+          "total": 12,
+          "bonus": 0,
+          "ok": true,
+          "why": "A bit dated as most users don't immediately associate fan noise with viruses."
+        },
+        {
+          "text": "Using your laptop on a blanket is actually suffocating it.",
+          "visual": "A person browsing on a laptop resting on a thick, fluffy duvet.",
+          "question": "How does a soft surface cause the machine to work harder?",
+          "scores": {
+            "specific": 7,
+            "surprising": 6,
+            "visual": 9,
+            "true": 10
+          },
+          "total": 23,
+          "bonus": 1,
+          "ok": true,
+          "why": "Highly relatable and very easy to demonstrate visually in the first frame."
+        },
+        {
+          "text": "Your fan speeds up to keep the hardware from melting.",
+          "visual": "Internal computer circuitry glowing a bright, dangerous orange.",
+          "question": "How does spinning a small fan protect the sensitive components?",
+          "scores": {
+            "specific": 5,
+            "surprising": 4,
+            "visual": 4,
+            "true": 4
+          },
+          "total": 13,
+          "bonus": 0,
+          "ok": false,
+          "why": "judged not fully true; Modern hardware throttles or shuts down long before it actually melts."
+        },
+        {
+          "text": "Opening ten browser tabs forces your cooling fan to sprint.",
+          "visual": "Split screen showing many tabs opening and a fan spinning faster.",
+          "question": "Why do simple web pages require so much physical cooling power?",
+          "scores": {
+            "specific": 8,
+            "surprising": 5,
+            "visual": 8,
+            "true": 9
+          },
+          "total": 21,
+          "bonus": -1,
+          "ok": true,
+          "why": "Very specific and relatable, though ten tabs is a low estimate for many."
+        }
+      ],
+      "loop": {
+        "question": "How does a soft surface cause the machine to work harder?",
+        "payoff_beat": 4
+      },
+      "example": "running a heavy game or app",
+      "retention_misses": []
+    },
+    "fact_check": "passed",
+    "fact_check_passes": 2,
+    "slot": {
+      "date": "20261224",
+      "slot": 2,
+      "series": "Tech You Use Daily",
+      "post_time": {
+        "et": "12:00 PM ET",
+        "ist": "10:30 PM IST",
+        "iso": "2026-12-24T22:30+05:30"
+      }
+    },
+    "video": {
+      "duration": 25.93,
+      "fps": 60,
+      "mood": "upbeat",
+      "bpm": 116.75,
+      "visuals": "motion"
+    }
+  }
+}
