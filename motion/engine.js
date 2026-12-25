@@ -498,12 +498,15 @@ const MOTION = (() => {
       catch (e) { if (E.errors.length < 50) E.errors.push(`looks: ${e}`); E.looks = null; }
     }
     g.save(); g.globalAlpha = 1; g.drawImage(E.vign, 0, 0); g.restore();
-    /* film grain: subtle, and it only changes every third frame (noise is costly to encode) */
-    const fg = Math.floor(f / 3);
-    g.save(); g.globalCompositeOperation = 'overlay'; g.globalAlpha = 0.045;
-    const gr = E.grain[fg % 3], ox = (fg * 97) % 360, oy = (fg * 61) % 640;
-    for (let y = -oy; y < H; y += 640) for (let x = -ox; x < W; x += 360) g.drawImage(gr, x, y);
-    g.restore();
+    /* film grain: subtle, and it only changes every third frame (noise is costly to encode); the 3D worlds
+       go without it (clean CG, and a quicker render) */
+    if (!E.world) {
+      const fg = Math.floor(f / 3);
+      g.save(); g.globalCompositeOperation = 'overlay'; g.globalAlpha = 0.045;
+      const gr = E.grain[fg % 3], ox = (fg * 97) % 360, oy = (fg * 61) % 640;
+      for (let y = -oy; y < H; y += 640) for (let x = -ox; x < W; x += 360) g.drawImage(gr, x, y);
+      g.restore();
+    }
     if (E.tl.progress) {
       g.save(); g.fillStyle = rgba(E.th.text, 0.18); g.fillRect(0, 0, W, 8);
       g.fillStyle = E.th.accent; g.fillRect(0, 0, W * clamp(t / E.tl.duration), 8); g.restore();

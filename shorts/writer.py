@@ -559,6 +559,35 @@ Post: title under 70 characters; description of 2-3 sentences that adds value (n
 4-6 lowercase hashtags including #shorts. The series is a 1-3 word channel segment name."""
 
 
+def _repair(card: dict) -> dict:
+    """Fix small slips the model often makes instead of sending the whole script back (Phase 5 scripts are
+    longer, so every avoidable retry counts): numbers out of range are clamped, an equation of fewer than
+    three parts becomes kinetic text, one of more than seven is cut."""
+    t = card.get("type")
+
+    def clamp_int(k: str, lo: int, hi: int, dflt: int) -> None:
+        try:
+            card[k] = max(lo, min(hi, int(card.get(k, dflt))))
+        except (TypeError, ValueError):
+            card[k] = dflt
+    if t == "network":
+        clamp_int("hops", 2, 4, 2)
+    elif t == "pile":
+        clamp_int("count", 6, 40, 12)
+    elif t == "grid":
+        clamp_int("cols", 1, 10, 10); clamp_int("rows", 1, 4, 4)
+    elif t == "equation":
+        parts = [p for p in card.get("parts") or [] if isinstance(p, dict) and str(p.get("text", "")).strip()]
+        if len(parts) > 7:
+            card["parts"] = parts[:7]
+        elif len(parts) < 3:
+            words = " ".join(str(p.get("text", "")) for p in parts).split()
+            acc = next((str(p.get("text", "")).split()[0] for p in parts if p.get("accent")), "")
+            if 2 <= len(words) <= 8:
+                return {"type": "kinetic", "text": " ".join(words), "accent": acc}
+    return card
+
+
 def _clean(card: dict) -> dict:
     """Drop the schema's "unused" placeholders so cards get their defaults."""
     out: dict = {}
@@ -768,7 +797,7 @@ def card_problems(i: int, card: dict, say: str) -> list[str]:
 
 
 def build_spec(row: dict, data: dict, preset: str, by: str = CLAUDE_MODEL) -> tuple[dict, list[str]]:
-    beats = [{"say": b["say"].strip(), "card": _clean(b["card"]),
+    beats = [{"say": b["say"].strip(), "card": _repair(_clean(b["card"])),
               **({"broll": str(b["broll"]).strip()[:60]} if str(b.get("broll") or "").strip() else {})}
              for b in data["beats"]]
     voice = BRAND_VOICE                    # the writer's own pick is ignored: one narrator for the page
@@ -953,7 +982,7 @@ def _ask(client, messages: list[dict], system: str | None = None):
         raise RuntimeError("Claude API: network error") from e
 
 
-def _write_spec_claude(row: dict, attempts: int = 3) -> Path | None:
+def _write_spec_claude(row: dict, attempts: int = 4) -> Path | None:
     import anthropic
     client = anthropic.Anthropic()
     preset = pick_preset(str(row.get("id", "0")))
@@ -979,6 +1008,7 @@ def _write_spec_claude(row: dict, attempts: int = 3) -> Path | None:
         problems = _keep_last(row, spec, problems, attempt, attempts)
         if not problems and spec is not None:
             problems = _checked(spec)
+            problems += _release_hook(row, problems)
         if not problems and spec is not None:
             path = SPECS / f"{row['slug']}.json"
             write_json(path, spec)
@@ -1166,14 +1196,14 @@ def _gemini_generate(system: str, contents: list[dict], temperature: float = 0.9
     raise RuntimeError("Gemini API: no model answered (" + "; ".join(tried)[-500:] + ")")
 
 
-def _write_spec_gemini(row: dict, attempts: int = 3) -> Path | None:
+def _write_spec_gemini(row: dict, attempts: int = 4) -> Path | None:
     with _budget(WRITER_BUDGET_S):
         if row.get("series") and "_hook" not in row:
             row["_hook"] = hook_lab(row, row["series"])
         return _write_spec_gemini_inner(row, attempts)
 
 
-def _write_spec_gemini_inner(row: dict, attempts: int = 3) -> Path | None:
+def _write_spec_gemini_inner(row: dict, attempts: int = 4) -> Path | None:
     preset = pick_preset(str(row.get("id", "0")))
     system = ((SYSTEM if row.get("series") else LEGACY_SYSTEM) + "\n\nReturn ONLY one JSON object, no markdown, that matches this JSON Schema exactly "
               "(every listed field is required; use \"\", [] or false for fields you do not use):\n"
@@ -1197,6 +1227,7 @@ def _write_spec_gemini_inner(row: dict, attempts: int = 3) -> Path | None:
         problems = _keep_last(row, spec, problems, attempt, attempts)
         if not problems and spec is not None:
             problems = _checked(spec)
+            problems += _release_hook(row, problems)
         if not problems and spec is not None:
             path = SPECS / f"{row['slug']}.json"
             write_json(path, spec)
@@ -1297,7 +1328,7 @@ def hook_lab(row: dict, series: str = "") -> dict | None:
 
 
 # --------------------------------------------------------------------------- entry points
-def write_spec(row: dict, attempts: int = 3) -> Path | None:
+def write_spec(row: dict, attempts: int = 4) -> Path | None:
     """Generate, validate and save specs/<slug>.json for a row; None if it never validates.
     Rows with a series (from the content brain) get the hook lab first and the retention pass.
 
@@ -1393,6 +1424,18 @@ def _soft_only(spec: dict | None, problems: list[str]) -> bool:
     return bool(problems) and misses is not None and all(p in misses for p in problems)
 
 
+def _release_hook(row: dict, problems: list[str]) -> list[str]:
+    """The fact check found a problem in the opening line: the chosen hook stops being required (the writer
+    may write a new, fully true one) instead of the topic failing over a hook it had to keep."""
+    hook = (row.get("_hook") or {}).get("hook")
+    if hook and any(re.search(r"\b(beat 1\b|hook|title|opening)", p, re.I) for p in problems):
+        row["_hook"] = {**row["_hook"], "hook": "", "released": hook}
+        log.warning(f"writer: {row.get('slug')}: the fact check flagged the opening; the chosen hook is no longer required")
+        return ["the fact check flagged the opening line: write a new beat 1 hook that is fully true (it no longer "
+                "has to match the chosen hook), keep it under 12 words, and keep the callback at the end"]
+    return []
+
+
 def _keep_last(row: dict, spec: dict | None, problems: list[str], attempt: int, attempts: int) -> list[str]:
     if attempt == attempts and spec is not None and _soft_only(spec, problems):
         log.warning(f"writer: {row['slug']}: keeping the last draft; retention targets missed: {'; '.join(problems)[:300]}")
@@ -1419,7 +1462,7 @@ TOPIC_SYSTEM = """You choose topics for original 40-45 second faceless explainer
 cards, AI voiceover, word-by-word captions) for an English-speaking audience, mainly in the US, UK, \
 Canada and Australia. Return one JSON object: {"topics": [{"topic": "...", "angle": "..."}]}.
 
-A good topic is one clear idea with a surprising hook that can be explained in about 80 spoken words
+A good topic is one clear idea with a surprising hook that can be explained in about 110 spoken words
 with well-established, checkable facts, and that stays true for years.
 - topic: a plain title, at most 70 characters.
 - angle: one sentence for the scriptwriter: the hook and the takeaway.

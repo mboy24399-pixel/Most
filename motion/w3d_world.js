@@ -73,6 +73,9 @@ W3.World = class {
     this.bgs = [P.sky[0], P.sky[1], P.fog];
     try { this.ambient = W3.WORLDS[wname](ctx) || { update() {} }; }
     catch (e) { this.errors.push(`world ${wname}: ${e}`); this.wname = 'studio'; this.scene.clear(); this.ambient = W3.WORLDS.studio(ctx) || { update() {} }; }
+    /* the world around the set pieces uses cheaper Phong shading (about a third faster on the CPU
+       renderer); the set pieces keep the physically based materials */
+    if (this.cfg.pbrWorld !== true) W3.cheapen(this.scene);
     /* set pieces */
     this.pieces = E.beats.map((b, k) => {
       const d = b.card || {}, kind = d.type || 'title';

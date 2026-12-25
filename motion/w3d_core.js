@@ -338,3 +338,23 @@ W3.mergeStatic = function (root) {
   }
   return out;
 };
+
+/* Phong copies of the physically based materials under `root` (each material converted once; materials
+   shared with set pieces are never changed in place) */
+W3.cheapen = function (root) {
+  const done = new Map();
+  const conv = m => {
+    if (!m || !m.isMeshStandardMaterial) return m;
+    if (done.has(m.uuid)) return done.get(m.uuid);
+    const rough = m.roughness ?? 0.5, metal = m.metalness ?? 0;
+    const k = new THREE.MeshPhongMaterial({
+      color: m.color, map: m.map, emissive: m.emissive, emissiveIntensity: m.emissiveIntensity, emissiveMap: m.emissiveMap,
+      transparent: m.transparent, opacity: m.opacity, side: m.side, flatShading: m.flatShading, depthWrite: m.depthWrite,
+      shininess: 4 + (1 - rough) * (1 - rough) * 90, specular: new THREE.Color(0.06 + 0.3 * metal + 0.12 * (1 - rough), 0.06 + 0.3 * metal + 0.12 * (1 - rough), 0.06 + 0.3 * metal + 0.12 * (1 - rough)),
+    });
+    done.set(m.uuid, k);
+    return k;
+  };
+  root.traverse(o => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(conv) : conv(o.material); });
+  return done.size;
+};

@@ -511,6 +511,8 @@ def number_problems(beats: list[dict], notes: list[str]) -> list[str]:
         for text in shown + [card]:
             for m in _NUM.findall(text):
                 n = m.rstrip(".,").replace(",", "")
+                if len(n) >= 4 and set(n) <= {"0", "1"}:      # a binary code shown as an example, not a claim
+                    continue
                 if n and n not in joined and n not in ("0", "1", "2", "3"):
                     bad.append(f"beat {i + 1} shows the number {m.rstrip('.,')} but no fact note gives it; add a note with its source")
     return sorted(set(bad))[:6]
