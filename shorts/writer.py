@@ -322,7 +322,9 @@ Script rules
 - The last beat is the takeaway: one concrete thing the viewer can do or remember, and it calls back to
   the hook by reusing its key word, so the end loops into the start.
 - Every claim must be well established and checkable. No medical, legal or financial advice; no
-  invented statistics. If you are not sure of a number, leave it out. In post.fact_notes give one line
+  invented statistics. If you are not sure of a number, leave it out. Use at most two numbers in the
+  whole script, and skip technical figures that are hard to state exactly (frequencies, data or symbol
+  rates, speeds, versions): a plain, clearly true comparison explains better. In post.fact_notes give one line
   per number or claim used, with the arithmetic or its source (an organisation or document a checker can
   find, e.g. "FTC consumer alert on gift card scams"), for a human checker. Every number on screen needs
   a note that repeats that number.
@@ -452,7 +454,9 @@ Script rules
   number about to be explained), so there is never a slow moment.
 - The last beat is the takeaway: one concrete thing the viewer can do or remember.
 - Every claim must be well established and checkable. No medical, legal or financial advice; no
-  invented statistics. If you are not sure of a number, leave it out. In post.fact_notes give one line
+  invented statistics. If you are not sure of a number, leave it out. Use at most two numbers in the
+  whole script, and skip technical figures that are hard to state exactly (frequencies, data or symbol
+  rates, speeds, versions): a plain, clearly true comparison explains better. In post.fact_notes give one line
   per number or claim used, with the arithmetic or the reference it comes from, for a human checker.
 - Write in your own words. Do not quote or closely paraphrase any article, book or video. A named
   person's published idea may be mentioned with attribution (e.g. "David Allen's two-minute rule").
@@ -1235,6 +1239,9 @@ def _write_spec_gemini_inner(row: dict, attempts: int = 4) -> Path | None:
                      f"{spec['generated']['fact_check']}); human review required before posting")
             return path
         log.warning(f"writer: {row['slug']} attempt {attempt} invalid: {'; '.join(problems)[:400]}")
+        if any(p.startswith("fact check:") for p in problems):
+            problems.append("for every claim the fact check flagged: cut it, or say something simpler that is clearly "
+                            "true for everyday users; do not swap in another precise technical figure")
         parts = [p for p in content.get("parts", []) or [] if not p.get("thought")] or [{"text": text or "{}"}]
         contents = contents + [{"role": "model", "parts": parts},
                                {"role": "user", "parts": [{"text": "Fix these problems and return the whole "
