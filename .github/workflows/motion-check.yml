@@ -1,6 +1,7 @@
-# Makes the Motion Engine v3 demo video whenever a pull request changes the engine, so the change is seen
-# working before it is merged: the log shows the QA result, the video is in this run's Artifacts, and it
-# is sent to Telegram when TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID are set. Run it by hand to try a look.
+# Makes the demo video whenever a pull request changes the engine, so the change is seen working before it
+# is merged: the log shows the QA result, the video is in this run's Artifacts, and it is sent to Telegram
+# when TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID are set, with the 3D world TEST sheets (2D vs 3D at the same
+# moments, and the same script in six different worlds). Run it by hand to try a look or a world.
 name: motion-check
 
 on:
@@ -10,12 +11,17 @@ on:
       - "shorts/motion.py"
       - "shorts/pipeline.py"
       - "shorts/music.py"
+      - "shorts/variety.py"
+      - "shorts/world_demo.py"
       - ".github/workflows/motion-check.yml"
   workflow_dispatch:
     inputs:
       preset:
         description: "Look: series (the demo's series look), or a theme such as ocean-cyan, plum-coral, ink-gold"
         default: "series"
+      world:
+        description: "3D world for the demo: neon, city, circuit, crystal, space, clay, ocean, sky, void, tunnel, desk, studio, auto, or off (2D)"
+        default: "neon"
 
 permissions:
   contents: read
@@ -60,14 +66,26 @@ jobs:
 
       - name: Engine speed on this runner
         continue-on-error: true
-        run: .venv/bin/python -m shorts motion-bench --frames 120 --pages 1,2,4
+        run: |
+          .venv/bin/python -m shorts motion-bench --frames 120 --pages 1,2,4
+          .venv/bin/python -m shorts motion-bench --frames 120 --pages 1,2,4 --world off
 
       - name: Demo video
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           MOTION_WORKERS: "2"
+          MOTION_BUDGET_S: "420"
+          WORLD: ${{ (inputs.world == 'auto' && 'on') || inputs.world || 'neon' }}
         run: .venv/bin/python -m shorts motion-demo --preset "${{ inputs.preset || 'series' }}" --telegram
+
+      - name: 3D world TEST sheets (2D vs 3D, six worlds)
+        if: always()
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: .venv/bin/python -m shorts world-sheets --telegram
 
       - name: Demo video (download it from this run's Artifacts)
         if: always()
@@ -77,5 +95,6 @@ jobs:
           path: |
             output/**/*.mp4
             output/**/*.txt
+            work/world-sheets/*.jpg
           if-no-files-found: warn
           retention-days: 7

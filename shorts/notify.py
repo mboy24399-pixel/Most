@@ -147,6 +147,9 @@ def send_day(date: str, zip_path: Path | None = None, zip_url: str = "", run_url
         return 0
     chat = os.environ["TELEGRAM_CHAT_ID"].strip()
     videos = sorted((OUTPUT / date).glob("*.mp4"), key=_order)
+    if not videos and os.environ.get("FINAL_RUN", "1").strip() == "0":
+        log.info("telegram: no new videos this run; a later timer today will try again (no notice sent)")
+        return 0
     if not videos:
         text = f"⚠️ Aaj ({_day(date)}) koi nayi reel nahi bani." + (f"\nWajah yahan dekho: {run_url}" if run_url else "")
         _ok(_call("sendMessage", {"chat_id": chat, "text": text}), "no-video notice")

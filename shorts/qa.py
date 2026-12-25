@@ -10,7 +10,14 @@ import numpy as np
 from .assemble import _esc, measure
 from .util import FONTS, FPS, H, W, run
 
-MIN_DUR, MAX_DUR = 20.0, 45.0
+MIN_DUR, MAX_DUR = 20.0, 46.5        # hard limits of the QA gate
+TARGET_V4 = (39.5, 45.5, 42.5)       # Phase 5 scripts: the voice is fitted into 40-45 s (low, high, aim)
+TARGET_LEGACY = (20.5, 44.5, 30.0)   # older 25-35 s scripts
+
+
+def duration_window(raw: dict) -> tuple[float, float, float]:
+    """(low, high, aim) seconds for a spec: 40-45 s for Phase 5 scripts, the old window for older ones."""
+    return TARGET_V4 if str((raw or {}).get("length", "")) == "40-45" else TARGET_LEGACY
 
 # ----------------------------------------------------------------------------- text audit (motion engine)
 # Facebook Reels draws its own interface over these boxes of a 1080x1920 video (top bar, the button rail on
@@ -146,7 +153,7 @@ def motion_stats(video: Path, dur: float, hz: int = 10) -> dict:
 
 def check(video: Path, expected: float, tokens: list[dict], ass: Path, refs: list | None = None,
           engine: str = "pillow", audit: dict | None = None, interrupts: list | None = None,
-          loud_target: float = -16.0, beat_grid: tuple | None = None) -> dict:
+          loud_target: float = -16.0, beat_grid: tuple | None = None, dur_range: tuple | None = None) -> dict:
     """Run every check; returns a report with `passed` and a list of `failures`."""
     rep: dict = {"file": video.name, "checks": {}, "failures": []}
 
@@ -169,7 +176,8 @@ def check(video: Path, expected: float, tokens: list[dict], ass: Path, refs: lis
     need("audio_aac", a.get("codec_name") == "aac", a.get("codec_name"))
     need("audio_48k_stereo", (a.get("sample_rate"), a.get("channels")) == ("48000", 2),
          f"{a.get('sample_rate')} Hz / {a.get('channels')} ch")
-    need("duration_20_45s", MIN_DUR <= dur <= MAX_DUR, round(dur, 2))
+    lo, hi = dur_range or (MIN_DUR, MAX_DUR)
+    need("duration_in_range", lo <= dur <= hi, f"{round(dur, 2)}s (allowed {lo:g}-{hi:g}s)")
     need("duration_matches_plan", abs(dur - expected) < 0.2, f"{dur:.2f}s vs planned {expected:.2f}s")
     nb = int(v.get("nb_frames", 0) or 0)
     need("frame_count", abs(nb - round(expected * fps)) <= 2, nb)

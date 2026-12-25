@@ -338,6 +338,18 @@ def smoke_motion(rep: Report) -> None:
                 f"{len(cards)} new scenes drawn in {time.time() - t0:.1f}s ({feats})" + (f"; errors: {'; '.join(errs)[:200]}" if errs else ""))
     except Exception as e:  # noqa: BLE001
         rep.add("visuals", "motion engine v3", None, f"smoke test failed ({type(e).__name__}: {str(e)[:140]}); classic scenes still work")
+    try:                                   # Phase 5: the same cards as 3D set pieces in a world
+        from . import variety
+        world = variety.pick("doctor", history=[], seed=int(time.time()) // 86400)
+        t0 = time.time()
+        r = motion.smoke(cards, world=world)
+        inf, errs = r["info"], r["errors"]
+        w = inf.get("world") or {}
+        rep.add("visuals", "world engine v4", bool(w) and not errs or None,
+                (f"{len(cards)} 3D set pieces in a {w.get('name')} world ({world['palette']}) in {time.time() - t0:.1f}s" if w else
+                 f"no 3D world ({inf.get('worldError', '?')[:120]}); the 2D engine is used") + (f"; errors: {'; '.join(errs)[:200]}" if errs else ""))
+    except Exception as e:  # noqa: BLE001
+        rep.add("visuals", "world engine v4", None, f"smoke test failed ({type(e).__name__}: {str(e)[:140]}); the 2D engine is used")
 
 
 def check_fonts(rep: Report) -> None:

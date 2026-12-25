@@ -44,7 +44,7 @@ company news). Change it with the repository variable `TOPIC_THEMES`. The best f
 automatically and the run falls back to Flash-Lite when Flash's small free daily quota is used up.
 A busy or hanging model is retried at most once and then tried last for the rest of the run, and each
 topic gets at most 15 minutes of Gemini time, so a slow day for Gemini can't stall the daily run.
-Scripts are 70-85 spoken words (about 30 seconds) in 6-8 short beats, so the picture changes every few
+Scripts are 105-120 spoken words (40-45 seconds) in 9-11 short beats, so the picture changes every few
 seconds, and open with a specific, surprising hook that the first card also shows, readable at the very
 first frame; one concrete example carries the explanation.
 Every video uses the same narrator, Kokoro's `af_heart` (its clearest voice), at a brisk ~160 words a minute with short
@@ -217,7 +217,31 @@ Commands: `python -m shorts preview specs/x.json` (card stills in `work/x/previe
    answer and the takeaway 3% slower.
 2. **Timing**: Kokoro's own durations; faster-whisper (`base.en`) transcribes the voice as a check, and
    provides the timing when the TTS engine has none. Last resort: proportional timing.
-3. **Visuals: Motion Engine v3** (`motion/`, drawn in headless Chrome, frame by frame, in parallel):
+3. **Visuals: World Engine v4 (Phase 5)**: every video is its own 3D world, rendered with three.js in
+   headless Chrome (software WebGL on the CPU, 720x1280 scaled to 1080x1920), and no two recent videos
+   look alike:
+   - 12 worlds (studio, neon city with a synthwave grid, space with ringed planets, a glowing circuit
+     board, pastel clay, a night city with light trails, a data ocean, sky islands, a crystal cave, a void
+     of floating shapes, hexagon portals, a desk), 20 colour palettes, 5 material finishes (gloss, clay,
+     metal, toon, glass), 6 camera languages (glide, orbit, crane, handheld, snap, dutch), 5 entrance
+     styles, 5 paths, 4 headline fonts;
+   - every beat is a real 3D set piece standing in the world: extruded 3D headlines (letters traced from
+     the font and extruded with a bevel), counting 3D numbers, 3D objects for all 61 icons, plaques,
+     pedestals, terminal windows that type, search bars, phones with message bubbles, settings panels,
+     3D bars, rings, donuts, line charts, sorting bars, dominoes that fall, towers that collapse, a quiz
+     whose wrong answer drops away; all 50 card types the writer can pick have their own set piece;
+   - the camera frames each set piece in the content band (clear of Facebook's buttons and the captions),
+     changes angle on spoken words, and flies to the next piece at every cut (fly, swoop, barrel roll,
+     dive, zip), with some cuts as GL shader transitions; a hard flight lands wherever a pattern
+     interrupt is due;
+   - the variety engine (`shorts/variety.py`, history in `state/variety.json`) keeps a world from coming
+     back within 5 videos, a palette within 8, and a world + palette pair within 40; the script writer is
+     told which opening cards recent videos used, so it opens differently;
+   - text audit as below (3D text is projected to the screen and checked); if the world cannot start or
+     fails, the video is made by the 2D Motion Engine v3 (then the Pillow cards), so the run never stops.
+   `WORLD=off` (repository variable) goes back to the 2D engine; `WORLD=neon` (any world name) puts every
+   video in that world. `python -m shorts world-sheets --telegram` sends the before/after and variety sheets.
+   **Motion Engine v3** (`motion/`, the 2D fallback, drawn in headless Chrome, frame by frame, in parallel):
    - 60 fps when the time budget allows (a quick timing probe decides; else 30 fps), 1080x1920;
    - 14 living backgrounds: GLSL shaders (aurora, neon grid, bokeh, colour mesh, circuit, light rays,
      halftone, fluid ink that splats on every scene change, Voronoi cells, reaction-diffusion labyrinth,
@@ -270,7 +294,8 @@ Commands: `python -m shorts preview specs/x.json` (card stills in `work/x/previe
    touches the audio.
 6. **Assembly**: one raw ffmpeg pass: libx264 CRF 18 preset fast, yuv420p, 30 or 60 fps, AAC 48 kHz,
    loudness -14 LUFS / -1.5 dBTP (a 4x-oversampled limiter, then a linear loudnorm correction).
-7. **QA**: ffprobe (1080x1920, h264, aac, fps, duration 20-45 s matches the plan), loudness and true
+7. **QA**: ffprobe (1080x1920, h264, aac, fps, duration matches the plan; scripts are written for 40-45 s and
+   the voice is fitted into that window, 20-46.5 s is the hard limit), loudness and true
    peak, blank-frame scan every 0.5 s, and a pixel check that the captions are really burned in (against
    the engine's own caption render, or the `.ass` render for Pillow videos). A video that fails is
    re-rendered (up to 3 attempts; a motion render that fails QA is redone with the Pillow cards); a

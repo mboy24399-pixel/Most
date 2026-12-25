@@ -296,12 +296,12 @@ def _schema(cards: list) -> dict:
 SCHEMA_V2 = _schema(CARD_SCHEMAS_V2)   # the smaller schema, for a model that rejects the full one
 SCHEMA = _schema(CARD_SCHEMAS)
 
-SYSTEM = """You write scripts for original 25-35 second vertical explainer videos (faceless: animated \
+SYSTEM = """You write scripts for original 40-45 second vertical explainer videos (faceless: animated 3D \
 text cards, AI voiceover, word-by-word captions). You return one JSON object that matches the schema.
 
 Script rules
-- 6 to 8 beats, one idea each and at most 15 spoken words per beat, so the picture changes every few
-  seconds. 70 to 85 spoken words in total (about 30 seconds). Short sentences, spoken style.
+- 9 to 11 beats, one idea each and at most 15 spoken words per beat, so the picture changes every few
+  seconds. 105 to 120 spoken words in total (about 42 seconds). Short sentences, spoken style.
 - Beat 1 is the hook. It must land in the first two seconds, so keep it to 10 words (11 at most) and make
   it specific and surprising: a concrete fact, a popular belief that turns out to be wrong, or an everyday
   moment the viewer knows. Never open with a greeting, the topic's name, "In this video", or a broad
@@ -309,7 +309,7 @@ Script rules
 - Beat 2 starts paying the hook off straight away with the first real piece of the answer.
 - Open loop: the hook makes the viewer want one answer. Write that question in loop.question, answer it
   in a middle beat and give that beat's number in loop.payoff_beat (never beat 1 or the last beat).
-- Pattern interrupts: about every second beat after the hook (at least two of them) uses a scene that
+- Pattern interrupts: about every second beat after the hook (at least three of them) uses a scene that
   breaks the rhythm: quiz, device3d, globe3d, map, route, whiteboard, scribble, collapse, dominoes,
   pile, warp, swarm, text3d, bars3d, reveal or alert.
 - Build the explanation around one concrete example the viewer can picture (a real situation, a real kind
@@ -333,7 +333,7 @@ Script rules
   numbers as words. Mark at most one word per beat as *emphasis*. No other markup, no emoji.
 
 Card rules (one card per beat; it shows that beat's idea)
-- Use at least four different card types and no type more than twice. Beat 1 is a title, stat, ring or
+- Use at least six different card types and no type more than twice. Beat 1 is a title, stat, ring or
   kinetic card whose words state the hook, so it reads in the first second even with the sound off.
 - Pick the card that shows the idea: chat for chatbots, lock for encryption and passwords, flow for data
   moving between devices, chip for hardware, globe for the internet or GPS, phone for apps, messages and
@@ -433,12 +433,12 @@ Post: title under 70 characters; description of 2-3 sentences that adds value (n
 
 # --------------------------------------------------------------------------- validation
 # The writer prompt before the content brain: used for rows without a series (and the before/after test).
-LEGACY_SYSTEM = """You write scripts for original 25-35 second vertical explainer videos (faceless: animated \
+LEGACY_SYSTEM = """You write scripts for original 40-45 second vertical explainer videos (faceless: animated 3D \
 text cards, AI voiceover, word-by-word captions). You return one JSON object that matches the schema.
 
 Script rules
-- 6 to 8 beats, one idea each and at most 15 spoken words per beat, so the picture changes every few
-  seconds. 70 to 85 spoken words in total (about 30 seconds). Short sentences, spoken style.
+- 9 to 11 beats, one idea each and at most 15 spoken words per beat, so the picture changes every few
+  seconds. 105 to 120 spoken words in total (about 42 seconds). Short sentences, spoken style.
 - Beat 1 is the hook. It must land in the first two seconds, so keep it to 10 words and make it specific
   and surprising: a concrete fact, a popular belief that turns out to be wrong, or an everyday moment the
   viewer knows. Never open with a greeting, the topic's name, "In this video", or a broad question such
@@ -461,7 +461,7 @@ Script rules
   numbers as words. Mark at most one word per beat as *emphasis*. No other markup, no emoji.
 
 Card rules (one card per beat; it shows that beat's idea)
-- Use at least four different card types and no type more than twice. Beat 1 is a title, stat, ring or
+- Use at least six different card types and no type more than twice. Beat 1 is a title, stat, ring or
   kinetic card whose words state the hook, so it reads in the first second even with the sound off.
 - Pick the card that shows the idea: chat for chatbots, lock for encryption and passwords, flow for data
   moving between devices, chip for hardware, globe for the internet or GPS, phone for apps, messages and
@@ -778,6 +778,7 @@ def build_spec(row: dict, data: dict, preset: str, by: str = CLAUDE_MODEL) -> tu
         "slug": row["slug"], "title": data["title"], "series": series,
         "voice": {"engine": "kokoro", "name": voice, "speed": VOICE_SPEED,
                   "lang": "en-gb" if voice.startswith("b") else "en-us"},
+        "length": "40-45",                 # Phase 5: the pipeline fits the voice into 40-45 s
         "beats": beats, "style": style_for(preset, series),
         "post": {"title": post["title"], "description": post["description"],
                  "hashtags": post.get("hashtags") or ["#shorts"], "sources": post.get("fact_notes") or []},
@@ -811,8 +812,10 @@ def build_spec(row: dict, data: dict, preset: str, by: str = CLAUDE_MODEL) -> tu
         if n > 22:
             problems.append(f"beat {i + 1} has {n} spoken words; split it so no beat is longer than 15")
     words = sum(per_beat)
-    if words and not 60 <= words <= 95:
-        problems.append(f"{words} spoken words; aim for 70-85")
+    if words and not 96 <= words <= 130:
+        problems.append(f"{words} spoken words; aim for 105-120 (about 42 seconds)")
+    if not 8 <= len(beats) <= 13:
+        problems.append(f"{len(beats)} beats; write 9 to 11")
     return spec, problems
 
 
@@ -886,6 +889,13 @@ def _prompt(row: dict) -> str:
         lines.append(f"Chosen hook (beat 1 says this, lightly edited at most): \"{hook['hook']}\". It makes the viewer "
                      f"ask: \"{hook.get('question', '')}\". Answer that in a middle beat and call back to the hook at the end.")
     lines.append(f"Existing videos (do not repeat their angle): {'; '.join(_recent_titles()) or 'none'}")
+    try:
+        from .variety import writer_hint
+        hint = writer_hint()
+    except Exception:  # noqa: BLE001 - a hint is optional
+        hint = ""
+    if hint:
+        lines.append(f"Variety: {hint}")
     lines.append("Write the video.")
     return "\n".join(lines) + "\n"
 
@@ -1202,7 +1212,7 @@ def _write_spec_gemini_inner(row: dict, attempts: int = 3) -> Path | None:
 
 
 # --------------------------------------------------------------------------- hook lab
-HOOK_SYSTEM = """You write hooks for original 25-35 second faceless explainer reels (animated scenes, AI \
+HOOK_SYSTEM = """You write hooks for original 40-45 second faceless explainer reels (animated scenes, AI \
 voiceover) about AI and everyday tech, for a general English-speaking audience scrolling Facebook Reels.
 The hook is the first line: it decides whether people keep watching.
 Return one JSON object: {"hooks": [{"text": "...", "visual": "...", "question": "..."}]} with exactly 5
@@ -1405,7 +1415,7 @@ def _checked(spec: dict) -> list[str]:
     return [f"fact check: {p}" for p in issues or []]
 
 
-TOPIC_SYSTEM = """You choose topics for original 25-35 second faceless explainer reels (animated text \
+TOPIC_SYSTEM = """You choose topics for original 40-45 second faceless explainer reels (animated text \
 cards, AI voiceover, word-by-word captions) for an English-speaking audience, mainly in the US, UK, \
 Canada and Australia. Return one JSON object: {"topics": [{"topic": "...", "angle": "..."}]}.
 
