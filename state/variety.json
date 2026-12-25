@@ -1,0 +1,84 @@
+{
+ "recent": [
+  {
+   "slug": "how-wi-fi-carries-data-through-the-air",
+   "date": "2026-12-25",
+   "opening": "kinetic",
+   "types": [
+    "kinetic",
+    "device3d",
+    "whiteboard",
+    "wave",
+    "scribble",
+    "hardware",
+    "flow",
+    "reveal",
+    "icons"
+   ],
+   "name": "clay",
+   "palette": "candy",
+   "finish": "gloss",
+   "camera": "handheld",
+   "cuts": "shader",
+   "entrance": "drop",
+   "path": "line",
+   "font": "Poppins-Black",
+   "screen": "kiosk",
+   "world": "clay"
+  },
+  {
+   "slug": "myth-you-can-always-spot-an-ai-image-by",
+   "date": "2026-12-25",
+   "opening": "title",
+   "types": [
+    "title",
+    "whiteboard",
+    "neural",
+    "reveal",
+    "quiz",
+    "icons",
+    "code",
+    "search",
+    "kinetic"
+   ],
+   "name": "sky",
+   "palette": "dusk",
+   "finish": "toon",
+   "camera": "crane",
+   "cuts": "flights",
+   "entrance": "rise",
+   "path": "zigzag",
+   "font": "ArchivoBlack-Regular",
+   "screen": "phone",
+   "world": "sky"
+  },
+  {
+   "slug": "what-multimodal-ai-means",
+   "date": "2026-12-25",
+   "opening": "stat",
+   "types": [
+    "stat",
+    "device3d",
+    "icons",
+    "whiteboard",
+    "neural",
+    "reveal",
+    "quiz",
+    "flow",
+    "phone",
+    "text3d",
+    "warp"
+   ],
+   "name": "ocean",
+   "palette": "electric",
+   "finish": "glass",
+   "camera": "orbit",
+   "cuts": "shader",
+   "entrance": "spin",
+   "path": "stairs",
+   "font": "Anton-Regular",
+   "screen": "kiosk",
+   "world": "ocean"
+  }
+ ]
+}

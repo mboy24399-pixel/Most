@@ -1,0 +1,382 @@
+{
+  "slug": "what-multimodal-ai-means",
+  "title": "What Multimodal AI Actually Means",
+  "series": "AI News Explained",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "length": "40-45",
+  "beats": [
+    {
+      "say": "Snap a fridge photo and [AI|A I] writes your *dinner* recipe.",
+      "card": {
+        "type": "stat",
+        "kicker": "AI NEWS",
+        "value": "RECIPE",
+        "label": "SNAP A FRIDGE PHOTO",
+        "sub": "AI WRITES IT",
+        "cue": "recipe"
+      },
+      "broll": "person taking photo of fridge"
+    },
+    {
+      "say": "This is *multimodal* [AI|A I]. It understands more than text.",
+      "card": {
+        "type": "device3d",
+        "device": "phone",
+        "screen": "AI",
+        "label": "MULTIMODAL",
+        "sub": "BEYOND TEXT",
+        "cue": "multimodal"
+      }
+    },
+    {
+      "say": "Early chatbots only understood the *typed* word.",
+      "card": {
+        "type": "icons",
+        "title": "INPUT TYPES",
+        "items": [
+          {
+            "icon": "chat",
+            "label": "TEXT",
+            "cue": "chatbots"
+          },
+          {
+            "icon": "screen",
+            "label": "KEYBOARD",
+            "cue": "only"
+          },
+          {
+            "icon": "mail",
+            "label": "MESSAGES",
+            "cue": "word"
+          }
+        ],
+        "footer": "TEXT ONLY"
+      }
+    },
+    {
+      "say": "How does it see objects and turn them into *logic*?",
+      "card": {
+        "type": "whiteboard",
+        "title": "THE PROCESS",
+        "items": [
+          {
+            "icon": "camera",
+            "label": "PHOTO",
+            "cue": "see"
+          },
+          {
+            "icon": "brain",
+            "label": "LOGIC",
+            "cue": "logic"
+          }
+        ],
+        "arrows": true
+      }
+    },
+    {
+      "say": "It treats pixels and sounds as parts of the *same* language.",
+      "card": {
+        "type": "neural",
+        "label": "SHARED SYSTEM",
+        "sub": "CROSS-MODAL",
+        "input": "DATA",
+        "output": "MEANING"
+      }
+    },
+    {
+      "say": "Inside the model, a photo of an egg *is* the word egg.",
+      "card": {
+        "type": "reveal",
+        "word": "EGG",
+        "label": "PIXELS TO WORD",
+        "sub": "SHARED SPACE",
+        "cue": "egg"
+      }
+    },
+    {
+      "say": "They share a *map*, connecting what it sees to what it knows.",
+      "card": {
+        "type": "quiz",
+        "question": "How does AI \"see\" eggs?",
+        "options": [
+          "READ LABEL",
+          "MAP PIXELS"
+        ],
+        "answer": 1,
+        "verdict": "FACT",
+        "cue": "map"
+      }
+    },
+    {
+      "say": "It does not just name items; it understands how they *work* together.",
+      "card": {
+        "type": "flow",
+        "title": "COOKING LOGIC",
+        "steps": [
+          {
+            "icon": "camera",
+            "label": "PHOTO",
+            "cue": "name"
+          },
+          {
+            "icon": "brain",
+            "label": "REASON",
+            "cue": "work"
+          },
+          {
+            "icon": "file",
+            "label": "RECIPE",
+            "cue": "together"
+          }
+        ],
+        "packet": "IDEA",
+        "note": "AI REASONING"
+      },
+      "broll": "chef looking at a tablet"
+    },
+    {
+      "say": "It sees you have *eggs* and suggests a meal using them.",
+      "card": {
+        "type": "phone",
+        "app": "AI Chef",
+        "lines": [
+          "Found: 3 eggs",
+          "Found: Spinach"
+        ],
+        "label": "ITEMS IDENTIFIED",
+        "icon": "sparkle"
+      }
+    },
+    {
+      "say": "One *brain* now hears you, reads charts, and scans your fridge.",
+      "card": {
+        "type": "text3d",
+        "text": "BRAIN",
+        "sub": "ALL-IN-ONE",
+        "cue": "brain"
+      }
+    },
+    {
+      "say": "Multimodal [AI|A I] turns your *world* into a dinner recipe.",
+      "card": {
+        "type": "warp",
+        "text": "DINNER",
+        "sub": "READY TO COOK",
+        "cue": "recipe"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#0B0820",
+      "bg_bottom": "#1C1240",
+      "accent": "#B388FF",
+      "text": "#F7F2FF",
+      "muted": "#A99CC9",
+      "font_head": "Montserrat-Black.ttf",
+      "font_body": "Montserrat-Bold.ttf",
+      "pattern": "stars",
+      "panel": "glass",
+      "header": "pill",
+      "radius": 30,
+      "glows": 3
+    },
+    "captions": {
+      "font": "Montserrat-ExtraBold.ttf",
+      "size": 80,
+      "mode": "pop",
+      "max_words": 2,
+      "y": 1370,
+      "upper": true
+    },
+    "music": {
+      "key": "E",
+      "bpm": 72,
+      "progression": [
+        [
+          0,
+          "add9"
+        ],
+        [
+          5,
+          "maj7"
+        ],
+        [
+          9,
+          "min7"
+        ],
+        [
+          7,
+          "sus2"
+        ]
+      ],
+      "plucks": false,
+      "brightness": 0.65,
+      "cutoff": 3200,
+      "reverb": 3.6,
+      "wet": 0.45
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "breathe",
+    "beat_gap": 0.18,
+    "look": {
+      "name": "neon",
+      "bg": [
+        "gyroid",
+        "warp"
+      ],
+      "transitionsGL": [
+        "zoomblur",
+        "luma",
+        "ink",
+        "morph"
+      ]
+    }
+  },
+  "post": {
+    "title": "What Multimodal AI Actually Means",
+    "description": "Ever wondered how AI can write a recipe just by looking at a photo? This is the power of multimodal AI, where text and images share the same 'brain' to understand our world.",
+    "hashtags": [
+      "ai",
+      "multimodal",
+      "tech",
+      "explained",
+      "shorts"
+    ],
+    "sources": [
+      "Early chatbots (Beat 3) like GPT-3 were text-based and did not process images or files natively.",
+      "Shared map (Beat 7) refers to joint embedding spaces like OpenAI's CLIP where images and text are represented in the same mathematical space.",
+      "AI identifies objects (Beat 9) through visual recognition models but cannot see inside opaque containers without external data."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3-flash-preview",
+    "at": "2026-12-25 19:30:11",
+    "preset": "deep-violet",
+    "review": "required",
+    "brain": {
+      "series": "AI News Explained",
+      "topic_score": "71",
+      "source": "evergreen",
+      "hook": "Snap a fridge photo and AI writes your dinner recipe.",
+      "hook_score": 25,
+      "hooks": [
+        {
+          "text": "A single AI model now processes 1,000 images simultaneously.",
+          "visual": "A rapid blur of diverse digital photos.",
+          "question": "How can one system process so much visual data at once?",
+          "scores": {
+            "specific": 8,
+            "surprising": 7,
+            "visual": 6,
+            "true": 5
+          },
+          "total": 22,
+          "bonus": 0,
+          "ok": false,
+          "why": "judged not fully true; Specific number is catchy but 'simultaneously' is technically debatable for most users."
+        },
+        {
+          "text": "You think AI only reads text, but it's actually watching.",
+          "visual": "A robot eye looking at a paragraph of text.",
+          "question": "How does AI translate visual input into understandable text?",
+          "scores": {
+            "specific": 3,
+            "surprising": 6,
+            "visual": 4,
+            "true": 7
+          },
+          "total": 13,
+          "bonus": 0,
+          "ok": false,
+          "why": "judged not fully true; Uses personification which is engaging but slightly vague and ominous."
+        },
+        {
+          "text": "Snap a fridge photo and AI writes your dinner recipe.",
+          "visual": "A phone screen showing a photo of milk and eggs.",
+          "question": "How does the AI identify objects and create logic from them?",
+          "scores": {
+            "specific": 9,
+            "surprising": 7,
+            "visual": 10,
+            "true": 10
+          },
+          "total": 25,
+          "bonus": -1,
+          "ok": true,
+          "why": "Excellent concrete example that is easy to visualize and factually accurate."
+        },
+        {
+          "text": "One digital brain now understands text, sight, and sound simultaneously.",
+          "visual": "Iconic symbols of a book, eye, and ear merging.",
+          "question": "What technology allows AI to sync different types of information?",
+          "scores": {
+            "specific": 5,
+            "surprising": 5,
+            "visual": 3,
+            "true": 9
+          },
+          "total": 14,
+          "bonus": 0,
+          "ok": true,
+          "why": "Accurately defines the term but 'digital brain' is a visual cliché."
+        },
+        {
+          "text": "Uploading a screenshot lets AI read and see your data.",
+          "visual": "A cursor dragging a screenshot into a chat window.",
+          "question": "What happens inside the AI when it receives an image instead of text?",
+          "scores": {
+            "specific": 7,
+            "surprising": 4,
+            "visual": 8,
+            "true": 9
+          },
+          "total": 18,
+          "bonus": -1,
+          "ok": true,
+          "why": "Clear and practical but lacks the 'stop-scrolling' surprise factor."
+        }
+      ],
+      "loop": {
+        "question": "How does the AI identify objects and create logic from them?",
+        "payoff_beat": 7
+      },
+      "example": "A photo of a kitchen fridge used to generate a recipe.",
+      "retention_misses": []
+    },
+    "fact_check": "passed",
+    "fact_check_passes": 2,
+    "slot": {
+      "date": "20261225",
+      "slot": 6,
+      "series": "AI News Explained",
+      "post_time": {
+        "et": "8:00 PM ET",
+        "ist": "6:30 AM IST (next day)",
+        "iso": "2026-12-26T06:30+05:30"
+      }
+    },
+    "video": {
+      "duration": 39.13,
+      "fps": 30,
+      "mood": "newsy",
+      "bpm": 102.25,
+      "visuals": "cards"
+    }
+  }
+}

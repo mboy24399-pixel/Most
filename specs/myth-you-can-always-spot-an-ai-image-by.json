@@ -1,0 +1,355 @@
+{
+  "slug": "myth-you-can-always-spot-an-ai-image-by",
+  "title": "Why You Can't Spot AI Images by Hands Anymore",
+  "series": "AI Myth vs Fact",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "length": "40-45",
+  "beats": [
+    {
+      "say": "The extra *finger* trick for spotting AI images is dead.",
+      "card": {
+        "type": "title",
+        "kicker": "MYTH BUSTED",
+        "headline": "EXTRA FINGER\nTRICK IS DEAD",
+        "sub": "AI hand tricks changed"
+      },
+      "broll": "person holding smartphone scrolling photos"
+    },
+    {
+      "say": "Early AI *tools* messed up because hands have complex shapes and folded fingers.",
+      "card": {
+        "type": "whiteboard",
+        "title": "Why hands were hard",
+        "items": [
+          {
+            "icon": "image",
+            "label": "Complex Shapes",
+            "cue": "shapes"
+          },
+          {
+            "icon": "brain",
+            "label": "Folded Fingers",
+            "cue": "fingers"
+          }
+        ],
+        "arrows": true
+      }
+    },
+    {
+      "say": "But newer *models* trained on millions of clear hand photos fixed that problem.",
+      "card": {
+        "type": "neural",
+        "label": "Hand Training Data",
+        "sub": "Million photo datasets",
+        "input": "Hand Photos",
+        "output": "5 Fingers"
+      }
+    },
+    {
+      "say": "Now, tools like *Midjourney* draw five normal fingers with real lighting almost every time.",
+      "card": {
+        "type": "reveal",
+        "word": "PERFECT",
+        "label": "AI Hand Generation",
+        "sub": "Draws 5 fingers",
+        "cue": "fingers"
+      }
+    },
+    {
+      "say": "So if fingers look *real*, how do you spot a fake photo today?",
+      "card": {
+        "type": "quiz",
+        "question": "How do you spot modern AI photos?",
+        "options": [
+          "Count fingers",
+          "Check context"
+        ],
+        "answer": 1,
+        "verdict": "CHECK CONTEXT"
+      }
+    },
+    {
+      "say": "Look for blurry *backgrounds*, strange reflections, or weird clothing patterns instead.",
+      "card": {
+        "type": "icons",
+        "title": "New AI Visual Clues",
+        "items": [
+          {
+            "icon": "search",
+            "label": "Odd Backgrounds",
+            "cue": "backgrounds"
+          },
+          {
+            "icon": "eye",
+            "label": "Reflections",
+            "cue": "reflections"
+          },
+          {
+            "icon": "target",
+            "label": "Weird Textures"
+          }
+        ],
+        "footer": "Look at details"
+      }
+    },
+    {
+      "say": "AI tools also hide digital *watermarks* right inside the image file data.",
+      "card": {
+        "type": "code",
+        "title": "C2PA Metadata Standard",
+        "lines": [
+          "$ exiftool ai_photo.jpg",
+          "Signature: C2PA_Verified",
+          "Generator: Midjourney v6"
+        ],
+        "note": "Hidden digital signature"
+      }
+    },
+    {
+      "say": "A quick reverse image *search* shows where a photo came from before you trust it.",
+      "card": {
+        "type": "search",
+        "query": "Find image source online",
+        "results": [
+          "Original stock photo source",
+          "AI gallery showcase upload"
+        ],
+        "flag": 1,
+        "label": "AI GENERATED",
+        "cue": "came"
+      }
+    },
+    {
+      "say": "Don't just count *fingers*; always check the source and context to spot AI fakes.",
+      "card": {
+        "type": "kinetic",
+        "text": "CHECK SOURCE NOT FINGERS",
+        "accent": "FINGERS"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#120607",
+      "bg_bottom": "#2A0D12",
+      "accent": "#FF4D5E",
+      "text": "#FFF1F2",
+      "muted": "#C29AA0",
+      "font_head": "Montserrat-Black.ttf",
+      "font_body": "Poppins-SemiBold.ttf",
+      "pattern": "arcs",
+      "panel": "glass",
+      "header": "pill",
+      "radius": 28,
+      "glows": 3
+    },
+    "captions": {
+      "font": "Poppins-Black.ttf",
+      "size": 78,
+      "mode": "box",
+      "max_words": 2,
+      "y": 1380,
+      "upper": true
+    },
+    "music": {
+      "key": "A",
+      "bpm": 100,
+      "progression": [
+        [
+          0,
+          "min7"
+        ],
+        [
+          8,
+          "maj7"
+        ],
+        [
+          3,
+          "maj"
+        ],
+        [
+          10,
+          "sus2"
+        ]
+      ],
+      "plucks": true,
+      "pluck_density": 0.85,
+      "pattern": [
+        0,
+        1,
+        2,
+        1,
+        3,
+        2,
+        1,
+        2
+      ],
+      "brightness": 0.45,
+      "cutoff": 2200,
+      "reverb": 2.2,
+      "wet": 0.3
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "push",
+    "beat_gap": 0.18,
+    "look": {
+      "name": "punch",
+      "bg": [
+        "ink",
+        "grid"
+      ],
+      "transitionsGL": [
+        "rgbsplit",
+        "luma",
+        "zoomblur",
+        "whip"
+      ]
+    }
+  },
+  "post": {
+    "title": "Why You Can't Spot AI Images by Hands Anymore",
+    "description": "Modern generative AI tools like Midjourney draw normal hands now. Here is why counting fingers fails and how to spot fake images today.",
+    "hashtags": [
+      "#ai",
+      "#tech",
+      "#mythbusting",
+      "#midjourney",
+      "#shorts"
+    ],
+    "sources": [
+      "The extra finger trick for spotting AI images is dead: Generative AI tools like Midjourney v6 and DALL-E 3 reliably render correct 5-finger hands.",
+      "5 fingers: Human hands have 5 fingers, which current image generators render correctly.",
+      "C2PA Metadata Standard: Coalition for Content Provenance and Authenticity (C2PA) standard embeds metadata to indicate AI generation."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3.5-flash",
+    "at": "2026-12-25 19:14:17",
+    "preset": "crimson-night",
+    "review": "required",
+    "brain": {
+      "series": "AI Myth vs Fact",
+      "topic_score": "80",
+      "source": "evergreen",
+      "hook": "The extra finger trick for spotting AI images is dead.",
+      "hook_score": 20,
+      "hooks": [
+        {
+          "text": "Nine out of ten new AI images get the fingers right.",
+          "visual": "A photo of a hand with exactly five realistic fingers.",
+          "question": "How do you spot a fake AI image if the hands look perfect?",
+          "scores": {
+            "specific": 8,
+            "surprising": 7,
+            "visual": 6,
+            "true": 5
+          },
+          "total": 22,
+          "bonus": 0,
+          "ok": false,
+          "why": "judged not fully true; The exact 9 out of 10 statistic is unverified, making it slightly misleading."
+        },
+        {
+          "text": "Counting fingers won't catch fake AI photos anymore.",
+          "visual": "Close-up of someone zooming in on a hand in a photo.",
+          "question": "What should you look for instead of distorted hands to spot AI images?",
+          "scores": {
+            "specific": 6,
+            "surprising": 6,
+            "visual": 7,
+            "true": 8
+          },
+          "total": 18,
+          "bonus": -1,
+          "ok": true,
+          "why": "Accurately reflects how modern AI image generators have largely fixed hand anatomy."
+        },
+        {
+          "text": "You still zoom in on hands to check for AI.",
+          "visual": "A thumb pinching to zoom in on a portrait photo's hand.",
+          "question": "Why is checking hands no longer a reliable way to spot AI?",
+          "scores": {
+            "specific": 5,
+            "surprising": 3,
+            "visual": 8,
+            "true": 9
+          },
+          "total": 16,
+          "bonus": 0,
+          "ok": true,
+          "why": "Very easy to show zooming in on a phone screen, but lacks a strong hook angle."
+        },
+        {
+          "text": "The extra finger trick for spotting AI images is dead.",
+          "visual": "A red X stamping over a 6-fingered hand diagram.",
+          "question": "Why does the extra finger trick no longer work for detecting AI images?",
+          "scores": {
+            "specific": 7,
+            "surprising": 7,
+            "visual": 7,
+            "true": 8
+          },
+          "total": 20,
+          "bonus": -1,
+          "ok": true,
+          "why": "Bold claim that accurately highlights the obsolescence of the extra-finger artifact check."
+        },
+        {
+          "text": "When you check hands for AI, you miss real clues.",
+          "visual": "A magnifying glass hovering over hands while the photo background glows.",
+          "question": "What real clues are you missing when you only look at hands?",
+          "scores": {
+            "specific": 5,
+            "surprising": 5,
+            "visual": 5,
+            "true": 8
+          },
+          "total": 14,
+          "bonus": -1,
+          "ok": true,
+          "why": "True statement about consumer behavior, but less visually vivid in frame one."
+        }
+      ],
+      "loop": {
+        "question": "Why does the extra finger trick no longer work for detecting AI images?",
+        "payoff_beat": 4
+      },
+      "example": "Midjourney photo",
+      "retention_misses": []
+    },
+    "fact_check": "passed",
+    "fact_check_passes": 2,
+    "slot": {
+      "date": "20261225",
+      "slot": 5,
+      "series": "AI Myth vs Fact",
+      "post_time": {
+        "et": "12:00 PM ET",
+        "ist": "10:30 PM IST",
+        "iso": "2026-12-25T22:30+05:30"
+      }
+    },
+    "video": {
+      "duration": 42.97,
+      "fps": 30,
+      "mood": "playful",
+      "bpm": 108.5,
+      "visuals": "cards"
+    }
+  }
+}

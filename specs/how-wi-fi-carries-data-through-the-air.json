@@ -1,0 +1,375 @@
+{
+  "slug": "how-wi-fi-carries-data-through-the-air",
+  "title": "How Wi-Fi Carries Data Through the Air",
+  "series": "How It Works in 30s",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "length": "40-45",
+  "beats": [
+    {
+      "say": "Your router pulses five billion radio waves every single second.",
+      "card": {
+        "type": "kinetic",
+        "text": "5 BILLION WAVES PER SECOND",
+        "accent": "BILLION"
+      },
+      "broll": "wireless router glowing lights"
+    },
+    {
+      "say": "Those invisible high speed waves pass straight through walls to reach your phone.",
+      "card": {
+        "type": "device3d",
+        "device": "phone",
+        "screen": "WI-FI",
+        "label": "RADIO WAVES",
+        "sub": "5 GHz frequency band",
+        "cue": "phone"
+      }
+    },
+    {
+      "say": "Your internet connection delivers your favorite video to the router as digital code.",
+      "card": {
+        "type": "whiteboard",
+        "title": "DATA INCOMING",
+        "items": [
+          {
+            "icon": "cloud",
+            "label": "Internet",
+            "cue": "internet"
+          },
+          {
+            "icon": "code",
+            "label": "Code",
+            "cue": "code"
+          }
+        ],
+        "arrows": true
+      }
+    },
+    {
+      "say": "The router slightly changes the shape of its radio signal to send that code.",
+      "card": {
+        "type": "wave",
+        "label": "SIGNAL PATTERNS",
+        "sub": "Changing waves to send data"
+      }
+    },
+    {
+      "say": "By shifting wave patterns, the router packs binary *code* straight onto those signals.",
+      "card": {
+        "type": "scribble",
+        "text": "Wave shifts carry binary code",
+        "mark": "code",
+        "note": "Encoded Data",
+        "cue": "code"
+      }
+    },
+    {
+      "say": "Your phone antenna catches these shifting signal patterns thousands of times every second.",
+      "card": {
+        "type": "hardware",
+        "title": "ANTENNA RECEIVER",
+        "parts": [
+          {
+            "icon": "wifi",
+            "label": "Antenna",
+            "value": "Signal"
+          },
+          {
+            "icon": "chip",
+            "label": "Decoder",
+            "value": "Bits"
+          }
+        ],
+        "note": "Captures shifting patterns",
+        "cue": "antenna"
+      }
+    },
+    {
+      "say": "The phone chip reads those wave changes and turns them back into data.",
+      "card": {
+        "type": "flow",
+        "title": "DECODING PIPELINE",
+        "steps": [
+          {
+            "icon": "wifi",
+            "label": "Waves",
+            "cue": "changes"
+          },
+          {
+            "icon": "chip",
+            "label": "Chip",
+            "cue": "chip"
+          },
+          {
+            "icon": "code",
+            "label": "Binary",
+            "cue": "data"
+          }
+        ],
+        "packet": "10110",
+        "note": "Signal to data"
+      }
+    },
+    {
+      "say": "Your favorite app then rebuilds every tiny *pixel* to play the video.",
+      "card": {
+        "type": "reveal",
+        "word": "STREAM",
+        "label": "PIXEL RECONSTRUCTION",
+        "sub": "Frame restored",
+        "cue": "pixel"
+      }
+    },
+    {
+      "say": "Next time you stream, remember those five billion radio waves working together.",
+      "card": {
+        "type": "icons",
+        "title": "WI-FI DATA",
+        "items": [
+          {
+            "icon": "wifi",
+            "label": "Radio Waves",
+            "cue": "waves"
+          },
+          {
+            "icon": "phone",
+            "label": "Phone Antenna",
+            "cue": "stream"
+          },
+          {
+            "icon": "play",
+            "label": "Video Stream",
+            "cue": "together"
+          }
+        ],
+        "footer": "5 billion waves every second"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#031419",
+      "bg_bottom": "#08303A",
+      "accent": "#2FE6E6",
+      "text": "#ECFEFF",
+      "muted": "#8FB8BE",
+      "font_head": "Anton-Regular.ttf",
+      "font_body": "Poppins-SemiBold.ttf",
+      "pattern": "dots",
+      "panel": "glass",
+      "header": "plain",
+      "radius": 26,
+      "glows": 2
+    },
+    "captions": {
+      "font": "Poppins-ExtraBold.ttf",
+      "size": 78,
+      "mode": "color",
+      "max_words": 3,
+      "y": 1395,
+      "upper": true,
+      "progress": {
+        "y": 0,
+        "h": 8
+      }
+    },
+    "music": {
+      "key": "D",
+      "bpm": 88,
+      "progression": [
+        [
+          0,
+          "maj7"
+        ],
+        [
+          9,
+          "min7"
+        ],
+        [
+          5,
+          "maj9"
+        ],
+        [
+          7,
+          "sus4"
+        ]
+      ],
+      "plucks": true,
+      "pluck_density": 0.7,
+      "pattern": [
+        0,
+        2,
+        1,
+        3,
+        2,
+        1,
+        0,
+        2
+      ],
+      "brightness": 0.5,
+      "cutoff": 2400,
+      "reverb": 2.6,
+      "wet": 0.33
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "pull",
+    "beat_gap": 0.18,
+    "look": {
+      "name": "cold",
+      "bg": [
+        "cells",
+        "circuit"
+      ],
+      "transitionsGL": [
+        "cube",
+        "zoomblur",
+        "ink",
+        "morph"
+      ]
+    }
+  },
+  "post": {
+    "title": "How Wi-Fi Carries Data Through the Air",
+    "description": "Ever wonder how invisible radio signals carry smooth videos to your phone? Here is how home routers encode internet data into wave patterns floating through the air.",
+    "hashtags": [
+      "#tech",
+      "#wifi",
+      "#howitworks",
+      "#technology",
+      "#shorts"
+    ],
+    "sources": [
+      "5 GHz Wi-Fi operates at 5 gigahertz frequency, which equals 5 billion electromagnetic cycles or wave pulses per second (IEEE 802.11 standards)."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3.6-flash",
+    "at": "2026-12-25 19:01:13",
+    "preset": "ocean-cyan",
+    "review": "required",
+    "brain": {
+      "series": "How It Works in 30s",
+      "topic_score": "72",
+      "source": "evergreen",
+      "hook": "Your router pulses five billion radio waves every single second.",
+      "hook_score": 25,
+      "hooks": [
+        {
+          "text": "Your router pulses five billion radio waves every single second.",
+          "visual": "Glowing pulse rings radiating rapidly from router antennas.",
+          "question": "How do billions of invisible pulses turn into a video?",
+          "scores": {
+            "specific": 9,
+            "surprising": 8,
+            "visual": 7,
+            "true": 9
+          },
+          "total": 25,
+          "bonus": 0,
+          "ok": true,
+          "why": "Accurately references 5 GHz frequency with a punchy, tangible metric."
+        },
+        {
+          "text": "Wi-Fi is not the internet; it is just radio.",
+          "visual": "Router emitting standard FM-style radio wave ripples.",
+          "question": "How does a standard radio wave carry complex website data?",
+          "scores": {
+            "specific": 6,
+            "surprising": 8,
+            "visual": 5,
+            "true": 10
+          },
+          "total": 19,
+          "bonus": 0,
+          "ok": true,
+          "why": "Clears up a widespread misconception immediately, though visually abstract."
+        },
+        {
+          "text": "You tap play, and invisible radio waves build your movie.",
+          "visual": "Thumb tapping screen while ghost-like waves hit the phone.",
+          "question": "How does raw electromagnetic radiation carry high-definition pictures and sound?",
+          "scores": {
+            "specific": 5,
+            "surprising": 4,
+            "visual": 7,
+            "true": 8
+          },
+          "total": 16,
+          "bonus": 0,
+          "ok": true,
+          "why": "Relatable action, but phrasing feels generic rather than eye-opening."
+        },
+        {
+          "text": "Your phone reads microscopic wave wobbles as ones and zeros.",
+          "visual": "Fluctuating wave line transforming directly into glowing binary numbers.",
+          "question": "How do subtle shifts in a radio wave become digital code?",
+          "scores": {
+            "specific": 8,
+            "surprising": 7,
+            "visual": 8,
+            "true": 6
+          },
+          "total": 23,
+          "bonus": 0,
+          "ok": false,
+          "why": "judged not fully true; Great modulation visual, though Wi-Fi wavelengths are centimeters long, not microscopic."
+        },
+        {
+          "text": "When you tap send, your phone flashes invisible radio pulses.",
+          "visual": "Finger tapping 'Send' as a burst of colored waves erupts.",
+          "question": "How do those invisible radio bursts turn into a delivered message?",
+          "scores": {
+            "specific": 6,
+            "surprising": 5,
+            "visual": 8,
+            "true": 9
+          },
+          "total": 18,
+          "bonus": -1,
+          "ok": true,
+          "why": "Strong opening action frame, but radio pulses carrying data is common knowledge."
+        }
+      ],
+      "loop": {
+        "question": "How do billions of invisible pulses carry a video?",
+        "payoff_beat": 5
+      },
+      "example": "streaming a video on a smartphone via a home router",
+      "retention_misses": []
+    },
+    "fact_check": "passed",
+    "fact_check_passes": 2,
+    "slot": {
+      "date": "20261225",
+      "slot": 4,
+      "series": "How It Works in 30s",
+      "post_time": {
+        "et": "8:00 AM ET",
+        "ist": "6:30 PM IST",
+        "iso": "2026-12-25T18:30+05:30"
+      }
+    },
+    "video": {
+      "duration": 42.63,
+      "fps": 30,
+      "mood": "curious",
+      "bpm": 97.75,
+      "visuals": "cards"
+    }
+  }
+}
