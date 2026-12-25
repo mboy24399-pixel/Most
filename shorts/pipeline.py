@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-from . import align, assemble, audio, broll, captions, motion, music, qa, tts, visuals
+from . import align, assemble, audio, broll, captions, motion, music, qa, tts, variety, visuals
 from .spec import Spec, load_spec, norm
 from .util import (OUTPUT, ROOT, Stage, W, WORK, file_digest, log, read_json, write_json)
 
@@ -39,6 +39,7 @@ class Result:
     audio: dict | None = None
     qa: dict = field(default_factory=dict)
     error: str = ""
+    world: dict | None = None             # Phase 5: the 3D world the video was rendered in (None: 2D)
 
 
 # --------------------------------------------------------------------------- voice + timing
@@ -336,6 +337,7 @@ def stage_render_motion(spec: Spec, wd: Path, tl: dict, tokens: list[dict], audi
     if st.done("final.mp4", "refs.json"):
         log.info(f"[{spec.slug}] render: cached (motion engine)")
         res.interrupts = read_json(st.path("interrupts.json")) if st.path("interrupts.json").exists() else None
+        res.world = read_json(st.path("world.json")) if st.path("world.json").exists() else None
         return st.path("final.mp4"), read_json(st.path("refs.json"))
     st.begin()
     info = motion.render(tl, audio, st.path("final.mp4"), st.path("frames"), caption_times=times)
@@ -343,6 +345,10 @@ def stage_render_motion(spec: Spec, wd: Path, tl: dict, tokens: list[dict], audi
     write_json(st.path("refs.json"), refs)
     write_json(st.path("interrupts.json"), info.get("interrupts", []))
     res.interrupts = info.get("interrupts", [])
+    res.world = info.get("world") or None
+    res.engines["world_error"] = info.get("world_error", "")
+    if res.world:
+        write_json(st.path("world.json"), res.world)
     st.finish(**{k: v for k, v in info.items() if k != "refs"})
     if info["errors"]:
         res.fallbacks.append(f"motion engine notes: {'; '.join(info['errors'])[:200]}")
@@ -351,6 +357,21 @@ def stage_render_motion(spec: Spec, wd: Path, tl: dict, tokens: list[dict], audi
 
 def stage_render(spec: Spec, wd: Path, timing: dict, tokens: list[dict], ass: Path, audio: Path, salt: int,
                  res: Result, tl: dict | None = None) -> tuple[Path, list | None]:
+    if tl is not None and tl.get("world"):
+        try:
+            mp4, refs = stage_render_motion(spec, wd, tl, tokens, audio, res)
+            if res.world is None:
+                raise RuntimeError(f"3D world did not start: {res.engines.get('world_error', '?')}")
+            w = tl["world"]
+            res.engines["visuals"] = (f"World Engine v4 (Chrome + three.js: a {w['name']} world, {w['palette']} palette, "
+                                      f"{w['finish']} finish, {w['camera']} camera, 3D set pieces, kinetic captions)")
+            return mp4, refs
+        except Exception as e:  # noqa: BLE001 - the 2D engine and the Pillow cards still work
+            msg = f"3D world failed -> 2D motion engine ({type(e).__name__}: {str(e).splitlines()[0][:200]})"
+            log.warning(f"[{spec.slug}] FALLBACK: {msg}")
+            res.fallbacks.append(msg)
+            res.world = None
+            tl = {**tl, "world": None}
     if tl is not None:
         try:
             mp4, refs = stage_render_motion(spec, wd, tl, tokens, audio, res)
@@ -469,19 +490,35 @@ def produce(spec_path: Path | dict, n: int, date: str, attempts: int = 3) -> Res
             log.warning(f"[{spec.slug}] FALLBACK: motion engine unavailable ({why}) -> Pillow cards")
             res.fallbacks.append(f"motion engine unavailable: {why}")
             use_motion = False
+    world = None                           # Phase 5: the video's own 3D world (None: the 2D engine)
+    if use_motion:
+        try:
+            world = variety.for_video(spec.slug, wd, spec.raw.get("series", ""))
+        except Exception as e:  # noqa: BLE001 - the 2D engine still works
+            log.warning(f"[{spec.slug}] FALLBACK: no 3D world ({type(e).__name__}: {e}) -> 2D motion engine")
+            sticky.append(f"3D world setup failed -> 2D motion engine ({type(e).__name__})")
+    lo, hi, target = qa.duration_window(spec.raw)
     for attempt in range(1, attempts + 1):
         res.fallbacks = list(sticky)
         try:
             log.info(f"[{spec.slug}] attempt {attempt}/{attempts}")
             timing = stage_voice(spec, wd, speed, res, v3_audio)
             dur = timing["duration"]
-            if not (qa.MIN_DUR + 0.5 <= dur <= qa.MAX_DUR - 0.5):
-                new = min(1.3, max(0.85, speed * dur / (42.0 if dur > qa.MAX_DUR - 0.5 else 24.0)))
+            if not (lo <= dur <= hi):
+                # Phase 5 scripts run 40-45 s: the voice is sped up or slowed down a little to land there
+                if target > 35:
+                    new = min(1.12, max(0.9, speed * dur / target))
+                else:
+                    new = min(1.3, max(0.85, speed * dur / (42.0 if dur > hi else 24.0)))
                 if abs(new - speed) < 0.01:
-                    raise RuntimeError(f"voice runs {dur:.1f}s even at speed {speed:.2f}; script needs editing")
-                log.warning(f"[{spec.slug}] voice runs {dur:.1f}s; retrying at speed {new:.2f}")
-                speed = new
-                continue
+                    if qa.MIN_DUR <= dur <= qa.MAX_DUR:
+                        log.warning(f"[{spec.slug}] voice runs {dur:.1f}s even at speed {speed:.2f}; keeping it")
+                    else:
+                        raise RuntimeError(f"voice runs {dur:.1f}s even at speed {speed:.2f}; script needs editing")
+                else:
+                    log.warning(f"[{spec.slug}] voice runs {dur:.1f}s (aim {lo:.0f}-{hi:.0f}s); retrying at speed {new:.2f}")
+                    speed = new
+                    continue
             res.engines["tts"] = f"{timing['engine']} ({timing['voice']})"
             res.engines["timing"] = timing["timing_source"]
             tokens = attach_times(spec, timing)
@@ -501,20 +538,26 @@ def produce(spec_path: Path | dict, n: int, date: str, attempts: int = 3) -> Res
                     res.fallbacks.append(msg)
                     plan = None
             if use_motion:
-                try:
-                    spans = plan["spans"] if plan else card_spans(timing)
-                    clips = stage_broll(spec, wd, spans, res)
-                    tl = motion.build_timeline(spec, timing, tokens, spans, beat_cues(timing, spans), clips,
-                                               grid=plan["grid"] if plan else None, dense=dense, holds=holds)
-                    tl = stage_audit(spec, wd, tl, res)
-                    events = stage_events(spec, wd, tl)
-                    if clips:
-                        res.engines["broll"] = "; ".join(f"{c['credit']} ({c['url']})" for c in clips.values())
-                except Exception as e:  # noqa: BLE001
-                    msg = f"motion engine setup failed -> Pillow cards ({type(e).__name__}: {str(e).splitlines()[0][:200]})"
-                    log.warning(f"[{spec.slug}] FALLBACK: {msg}")
-                    res.fallbacks.append(msg)
-                    tl, events = None, None
+                for look in ([world, None] if world else [None]):      # the 3D world first, then the 2D engine
+                    try:
+                        spans = plan["spans"] if plan else card_spans(timing)
+                        clips = stage_broll(spec, wd, spans, res)
+                        tl = motion.build_timeline(spec, timing, tokens, spans, beat_cues(timing, spans), clips,
+                                                   grid=plan["grid"] if plan else None, dense=dense, holds=holds, world=look)
+                        tl = stage_audit(spec, wd, tl, res)
+                        events = stage_events(spec, wd, tl)
+                        if clips:
+                            res.engines["broll"] = "; ".join(f"{c['credit']} ({c['url']})" for c in clips.values())
+                        break
+                    except Exception as e:  # noqa: BLE001
+                        why = f"{type(e).__name__}: {str(e).splitlines()[0][:200]}"
+                        msg = (f"3D world setup failed -> 2D motion engine ({why})" if look else
+                               f"motion engine setup failed -> Pillow cards ({why})")
+                        log.warning(f"[{spec.slug}] FALLBACK: {msg}")
+                        res.fallbacks.append(msg)
+                        tl, events = None, None
+                        if look:
+                            world = None             # the 2D engine for the rest of this video
             try:
                 bed, sfx = stage_music(spec, wd, timing, events, plan)
                 stage_mix(spec, wd, Path(wd / "voice" / "voice.wav"), bed, sfx, salt, plan, timing)
@@ -530,6 +573,7 @@ def produce(spec_path: Path | dict, n: int, date: str, attempts: int = 3) -> Res
             mix_wav = wd / "mix" / "audio.wav"
             mp4, refs = stage_render(spec, wd, timing, tokens, ass, mix_wav, salt, res, tl)
             rep = qa.check(mp4, timing["duration"], tokens, ass, refs=refs, engine="motion" if refs is not None else "pillow",
+                           dur_range=(qa.MIN_DUR, qa.MAX_DUR),
                            audit=res.audit if refs is not None else None,
                            interrupts=res.interrupts if refs is not None else None,
                            loud_target=assemble.LOUD_I_V3 if plan else assemble.LOUD_I,
@@ -546,6 +590,9 @@ def produce(spec_path: Path | dict, n: int, date: str, attempts: int = 3) -> Res
                 res.txt.write_text(caption_text(spec, timing, res.mp4.name, rep, res.engines), encoding="utf-8")
                 res.status, res.duration, res.size_mb = "passed", rep["duration"], rep["size_mb"]
                 log.info(f"[{spec.slug}] QA passed: {res.mp4.relative_to(ROOT)} ({rep['duration']}s, {rep['size_mb']} MB)")
+                if res.world and world:
+                    variety.record(spec.slug, world, opening=str(spec.beats[0].card.get("type", "")) if spec.beats else "",
+                                   types=[str(b.card.get("type", "")) for b in spec.beats])
                 return res
             log.warning(f"[{spec.slug}] QA failed: {rep['failures']}")
             res.error = "; ".join(rep["failures"])
@@ -564,6 +611,9 @@ def produce(spec_path: Path | dict, n: int, date: str, attempts: int = 3) -> Res
                         holds.append([a, a + g])
                     log.warning(f"[{spec.slug}] held still {g:.1f}s from {a:.1f}s in {where}")
                     sticky.append(f"motion render held still at {a:.1f}s in {where} -> re-rendered with denser re-framing and jolts")
+                elif world and res.world:
+                    world = None             # the 3D world failed QA: the next attempt uses the 2D engine
+                    sticky.append(f"3D world failed QA ({res.error[:120]}) -> 2D motion engine")
                 else:
                     use_motion = False
                     res.fallbacks.append("motion render failed QA -> Pillow cards")

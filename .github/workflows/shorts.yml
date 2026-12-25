@@ -26,6 +26,8 @@
 #   variable AUDIO              optional: "classic" goes back to the Phase 2 audio (fixed pauses, flat
 #                               music bed, -16 LUFS); default: story pacing, music on the beat grid with
 #                               ducking, cuts on the beat, voice chain, -14 LUFS
+#   variable WORLD              optional: "off" goes back to the 2D motion engine; default: every video is
+#                               its own 3D world (World Engine v4), never the same look twice in a row
 #
 # The zip is a workflow artifact. On a PUBLIC repository anyone signed in to GitHub can download it
 # and the scripts in specs/ are public too; make the repository private if that matters (private
@@ -165,7 +167,11 @@ jobs:
           BRAIN: ${{ vars.BRAIN }}
           AUDIO: ${{ vars.AUDIO }}
           HOOK_LAB: ${{ vars.HOOK_LAB }}
+          WORLD: ${{ vars.WORLD }}
           MOTION_WORKERS: "2"
+          MOTION_BUDGET_S: "420"
+          # the day's earlier timers stay quiet when a video is missing: a later backup timer retries
+          FINAL_RUN: ${{ (github.event_name != 'schedule' || github.event.schedule == '17 12 * * *') && '1' || '0' }}
         run: .venv/bin/python -m shorts batch --count "$COUNT" --date "$DATE"
 
       - name: Pack zip
@@ -193,6 +199,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          FINAL_RUN: ${{ (github.event_name != 'schedule' || github.event.schedule == '17 12 * * *') && '1' || '0' }}
         run: |
           PY=.venv/bin/python; [ -x "$PY" ] || PY=python
           "$PY" -m shorts notify --date "$DATE" --zip reels-latest.zip --zip-url "$ZIP_URL" --run-url "$RUN_URL"

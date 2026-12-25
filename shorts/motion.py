@@ -27,7 +27,7 @@ from .util import FPS, ROOT, log
 
 ENGINE = ROOT / "motion"
 JS_FILES = ["core.js", "icons.js", "bg.js", "space.js", "scenes.js", "scenes_tech.js", "scenes_data.js", "scenes_draw.js",
-            "scenes_phys.js", "scenes3d.js", "fx.js", "audit.js", "engine.js", "engine.html",
+            "scenes_phys.js", "scenes3d.js", "w3d_core.js", "w3d_lib.js", "w3d_world.js", "w3d_sets.js", "fx.js", "audit.js", "engine.js", "engine.html",
             "lib/three/three.module.js", "lib/three/three.core.js", "lib/matter/matter.min.js", "data/world.json"]
 CHROME_ARGS = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--disable-accelerated-2d-canvas",
                "--disable-gpu-rasterization", "--disable-background-networking",
@@ -140,7 +140,7 @@ def _series_badge(series: str) -> dict | None:
 
 def build_timeline(spec, timing: dict, tokens: list[dict], spans: list[tuple[float, float]],
                    cues: list[list[tuple[str, float]]], broll: dict | None = None, grid: dict | None = None,
-                   dense: bool = False, holds: list | None = None) -> dict:
+                   dense: bool = False, holds: list | None = None, world: dict | None = None) -> dict:
     style = spec.style
     caps = dict(style.get("captions", {}))
     beats = []
@@ -163,7 +163,34 @@ def build_timeline(spec, timing: dict, tokens: list[dict], spans: list[tuple[flo
         "grid": {"eighth": grid["eighth"], "phase": grid["phase"], "bpm": grid["bpm"]} if grid else None,
         "dense": bool(dense),
         "holds": [[round(float(a), 2), round(float(z), 2)] for a, z in (holds or [])],
+        # Phase 5: the video's 3D world (None: the 2D engine)
+        "world": dict(world) if world else None,
     }
+
+
+def synthetic_timeline(spec, world: dict | None = None) -> dict:
+    """A timeline with made-up voice timing (2.7 words a second), for benchmarks and test sheets."""
+    from .spec import norm
+    t, words, beats = 0.12, [], []
+    for bi, b in enumerate(spec.beats):
+        b0 = t
+        for w in b.tts_text.split():
+            words.append({"word": w, "start": round(t, 3), "end": round(t + 0.3, 3), "beat": bi})
+            t += 0.37
+        beats.append({"start": b0, "end": t})
+        t += 0.18
+    dur = round(t + 0.7, 3)
+    tokens, k = [], 0
+    for b in spec.beats:
+        for tk in b.tokens:
+            span = words[k:k + len(tk.spoken)]
+            k += len(tk.spoken)
+            tokens.append({"display": tk.display, "start": span[0]["start"], "end": span[-1]["end"], "beat": tk.beat,
+                           "emphasis": tk.emphasis})
+    starts = [0.0] + [max(0.0, bb["start"] - 0.12) for bb in beats[1:]]
+    spans = list(zip(starts, starts[1:] + [dur]))
+    cues = [[(norm(w["word"]), round(w["start"] - spans[i][0], 3)) for w in words if w["beat"] == i] for i in range(len(spans))]
+    return build_timeline(spec, {"duration": dur, "beats": beats, "words": words}, tokens, spans, cues, world=world)
 
 
 def _with_base(tl: dict, url: str) -> dict:
@@ -194,8 +221,16 @@ def events(tl: dict, timeout: float = 120) -> list[dict]:
 
 
 # --------------------------------------------------------------------------- render
-def _encoder(path: Path, fps: int = FPS) -> subprocess.Popen:
-    rate = "9M" if fps > 30 else "7M"       # ~40 MB for 35 s at 60 fps: under Telegram's 50 MB limit
+def _rate(fps: int, duration: float) -> str:
+    """x264 peak bitrate: 9 Mb/s at 60 fps (7 at 30), lowered for long videos so the file stays under
+    ~44 MB (Telegram's limit is 50 MB; the QA gate's 48)."""
+    cap = 9000 if fps > 30 else 7000
+    fit = int(44e6 * 8 / max(1.0, duration) / 1000) - 200          # kb/s, leaving room for the audio
+    return f"{max(3500, min(cap, fit))}k"
+
+
+def _encoder(path: Path, fps: int = FPS, duration: float = 30.0) -> subprocess.Popen:
+    rate = _rate(fps, duration)
     cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-f", "image2pipe", "-c:v", "mjpeg",
            "-framerate", str(fps), "-i", "pipe:0",
            "-vf", "scale=in_color_matrix=bt601:in_range=full:out_color_matrix=bt709:out_range=tv,format=yuv420p",
@@ -259,7 +294,7 @@ def render(tl: dict, audio: Path, out: Path, wd: Path, caption_times: list[float
                     async def worker(k: int):
                         page, info, errs = opened[k]
                         a, b = bounds[k], bounds[k + 1]
-                        enc = _encoder(chunks[k], fps)
+                        enc = _encoder(chunks[k], fps, float(tl["duration"]))
                         try:
                             for i in range(a, b):
                                 data = await page.evaluate("i => MOTION.frame(i)", i)
@@ -303,7 +338,9 @@ def render(tl: dict, audio: Path, out: Path, wd: Path, caption_times: list[float
         c.unlink(missing_ok=True)
     st = results[0][3]
     n = plan["frames"]
-    log.info(f"  motion engine v3: {n} frames at {plan['fps']} fps in {render_s:.1f}s ({n / max(render_s, 1e-6):.1f} fps, "
+    wi = info.get("world") or {}
+    log.info(f"  {'world engine v4 (' + wi.get('name', '?') + ' / ' + wi.get('palette', '?') + ')' if wi else 'motion engine v3'}: "
+             f"{n} frames at {plan['fps']} fps in {render_s:.1f}s ({n / max(render_s, 1e-6):.1f} fps, "
              f"{workers} pages{', estimate ' + str(plan['estimate']) + 's' if plan['estimate'] else ''}), "
              f"background {info.get('bg')}{'' if info.get('webgl') else ' (2D fallback)'}, "
              f"cuts {', '.join(x for x in info.get('transitions', []) if x)}, "
@@ -313,7 +350,7 @@ def render(tl: dict, audio: Path, out: Path, wd: Path, caption_times: list[float
     if errors:
         log.warning(f"  motion engine reported {len(errors)} problem(s): {'; '.join(errors)[:600]}")
     return {"frames": n, "fps": plan["fps"], "estimate_s": plan["estimate"], "seconds": round(render_s, 1), "workers": workers,
-            "interrupts": info.get("interrupts", []),
+            "interrupts": info.get("interrupts", []), "world": info.get("world"), "world_error": info.get("worldError", ""),
             "errors": errors, "bg": info.get("bg"), "webgl": info.get("webgl"), "three": info.get("three"),
             "transitions": [x for x in info.get("transitions", []) if x], "refs": results[0][2]}
 
@@ -338,14 +375,16 @@ def audit(tl: dict, timeout: float = 240) -> list[dict]:
     return asyncio.run(asyncio.wait_for(go(), timeout))
 
 
-def smoke(cards: list[dict], timeout: float = 240) -> dict:
-    """Draw one frame of each card (1.2 s beats) in headless Chrome; reports engine errors and features."""
+def smoke(cards: list[dict], timeout: float = 240, world: dict | None = None) -> dict:
+    """Draw one frame of each card (1.2 s beats) in headless Chrome; reports engine errors and features.
+    With `world`, the cards play as 3D set pieces in that world (Phase 5)."""
     from playwright.async_api import async_playwright
     beats = [{"span": [round(1.2 * i, 2), round(1.2 * (i + 1), 2)], "card": c, "cues": []} for i, c in enumerate(cards)]
     tl = {"slug": "doctor-v3", "seed": 3, "duration": round(1.2 * len(cards), 2), "fps": 30,
           "theme": {"bg_top": "#031419", "bg_bottom": "#08303A", "accent": "#2FE6E6", "text": "#ECFEFF", "muted": "#8FB8BE",
                     "font_head": "Anton-Regular.ttf", "font_body": "Poppins-SemiBold.ttf"},
-          "captions": {"tokens": [], "style": {"font": "Poppins-Black.ttf", "size": 80, "y": 1390}}, "beats": beats}
+          "captions": {"tokens": [], "style": {"font": "Poppins-Black.ttf", "size": 80, "y": 1390}}, "beats": beats,
+          "world": world}
 
     async def go():
         with _Server() as url:

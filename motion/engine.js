@@ -54,8 +54,10 @@ const MOTION = (() => {
   async function init(tl) {
     E.tl = tl; E.th = themeFrom(tl); E.errors = []; E.fps = Number(tl.fps) > 0 ? Number(tl.fps) : 30;
     const capStyle = tl.captions.style || {};
+    const wf = tl.world || {};
     const files = new Set([tl.theme.font_head, tl.theme.font_body, capStyle.font, 'DejaVuSans-Bold.ttf', 'Poppins-Black.ttf',
-      'Montserrat-Black.ttf', 'Poppins-SemiBold.ttf', 'Kalam-Bold.ttf', 'IBMPlexMono-Bold.ttf'].filter(Boolean));
+      'Montserrat-Black.ttf', 'Poppins-SemiBold.ttf', 'Kalam-Bold.ttf', 'IBMPlexMono-Bold.ttf',
+      wf.font ? `${wf.font}.ttf` : '', wf.body ? `${wf.body}.ttf` : ''].filter(Boolean));
     await Promise.all([...files].map(async f => {
       try { const ff = new FontFace(fam(f), `url("${tl.fontBase}/${f}")`); await ff.load(); document.fonts.add(ff); }
       catch (e) { E.errors.push(`font ${f}: ${e}`); }
@@ -102,7 +104,7 @@ const MOTION = (() => {
     const bgPool = (look.bg || BG_STYLES).filter(x => BG_STYLES.includes(x));
     E.bg = new Background(E.th, tl.bgStyle || pick(r, bgPool.length ? bgPool : BG_STYLES), tl.seed || 1, E.beats.map(b => b.span[0]));
     E.main = layer(); E.A = layer(); E.B = layer(); E.S = layer(); E.BG = layer(); E.bgCPU = layer(540, 960);
-    E.FA = layer(); E.FB = layer(); E.small = layer(270, 480);
+    E.FA = layer(); E.FB = layer(); E.small = layer(270, 480); E.WA = layer(720, 1280);
     E.looks = tl.looks === false ? null : new Looks(E.th, look, tl.seed || 1, E.beats);
     E.grain = [0, 1, 2].map(k => {
       const L = layer(360, 640), img = L.g.createImageData(360, 640), rr2 = rng((tl.seed || 1) + k * 101);
@@ -115,15 +117,60 @@ const MOTION = (() => {
     await document.fonts.ready;
     /* 3D scenes need three.js (an ES module, loaded last); map scenes need the world outlines */
     const types = new Set(E.beats.map(b => b.card && b.card.type));
-    if ([...types].some(x => SCENES_3D.includes(x))) for (let i = 0; i < 100 && !window.THREE; i++) await new Promise(res => setTimeout(res, 50));
-    if ([...types].some(x => ['map', 'route', 'globe3d'].includes(x)) && !window.WORLD) {
+    E.world = null; E.worldErr = '';
+    if ((tl.world && tl.world.name) || [...types].some(x => SCENES_3D.includes(x))) for (let i = 0; i < 100 && !window.THREE; i++) await new Promise(res => setTimeout(res, 50));
+    /* World Engine (v4): the whole video is one 3D world; any failure here leaves the 2D engine in charge */
+    if (tl.world && tl.world.name) {
+      try {
+        if (!window.THREE) throw new Error('three.js not loaded');
+        E.world = new W3.World(E, tl).build();
+        E.errors.push(...E.world.errors.slice(0, 10));
+        worldCuts(tl);
+      } catch (e) {
+        E.world = null; E.worldErr = String(e && e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : e).slice(0, 400);
+        E.errors.push(`world: ${E.worldErr}`);
+      }
+    }
+    if (!E.world && [...types].some(x => ['map', 'route', 'globe3d'].includes(x)) && !window.WORLD) {
       try { window.WORLD = await (await fetch('data/world.json')).json(); } catch (e) { E.errors.push(`world data: ${e}`); }
     }
-    measure();
+    if (!E.world) measure();
     planCuts(tl.captions.tokens || []);
     planJolts(tl.captions.tokens || []);
     planHoldFix();
-    return { ok: true, fps: E.fps, interrupts: E.interrupts, jolts: E.jolts, series: (tl.series || {}).name || '', beats: E.beats.length, bg: E.bg.style, webgl: !!E.bg.gl, glTransitions: !!E.glt, three: !!window.THREE, looks: E.looks ? E.looks.cfg.name || 'clean' : 'off', transitions: E.beats.map(b => b.transition || ''), cuts: E.beats.map(b => (b.cuts || []).map(c => +(b.span[0] + c.t).toFixed(2))), fit: E.beats.map(b => +b.fit.toFixed(3)), zoom: E.beats.map(b => +b.zoom.toFixed(3)), errors: E.errors };
+    if (E.world) {
+      try { E.world.direct(); }
+      catch (e) { E.errors.push(`world director: ${e}`); E.world = null; E.worldErr = `director: ${e}`; return init({ ...tl, world: null }); }
+    }
+    return { ok: true, world: E.world ? E.world.summary() : null, worldError: E.worldErr, fps: E.fps, interrupts: E.interrupts, jolts: E.jolts, series: (tl.series || {}).name || '', beats: E.beats.length, bg: E.bg.style, webgl: !!E.bg.gl, glTransitions: !!E.glt, three: !!window.THREE, looks: E.looks ? E.looks.cfg.name || 'clean' : 'off', transitions: E.beats.map(b => b.transition || ''), cuts: E.beats.map(b => (b.cuts || []).map(c => +(b.span[0] + c.t).toFixed(2))), fit: E.beats.map(b => +b.fit.toFixed(3)), zoom: E.beats.map(b => +b.zoom.toFixed(3)), errors: E.errors };
+  }
+
+  /* World mode: every cut is a camera flight to the next set piece (or, now and then, a shader cut);
+     a hard flight (barrel roll, dive, zip) where a pattern interrupt is due */
+  function worldCuts(tl) {
+    const wc = tl.world || {}, r = rng((tl.seed || 1) + 23);
+    const flies = (wc.flies || W3.FLIES).filter(x => W3.FLIES.includes(x));
+    const pool = flies.length ? flies : W3.FLIES;
+    const glPool = E.glt ? (wc.gl || ['luma', 'morph', 'rgbsplit', 'zoomblur', 'ink']).filter(x => GL_TRANSITIONS.includes(x)) : [];
+    const glShare = wc.cuts === 'flights' ? 0 : wc.cuts === 'shader' ? 0.45 : 0.22;
+    let last = '';
+    E.beats.forEach((b, i) => {
+      b.fit = 1; b.zoom = 1.06; b.box = [W / 2 - 330, MID - 330, W / 2 + 330, MID + 330];
+      if (i === 0) return;
+      const gl = glPool.length && i > 1 && r() < glShare;
+      let tr = gl ? pick(r, glPool) : pick(r, pool);
+      if (tr === last) tr = gl ? glPool[(glPool.indexOf(tr) + 1) % glPool.length] : pool[(pool.indexOf(tr) + 1) % pool.length];
+      b.transition = tl.transition || tr; b.dir = r() > 0.5 ? 1 : -1; last = tr;
+    });
+    E.interrupts = [0];
+    E.beats.forEach((b, i) => {
+      if (i === 0) return;
+      const t0 = b.span[0], scene = INTERRUPT_SCENES.includes(b.card && b.card.type), lastI = E.interrupts[E.interrupts.length - 1];
+      const hard = () => W3.HARD_FLIES.includes(b.transition) || HARD_CUTS.includes(b.transition);
+      const due = t0 - lastI >= 6 || (b.span[1] - lastI > 8 && t0 - lastI >= 2.5);
+      if (!scene && !hard() && due && !tl.transition) b.transition = pick(r, W3.HARD_FLIES.filter(x => x !== E.beats[i - 1].transition));
+      if (scene || hard()) E.interrupts.push(Math.round(t0 * 100) / 100);
+    });
   }
 
   const beatAt = t => { let k = 0; for (let i = 0; i < E.beats.length; i++) if (t >= E.beats[i].span[0]) k = i; return k; };
@@ -451,12 +498,15 @@ const MOTION = (() => {
       catch (e) { if (E.errors.length < 50) E.errors.push(`looks: ${e}`); E.looks = null; }
     }
     g.save(); g.globalAlpha = 1; g.drawImage(E.vign, 0, 0); g.restore();
-    /* film grain: subtle, and it only changes every third frame (noise is costly to encode) */
-    const fg = Math.floor(f / 3);
-    g.save(); g.globalCompositeOperation = 'overlay'; g.globalAlpha = 0.045;
-    const gr = E.grain[fg % 3], ox = (fg * 97) % 360, oy = (fg * 61) % 640;
-    for (let y = -oy; y < H; y += 640) for (let x = -ox; x < W; x += 360) g.drawImage(gr, x, y);
-    g.restore();
+    /* film grain: subtle, and it only changes every third frame (noise is costly to encode); the 3D worlds
+       go without it (clean CG, and a quicker render) */
+    if (!E.world) {
+      const fg = Math.floor(f / 3);
+      g.save(); g.globalCompositeOperation = 'overlay'; g.globalAlpha = 0.045;
+      const gr = E.grain[fg % 3], ox = (fg * 97) % 360, oy = (fg * 61) % 640;
+      for (let y = -oy; y < H; y += 640) for (let x = -ox; x < W; x += 360) g.drawImage(gr, x, y);
+      g.restore();
+    }
     if (E.tl.progress) {
       g.save(); g.fillStyle = rgba(E.th.text, 0.18); g.fillRect(0, 0, W, 8);
       g.fillStyle = E.th.accent; g.fillRect(0, 0, W * clamp(t / E.tl.duration), 8); g.restore();
@@ -510,7 +560,55 @@ const MOTION = (() => {
     });
   }
 
+  /* World mode: the engine's punches and jolts squeeze the lens (the 2D camera is not used) */
+  function worldCam(t) {
+    let s = 1;
+    for (const p of E.punches) { const dt = t - p; if (dt > -0.02 && dt < 0.7) s += 0.022 * bump(dt, 0.07); }
+    for (const j of E.jolts || []) { const dt = t - j; if (dt > -0.02 && dt < 0.8) s += 0.07 * bump(dt, 0.06); }
+    if (t < 0.7) s += 0.07 * (1 - Ease.outCubic(t / 0.7));      /* punch-in on the hook */
+    return { s };
+  }
+  function worldFrame(i) {
+    const t = i / E.fps, g = E.main.g, S = E.stats, now = () => performance.now();
+    let t0 = now();
+    g.reset();
+    const tr = transitionAt(t), wcam = worldCam(t);
+    if (tr && E.glt && GL_TRANSITIONS.includes(tr.type)) tr.gl = true;
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    if (tr && tr.gl) {
+      const a = E.world.render(t, wcam, tr.k - 1);
+      E.WA.g.drawImage(a, 0, 0);
+      const b = E.world.render(t, wcam, tr.k);
+      try {
+        const out = E.glt.draw(tr.type, E.WA.c, b, tr.q, { dir: tr.dir, seed: (E.beats[tr.k].seed % 997) / 37, acc: E.world.P.a1, bg: E.world.P.sky[0], cx: 0.5, cy: 0.39 });
+        g.drawImage(out, 0, 0, W, H);
+      } catch (e) {
+        if (E.errors.length < 50) E.errors.push(`gl transition ${tr.type}: ${e}`);
+        E.glt = null; g.drawImage(tr.q < 0.5 ? E.WA.c : b, 0, 0, W, H);
+      }
+    } else {
+      const c = E.world.render(t, wcam);
+      g.drawImage(c, 0, 0, W, H);
+      const sp = E.world.speed || 0;
+      if (sp > 0.05) {                       /* flying: a short radial smear from the content's centre */
+        g.save(); g.globalAlpha = 0.16 * sp;
+        for (const k of [1.03, 1.065, 1.1]) g.drawImage(c, W * (1 - k) / 2, H * 0.39 * (1 - k), W * k, H * k);
+        g.restore();
+      }
+    }
+    S.scene += now() - t0; t0 = now();
+    overlays(g, t, tr && !tr.gl ? { ...tr, type: 'fly' } : tr);
+    drawBadge(g, t);
+    S.over += now() - t0; t0 = now();
+    drawCaptions(g, t);
+    S.cap += now() - t0; t0 = now();
+    const url = E.main.c.toDataURL('image/jpeg', 0.93);
+    S.enc += now() - t0; S.n++;
+    return url;
+  }
+
   async function frame(i) {
+    if (E.world) return worldFrame(i);
     const t = i / E.fps, g = E.main.g, S = E.stats, now = () => performance.now();
     let t0 = now();
     g.reset();
@@ -615,7 +713,7 @@ const MOTION = (() => {
       const ct = new DOMMatrix().translate(W / 2 + cam.x, H / 2 + cam.y).rotate(cam.rot * 180 / Math.PI).scale(cam.s).translate(-W / 2, -H / 2);
       const seen = new Map();
       for (const r of AUDIT.rec) {
-        const onMain = r.canvas === E.main.c, onScene = r.canvas === E.A.c;
+        const onMain = r.canvas === E.main.c, onScene = !E.world && r.canvas === E.A.c;
         if (!onMain && !onScene) continue;
         const pts = onScene ? r.pts.map(([x, y]) => { const p = ct.transformPoint(new DOMPoint(x, y)); return [p.x, p.y]; }) : r.pts;
         const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
@@ -630,13 +728,14 @@ const MOTION = (() => {
         seen.set(key, { s: r.s, box, size: r.size * (onScene ? cam.s : 1), color: r.kind === 'fill' ? r.color : null, alpha: r.alpha,
           layer: r.tag || (onMain ? 'caption' : 'scene'), outlined: r.kind === 'stroke', shadow: r.shadow, additive: r.op !== 'source-over' });
       }
+      if (E.world) for (const it of E.world.auditItems(t)) seen.set(`w3|${it.s}|${Math.round(it.box[0] / 6)}|${Math.round(it.box[1] / 6)}`, it);
       const items = [...seen.values()].filter(it => it.alpha >= 0.6 && !it.additive && it.size >= 6);
       for (const it of items) {
         const Lt = it.color ? relLum(it.color) : null;
         it.contrast = Lt === null ? null : boxContrast(E.main.g, it.box, Lt);
         if (it.contrast !== null) it.contrast = Math.round(it.contrast * 100) / 100;
         it.box = it.box.map(v => Math.round(v)); it.size = Math.round(it.size * 10) / 10; it.alpha = Math.round(it.alpha * 100) / 100;
-        delete it.additive;
+        delete it.additive; delete it.w3d;
       }
       out.push({ t: Math.round(t * 1000) / 1000, beat: k, type: (E.beats[k].card || {}).type || 'title', transition: !!transitionAt(t), items });
     }
@@ -648,11 +747,14 @@ const MOTION = (() => {
     E.recording = true; E.recorded = [];
     E.beats.forEach((b, k) => {
       const g = E.S.g; g.reset();
-      try { const fn = SCENES[b.card && b.card.type] || SCENES.title; fn(new SceneCtx(E, b, b.span[1] - b.span[0] + 2, g), b.card || {}); }
-      catch (e) { g.reset(); }
+      if (E.world) { try { E.world.pieces[k].update(new SceneCtx(E, b, b.span[1] - b.span[0] + 2, null)); } catch (e) { /* sounds are optional */ } }
+      else {
+        try { const fn = SCENES[b.card && b.card.type] || SCENES.title; fn(new SceneCtx(E, b, b.span[1] - b.span[0] + 2, g), b.card || {}); }
+        catch (e) { g.reset(); }
+      }
       if (k > 0) {
         const tt = b.transition;
-        const kind = (tt === 'glitch' || tt === 'rgbsplit') ? 'glitch' : tt === 'flash' ? 'impact' : tt === 'focus' || tt === 'luma' || tt === 'morph' ? 'whoosh_s' : 'whoosh';
+        const kind = (tt === 'glitch' || tt === 'rgbsplit') ? 'glitch' : (tt === 'flash' || tt === 'dive') ? 'impact' : tt === 'focus' || tt === 'luma' || tt === 'morph' ? 'whoosh_s' : 'whoosh';
         E.recorded.push({ t: b.span[0] - 0.02, kind, len: 0 });
       }
     });

@@ -38,6 +38,11 @@ def _write_spec(row: dict) -> tuple[Path | None, str]:
     return path, "" if path else "content"
 
 
+def _final_run() -> bool:
+    """False for the day's earlier timer runs (FINAL_RUN=0): a later backup timer still comes."""
+    return os.environ.get("FINAL_RUN", "1").strip() != "0"
+
+
 def _env_int(name: str, default: int) -> int:
     try:
         return max(0, int(os.environ.get(name, "").strip() or default))
@@ -203,7 +208,7 @@ def cmd_batch(args: argparse.Namespace) -> int:
                 continue
             if why == "content":
                 content_fails += 1
-                if content_fails >= 2:   # the model keeps failing today: save the free quota for tomorrow
+                if content_fails >= 4:   # the model keeps failing today: save the free quota for tomorrow
                     writer_down = True
                 fails = _writer_fails(row.get("notes", "")) + 1
                 queue.mark(row, status="failed" if fails >= 2 else "needs_script",
@@ -249,6 +254,10 @@ def cmd_batch(args: argparse.Namespace) -> int:
     if made < args.count:
         log.warning(f"only {made} producible row(s) found; add specs or configure a script writer")
     failed = sum(1 for e in results if e["qa"] != "PASS")
+    if (failed or not results) and not _final_run():
+        # a backup timer later today makes whatever is still missing: no red run, no false alarm
+        log.warning(f"{failed or args.count} video(s) not made this run; a later timer today will try again")
+        return 0
     return 1 if failed or not results else 0
 
 
@@ -305,10 +314,13 @@ def cmd_motion_demo(args: argparse.Namespace) -> int:
     print(summary([{"file": res.mp4.name if res.mp4 else res.slug, "duration": res.duration, "size_mb": res.size_mb,
                     "qa": "PASS" if res.status == "passed" else "FAIL", "drive": "-",
                     "notes": "; ".join([f"visuals={res.engines.get('visuals')}"] + res.fallbacks + ([res.error] if res.error else []))}]))
-    engine_ok = res.status == "passed" and "Motion Engine" in res.engines.get("visuals", "")
+    vis = res.engines.get("visuals", "")
+    engine_ok = res.status == "passed" and ("Motion Engine" in vis or "World Engine" in vis)
     if res.status == "passed" and args.telegram and notify.configured():
         q = res.qa or {}
-        cap = (f"🎬 TEST: Motion Engine v3 ({res.duration:.0f}s, {q.get('fps', 30)} fps, {res.size_mb} MB, QA "
+        w = res.world or {}
+        eng = f"3D World Engine v4 - {w.get('name')} world, {w.get('palette')} colours" if w else "Motion Engine v3"
+        cap = (f"🎬 TEST: {eng} ({res.duration:.0f}s, {q.get('fps', 30)} fps, {res.size_mb} MB, QA "
                f"{'pass' if res.status == 'passed' else 'fail'})\n"
                "Yeh sirf TEST video hai - post mat karna. Bas dekh ke batao kaisa laga.")
         notify._ok(notify._call("sendVideo", {"chat_id": os.environ["TELEGRAM_CHAT_ID"].strip(), "caption": cap,
@@ -318,39 +330,31 @@ def cmd_motion_demo(args: argparse.Namespace) -> int:
 
 
 def cmd_motion_bench(args: argparse.Namespace) -> int:
-    """Engine speed on this machine: frames per second for 1, 2 and 4 pages, with per-phase timing."""
+    """Engine speed on this machine: frames per second for 1, 2 and 4 pages, with per-phase timing
+    (in a 3D world unless --world off)."""
     import json
-    from . import motion
-    from .spec import load_spec, norm
+    from . import motion, variety
+    from .spec import load_spec
     from .writer import style_for
     raw = json.loads((ROOT / "motion" / "demo.json").read_text())
     raw["style"] = style_for("plum-coral")
     spec = load_spec(raw)
-    t, words, beats = 0.12, [], []
-    for bi, b in enumerate(spec.beats):          # synthetic timing: 2.7 words a second
-        b0 = t
-        for w in b.tts_text.split():
-            words.append({"word": w, "start": round(t, 3), "end": round(t + 0.3, 3), "beat": bi})
-            t += 0.37
-        beats.append({"start": b0, "end": t})
-        t += 0.18
-    dur = round(t + 0.7, 3)
-    tokens, k = [], 0
-    for b in spec.beats:
-        for tk in b.tokens:
-            span = words[k:k + len(tk.spoken)]
-            k += len(tk.spoken)
-            tokens.append({"display": tk.display, "start": span[0]["start"], "end": span[-1]["end"], "beat": tk.beat,
-                           "emphasis": tk.emphasis})
-    starts = [0.0] + [max(0.0, bb["start"] - 0.12) for bb in beats[1:]]
-    spans = list(zip(starts, starts[1:] + [dur]))
-    cues = [[(norm(w["word"]), round(w["start"] - spans[i][0], 3)) for w in words if w["beat"] == i] for i in range(len(spans))]
-    tl = motion.build_timeline(spec, {"duration": dur, "beats": beats, "words": words}, tokens, spans, cues)
+    world = None if args.world == "off" else variety.pick("bench", history=[], seed=7)
+    if world and args.world not in ("", "auto"):
+        world["name"] = args.world
+    tl = motion.synthetic_timeline(spec, world=world)
     pages = tuple(int(x) for x in args.pages.split(","))
+    print(f"engine: {'3D world ' + world['name'] + ' / ' + world['palette'] if world else '2D motion engine'}")
     for row in motion.bench(tl, args.frames, pages):
         print(f"{row['pages']} page(s): {row['fps']:5.1f} fps | per frame on page 1: bg {row['bg']} ms, scenes {row['scene']}, "
               f"overlays {row['over']}, captions {row['cap']}, jpeg {row['enc']} ms")
     return 0
+
+
+def cmd_world_sheets(args: argparse.Namespace) -> int:
+    """Phase 5 TEST: before/after (2D engine vs 3D world) and variety (six worlds) sheets of the demo script."""
+    from . import world_demo
+    return world_demo.run(telegram=args.telegram)
 
 
 def cmd_status(_: argparse.Namespace) -> int:
@@ -403,9 +407,13 @@ def main(argv: list[str] | None = None) -> int:
     ad.add_argument("--spec", help="spec file (default: the newest script in specs/)")
     ad.add_argument("--date", help="YYYYMMDD used in the file names (default: today, India date)")
     ad.add_argument("--telegram", action="store_true")
+    ws = sub.add_parser("world-sheets", help="3D world TEST: before/after and variety sheets of the demo script "
+                                                "(sent to Telegram with --telegram)")
+    ws.add_argument("--telegram", action="store_true")
     mb = sub.add_parser("motion-bench", help="measure Motion Engine v3 speed on this machine")
     mb.add_argument("--frames", type=int, default=90)
     mb.add_argument("--pages", default="1,2,4")
+    mb.add_argument("--world", default="auto", help="auto (a 3D world), a world name, or off (the 2D engine)")
     args = p.parse_args(argv)
     setup_logging(args.cmd, args.verbose)
     if args.cmd == "doctor":
@@ -425,7 +433,8 @@ def main(argv: list[str] | None = None) -> int:
         from .brain_demo import run
         return run(args.date or brain._date(None).strftime("%Y%m%d"), args.slot, args.telegram)
     return {"batch": cmd_batch, "render": cmd_render, "preview": cmd_preview, "status": cmd_status,
-            "notify": cmd_notify, "motion-demo": cmd_motion_demo, "motion-bench": cmd_motion_bench}[args.cmd](args)
+            "notify": cmd_notify, "motion-demo": cmd_motion_demo, "motion-bench": cmd_motion_bench,
+            "world-sheets": cmd_world_sheets}[args.cmd](args)
 
 
 if __name__ == "__main__":

@@ -108,8 +108,8 @@ def validate(raw: dict) -> list[str]:
         if key not in raw:
             problems.append(f"missing '{key}'")
     beats = raw.get("beats") or []
-    if not 3 <= len(beats) <= 9:
-        problems.append(f"need 3-9 beats, got {len(beats)}")
+    if not 3 <= len(beats) <= 13:
+        problems.append(f"need 3-13 beats, got {len(beats)}")
     words = 0
     for i, b in enumerate(beats):
         if not str(b.get("say", "")).strip():
@@ -121,8 +121,8 @@ def validate(raw: dict) -> list[str]:
             words += sum(len(t.spoken) for t in parse_say(str(b.get("say", "")), i))
         except ValueError as e:
             problems.append(f"beat {i}: {e}")
-    if beats and not 55 <= words <= 135:
-        problems.append(f"script has {words} spoken words; 55-135 fits 20-45 s")
+    if beats and not 55 <= words <= 140:
+        problems.append(f"script has {words} spoken words; 55-140 fits 20-46 s")
     post = raw.get("post") or {}
     if not post.get("description"):
         problems.append("post.description missing")

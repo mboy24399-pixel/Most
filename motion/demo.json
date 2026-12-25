@@ -1,32 +1,179 @@
 {
-  "slug": "motion-demo",
-  "title": "How your message crosses an ocean",
-  "series": "How It Works in 30s",
-  "voice": {"engine": "kokoro", "name": "af_heart", "speed": 1.0, "lang": "en-us"},
-  "beats": [
-    {"say": "Your message crosses an *ocean* in a blink.",
-     "card": {"type": "typo", "text": "Your message crosses an ocean in a blink", "accent": "ocean"}},
-    {"say": "First, your phone chops it into tiny packets.",
-     "card": {"type": "device3d", "device": "phone", "screen": "SEND", "label": "Tiny packets", "sub": "", "cue": "chops"}},
-    {"say": "Each packet hops from router to router, like a relay race.",
-     "card": {"type": "network", "from": {"icon": "phone", "label": "Your phone"}, "to": {"icon": "server", "label": "Server"},
-              "packet": "HI!", "hops": 3, "label": "", "cue": "hops"}},
-    {"say": "Then it dives into a cable on the ocean floor.",
-     "card": {"type": "globe3d", "label": "Under the sea", "places": [{"name": "New York", "cue": "dives"}, {"name": "London", "cue": "cable"}],
-              "arcs": true, "sub": "", "cue": "dives"}},
-    {"say": "Undersea cables carry about [99%|ninety nine percent] of data between continents.",
-     "card": {"type": "donut", "title": "Data between continents", "items": [{"label": "Cables", "value": 99, "cue": "cables"}, {"label": "Other", "value": 1, "cue": "data"}], "center": "99%"}},
-    {"say": "Light inside the glass moves about [200,000 km|two hundred thousand kilometres] a second.",
-     "card": {"type": "warp", "text": "FAST", "sub": "about 200,000 km a second", "cue": "light"}},
-    {"say": "So London to New York and back takes roughly [70 ms|seventy milliseconds].",
-     "card": {"type": "route", "from": "London", "to": "New York", "label": "~70 ms", "mode": "packet", "cue": "york"}},
-    {"say": "Next time a message lands instantly, thank a *cable*.",
-     "card": {"type": "scribble", "text": "It's not magic, it's a cable", "mark": "cable", "note": "under the sea!", "cue": "cable"}}
+ "slug": "motion-demo",
+ "title": "How your phone finds you",
+ "series": "How It Works in 30s",
+ "length": "40-45",
+ "voice": {
+  "engine": "kokoro",
+  "name": "af_heart",
+  "speed": 1.0,
+  "lang": "en-us"
+ },
+ "beats": [
+  {
+   "say": "Your phone finds you with clocks about [20,000 km|twenty thousand kilometers] up.",
+   "card": {
+    "type": "title",
+    "kicker": "HOW GPS WORKS",
+    "headline": "CLOCKS\nIN SPACE",
+    "sub": "about 20,000 km up",
+    "strike": ""
+   }
+  },
+  {
+   "say": "About [30|thirty] GPS satellites circle Earth, each with an atomic *clock.*",
+   "card": {
+    "type": "globe3d",
+    "label": "About 30 satellites",
+    "places": [],
+    "arcs": false,
+    "sub": "each with an atomic clock",
+    "cue": "satellites"
+   }
+  },
+  {
+   "say": "Each one keeps broadcasting its position and the exact time.",
+   "card": {
+    "type": "icons",
+    "title": "",
+    "items": [
+     {
+      "icon": "pin",
+      "label": "Position",
+      "cue": "position"
+     },
+     {
+      "icon": "clock",
+      "label": "Exact time",
+      "cue": "time"
+     }
+    ],
+    "footer": "on repeat"
+   }
+  },
+  {
+   "say": "The signal travels at light speed, but still takes a *moment.*",
+   "card": {
+    "type": "wave",
+    "label": "Radio signal",
+    "sub": "at light speed"
+   }
+  },
+  {
+   "say": "Your phone times that delay to work out each satellite's distance.",
+   "card": {
+    "type": "flow",
+    "title": "",
+    "steps": [
+     {
+      "icon": "satellite",
+      "label": "Signal",
+      "cue": ""
+     },
+     {
+      "icon": "clock",
+      "label": "Delay",
+      "cue": "delay"
+     },
+     {
+      "icon": "target",
+      "label": "Distance",
+      "cue": "distance"
+     }
+    ],
+    "packet": "",
+    "note": ""
+   }
+  },
+  {
+   "say": "Distances from several satellites cross at one point: *you.*",
+   "card": {
+    "type": "kinetic",
+    "text": "THEY CROSS AT YOU",
+    "accent": "YOU"
+   }
+  },
+  {
+   "say": "So how many does it need? At least *four,* one to fix the clock.",
+   "card": {
+    "type": "stat",
+    "kicker": "AT LEAST",
+    "value": "4",
+    "label": "satellites",
+    "sub": "3 for place, 1 for time",
+    "cue": "four"
+   }
+  },
+  {
+   "say": "Being a millionth of a second off would misplace you by [300 m|three hundred meters].",
+   "card": {
+    "type": "equation",
+    "kicker": "TINY ERROR",
+    "parts": [
+     {
+      "text": "0.000001 S",
+      "label": "clock error",
+      "accent": false,
+      "cue": "millionth"
+     },
+     {
+      "text": "=",
+      "label": "",
+      "accent": false,
+      "cue": ""
+     },
+     {
+      "text": "300 M",
+      "label": "off target",
+      "accent": true,
+      "cue": "three"
+     }
+    ],
+    "note": ""
+   }
+  },
+  {
+   "say": "Quick quiz: does GPS itself need mobile data? No. Maps might.",
+   "card": {
+    "type": "quiz",
+    "question": "Does GPS itself need mobile data?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "answer": 1,
+    "verdict": "NO",
+    "cue": "no"
+   }
+  },
+  {
+   "say": "Next time your map dot moves, thank those clocks in *space.*",
+   "card": {
+    "type": "device3d",
+    "device": "phone",
+    "screen": "YOU",
+    "label": "Clocks in space",
+    "sub": "",
+    "cue": "clocks"
+   }
+  }
+ ],
+ "post": {
+  "title": "How your phone finds you: clocks in space",
+  "description": "GPS satellites broadcast their position and the exact time. Your phone times how long each signal takes, turns that into distances, and finds the one point where they meet. Four satellites are enough: three for place, one to fix the clock.",
+  "hashtags": [
+   "#tech",
+   "#gps",
+   "#howitworks",
+   "#explained",
+   "#shorts"
   ],
-  "post": {"title": "How your message crosses an ocean in a blink",
-           "description": "Most data between continents travels through cables on the sea floor, as light in glass fibre. That is why a message to another continent arrives in a fraction of a second.",
-           "hashtags": ["#tech", "#internet", "#howitworks", "#explained", "#shorts"],
-           "sources": ["Submarine cables carry about 99% of intercontinental data (TeleGeography).",
-                       "Light in optical fibre travels at about two thirds of its vacuum speed: ~200,000 km/s.",
-                       "London-New York round trip is typically about 70 ms on today's networks."]}
+  "sources": [
+   "GPS satellites orbit at about 20,200 km (U.S. Space Force / gps.gov).",
+   "About 30 GPS satellites are in operation, each carrying atomic clocks (gps.gov: about 31 operational).",
+   "A receiver needs at least 4 satellites: 3 for position and 1 to solve its own clock error (gps.gov, How GPS works).",
+   "Light travels about 300 m in a millionth of a second (0.000001 s), so a 1 microsecond timing error shifts a position by about 300 m.",
+   "GPS positioning works without mobile data; assisted GPS and map downloads use data (gps.gov FAQ)."
+  ]
+ }
 }

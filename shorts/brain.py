@@ -200,7 +200,7 @@ def fetch_trending(limit: int = 25, timeout: float = 10) -> list[dict]:
     return uniq[:limit]
 
 
-TREND_SYSTEM = """You turn trending tech stories into topics for original 25-35 second faceless explainer \
+TREND_SYSTEM = """You turn trending tech stories into topics for original 40-45 second faceless explainer \
 reels for a general English-speaking audience (US, UK, Canada, Australia), series "AI News Explained".
 Return one JSON object: {"topics": [{"topic": "...", "angle": "...", "from": "the headline it came from"}]}.
 
@@ -212,7 +212,7 @@ stays true; it does not report the news itself, because news facts can change an
 Skip headlines about politics, elections, wars, crime victims, lawsuits, stock prices, company finances,
 celebrities or private people, health or medicine, and anything that is not about technology."""
 
-SCORE_SYSTEM = """You score topic ideas for original 25-35 second faceless explainer reels about AI and \
+SCORE_SYSTEM = """You score topic ideas for original 40-45 second faceless explainer reels about AI and \
 everyday tech, for a general English-speaking audience scrolling Facebook Reels.
 For each numbered topic return integers 0-10:
 - curiosity: would a typical viewer stop scrolling to find out?
@@ -480,8 +480,8 @@ def retention_problems(beats: list[dict], data: dict, hook: str | None = None) -
         bad.append(f"the last line should call back to the hook: bring back one of its key words (e.g. '{key}...') so the video loops")
     kinds = [str((b.get("card") or {}).get("type", "")) for b in beats]
     hits = [i for i, t in enumerate(kinds) if t in INTERRUPT_CARDS and i > 0]
-    if len(hits) < 2:
-        bad.append("use at least two pattern-interrupt scenes after the hook (quiz, device3d, globe3d, map, route, "
+    if len(hits) < (3 if len(beats) >= 9 else 2):
+        bad.append(f"use at least {3 if len(beats) >= 9 else 2} pattern-interrupt scenes after the hook (quiz, device3d, globe3d, map, route, "
                    "whiteboard, scribble, collapse, dominoes, pile, warp, swarm, text3d, bars3d, reveal or alert)")
     ex = str(data.get("example", "")).strip()
     if not ex:
@@ -511,6 +511,8 @@ def number_problems(beats: list[dict], notes: list[str]) -> list[str]:
         for text in shown + [card]:
             for m in _NUM.findall(text):
                 n = m.rstrip(".,").replace(",", "")
+                if len(n) >= 4 and set(n) <= {"0", "1"}:      # a binary code shown as an example, not a claim
+                    continue
                 if n and n not in joined and n not in ("0", "1", "2", "3"):
                     bad.append(f"beat {i + 1} shows the number {m.rstrip('.,')} but no fact note gives it; add a note with its source")
     return sorted(set(bad))[:6]
