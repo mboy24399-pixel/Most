@@ -79,6 +79,86 @@
    "font": "Anton-Regular",
    "screen": "kiosk",
    "world": "ocean"
+  },
+  {
+   "slug": "lookalike-website-addresses",
+   "date": "2026-12-27",
+   "opening": "alert",
+   "types": [
+    "alert",
+    "quiz",
+    "pairs",
+    "globe3d",
+    "text3d",
+    "device3d",
+    "terminal",
+    "collapse",
+    "lock"
+   ],
+   "name": "space",
+   "palette": "royal",
+   "finish": "gloss",
+   "camera": "snap",
+   "cuts": "flights",
+   "entrance": "fly",
+   "path": "wave",
+   "font": "Poppins-Black",
+   "screen": "phone",
+   "world": "space"
+  },
+  {
+   "slug": "when-your-phone-suddenly-loses-all-signa",
+   "date": "2026-12-27",
+   "opening": "ring",
+   "types": [
+    "ring",
+    "alert",
+    "flow",
+    "route",
+    "chat",
+    "collapse",
+    "terminal",
+    "mockui",
+    "ring"
+   ],
+   "name": "desk",
+   "palette": "peach",
+   "finish": "clay",
+   "camera": "dutch",
+   "cuts": "shader",
+   "entrance": "drop",
+   "path": "zigzag",
+   "font": "ArchivoBlack-Regular",
+   "screen": "holo",
+   "world": "desk"
+  },
+  {
+   "slug": "how-websites-store-your-password-safely",
+   "date": "2026-12-27",
+   "opening": "kinetic",
+   "types": [
+    "kinetic",
+    "code",
+    "equation",
+    "lock",
+    "chat",
+    "meter",
+    "terminal",
+    "swarm",
+    "quiz",
+    "dominoes",
+    "text3d"
+   ],
+   "name": "studio",
+   "palette": "ember",
+   "finish": "glass",
+   "camera": "glide",
+   "cuts": "flights",
+   "entrance": "pop",
+   "path": "line",
+   "font": "Anton-Regular",
+   "screen": "kiosk",
+   "world": "studio"
   }
  ]
 }

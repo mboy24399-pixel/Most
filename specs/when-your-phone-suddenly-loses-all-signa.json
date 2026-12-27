@@ -1,0 +1,363 @@
+{
+  "slug": "when-your-phone-suddenly-loses-all-signa",
+  "title": "Why Your Phone Suddenly Loses All Signal",
+  "series": "Scam Alert",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "length": "40-45",
+  "beats": [
+    {
+      "say": "Zero bars on your smartphone losing signal while banking apps text?",
+      "card": {
+        "type": "ring",
+        "kicker": "SIGNAL DROP",
+        "value": "0",
+        "label": "Bars",
+        "sub": "Sudden loss",
+        "sweep": 0.0
+      },
+      "broll": "person looking at phone screen"
+    },
+    {
+      "say": "That dead screen might mean a scammer just stole your mobile number.",
+      "card": {
+        "type": "alert",
+        "kicker": "THEFTS",
+        "value": "SIM",
+        "label": "Hijack",
+        "sub": "Active attack"
+      }
+    },
+    {
+      "say": "They trick your carrier into moving your line to a chip they control.",
+      "card": {
+        "type": "flow",
+        "title": "SIM SWAP ATTACK",
+        "steps": [
+          {
+            "icon": "user",
+            "label": "Scammer",
+            "cue": "trick"
+          },
+          {
+            "icon": "phone",
+            "label": "Carrier",
+            "cue": "carrier"
+          },
+          {
+            "icon": "chip",
+            "label": "New SIM",
+            "cue": "chip"
+          }
+        ],
+        "packet": "Your Number",
+        "note": "Carrier port request"
+      }
+    },
+    {
+      "say": "Once they control your line, text messages route straight to their phone.",
+      "card": {
+        "type": "route",
+        "from": "Bank",
+        "to": "Scammer",
+        "label": "SMS Code",
+        "mode": "packet",
+        "cue": "route"
+      }
+    },
+    {
+      "say": "That is who is receiving your bank login codes right now.",
+      "card": {
+        "type": "chat",
+        "user": "Login Code",
+        "ai": "Sent via SMS",
+        "verdict": "INTERCEPTED",
+        "good": false,
+        "cue": "receiving"
+      }
+    },
+    {
+      "say": "They bypass two factor protection and drain accounts within minutes.",
+      "card": {
+        "type": "collapse",
+        "title": "SECURITY",
+        "blocks": [
+          "Password",
+          "SMS Code",
+          "Access"
+        ],
+        "cue": "bypass",
+        "result": "BREACHED"
+      }
+    },
+    {
+      "say": "Call your provider immediately to lock down the compromised account.",
+      "card": {
+        "type": "terminal",
+        "title": "CARRIER SUPPORT",
+        "lines": [
+          "$ call support",
+          "Status: SIM Locked",
+          "Security alert active"
+        ]
+      }
+    },
+    {
+      "say": "Ask them to add a strict security passcode or PIN to your profile.",
+      "card": {
+        "type": "mockui",
+        "app": "Account Guard",
+        "steps": [
+          {
+            "label": "SIM Lock",
+            "cue": "passcode"
+          },
+          {
+            "label": "PIN Added",
+            "cue": "PIN"
+          }
+        ],
+        "result": "SECURED"
+      }
+    },
+    {
+      "say": "Never ignore sudden *zero* bars on your smartphone losing signal when banking apps text.",
+      "card": {
+        "type": "ring",
+        "kicker": "STAY SAFE",
+        "value": "PIN",
+        "label": "Protect",
+        "sub": "Loop end",
+        "sweep": 1.0
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#0C0B08",
+      "bg_bottom": "#1D1A11",
+      "accent": "#F5C542",
+      "text": "#FFF8E7",
+      "muted": "#B3A68A",
+      "font_head": "ArchivoBlack-Regular.ttf",
+      "font_body": "Poppins-SemiBold.ttf",
+      "pattern": "lines",
+      "panel": "glass",
+      "header": "solid",
+      "radius": 22,
+      "glows": 2
+    },
+    "captions": {
+      "font": "Poppins-Black.ttf",
+      "size": 78,
+      "mode": "box",
+      "max_words": 3,
+      "y": 1390,
+      "upper": true,
+      "progress": {
+        "y": 0,
+        "h": 8
+      }
+    },
+    "music": {
+      "key": "F",
+      "bpm": 80,
+      "progression": [
+        [
+          0,
+          "maj9"
+        ],
+        [
+          9,
+          "min9"
+        ],
+        [
+          5,
+          "6"
+        ],
+        [
+          7,
+          "sus4"
+        ]
+      ],
+      "plucks": true,
+      "pluck_density": 0.55,
+      "pattern": [
+        0,
+        2,
+        3,
+        1,
+        2,
+        0,
+        1,
+        3
+      ],
+      "brightness": 0.55,
+      "cutoff": 2800,
+      "reverb": 3.0,
+      "wet": 0.38
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "push",
+    "beat_gap": 0.18,
+    "look": {
+      "name": "punch",
+      "bg": [
+        "matrix",
+        "grid"
+      ],
+      "transitionsGL": [
+        "rgbsplit",
+        "whip",
+        "zoomblur",
+        "luma"
+      ]
+    }
+  },
+  "post": {
+    "title": "What to do when your phone suddenly loses all signal",
+    "description": "A sudden loss of mobile signal can be the first sign of a SIM swap attack. Learn how fraudsters intercept two-factor codes and how to protect your account.",
+    "hashtags": [
+      "#simswap",
+      "#cybersecurity",
+      "#scamalert",
+      "#techtips",
+      "#shorts"
+    ],
+    "sources": [
+      "0.0: Progress ring sweep value representing zero signal bars (UI graphic element).",
+      "1.0: Progress ring sweep value representing full completion (UI graphic element).",
+      "SIM swap attacks involve porting a victim's phone number to a scammer-controlled SIM card (FTC consumer guidance on SIM hijacking).",
+      "Adding a carrier PIN helps prevent unauthorized account changes."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3.5-flash-lite",
+    "at": "2026-12-27 07:35:38",
+    "preset": "ink-gold",
+    "review": "required",
+    "brain": {
+      "series": "Scam Alert",
+      "topic_score": "70",
+      "source": "evergreen",
+      "hook": "Staring at zero bars while your banking apps send login codes?",
+      "hook_score": 26,
+      "hooks": [
+        {
+          "text": "Over one million phone numbers were stolen this way last year.",
+          "visual": "A smartphone screen showing zero cellular bars.",
+          "question": "How did my phone number get stolen without losing my actual phone?",
+          "scores": {
+            "specific": 8,
+            "surprising": 7,
+            "visual": 4,
+            "true": 7
+          },
+          "total": 20,
+          "bonus": 0,
+          "ok": false,
+          "why": "judged not fully true; Specific metric used, but lacks strong visual cue for the first frame."
+        },
+        {
+          "text": "You think your phone lost signal, but a thief is draining your bank.",
+          "visual": "A close-up of a hand staring at a 'No Service' message.",
+          "question": "Why is a lost signal actually a sign of bank account theft?",
+          "scores": {
+            "specific": 6,
+            "surprising": 8,
+            "visual": 8,
+            "true": 6
+          },
+          "total": 22,
+          "bonus": 0,
+          "ok": false,
+          "why": "over 11 words; judged not fully true; Engaging narrative leap, though the bank draining isn't guaranteed every time."
+        },
+        {
+          "text": "Staring at zero bars while your banking apps send login codes?",
+          "visual": "A person tapping a dead phone screen in a kitchen.",
+          "question": "Who is receiving my bank login codes right now?",
+          "scores": {
+            "specific": 9,
+            "surprising": 8,
+            "visual": 9,
+            "true": 9
+          },
+          "total": 26,
+          "bonus": 0,
+          "ok": true,
+          "why": "Extremely relatable and directly visualizes the exact moment of a SIM swap attack."
+        },
+        {
+          "text": "A stranger can steal your phone number from miles away in seconds.",
+          "visual": "A split screen showing a phone and a hacker typing on a laptop.",
+          "question": "How does a hacker take over my phone number remotely?",
+          "scores": {
+            "specific": 8,
+            "surprising": 8,
+            "visual": 7,
+            "true": 9
+          },
+          "total": 23,
+          "bonus": 0,
+          "ok": false,
+          "why": "over 11 words; Accurately describes remote SIM swapping mechanics with high shock value."
+        },
+        {
+          "text": "You ignore a dead signal until your bank balance drops to zero.",
+          "visual": "A notification pop-up showing an empty bank account.",
+          "question": "What exact steps stop a SIM swap from stealing my money?",
+          "scores": {
+            "specific": 7,
+            "surprising": 8,
+            "visual": 8,
+            "true": 5
+          },
+          "total": 23,
+          "bonus": 0,
+          "ok": false,
+          "why": "over 11 words; judged not fully true; Dramatic and visual, but dropping to zero is an exaggeration for most victims."
+        }
+      ],
+      "loop": {
+        "question": "Who is receiving my bank login codes right now?",
+        "payoff_beat": 5
+      },
+      "example": "smartphone losing signal",
+      "retention_misses": []
+    },
+    "fact_check": "passed",
+    "fact_check_passes": 2,
+    "slot": {
+      "date": "20261227",
+      "slot": 2,
+      "series": "Scam Alert",
+      "post_time": {
+        "et": "12:00 PM ET",
+        "ist": "10:30 PM IST",
+        "iso": "2026-12-27T22:30+05:30"
+      }
+    },
+    "video": {
+      "duration": 39.03,
+      "fps": 30,
+      "mood": "tense",
+      "bpm": 115.0,
+      "visuals": "cards"
+    }
+  }
+}
