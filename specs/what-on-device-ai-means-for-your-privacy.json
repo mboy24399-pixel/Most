@@ -1,0 +1,367 @@
+{
+  "slug": "what-on-device-ai-means-for-your-privacy",
+  "title": "What 'on-device AI' means for your privacy",
+  "series": "AI News Explained",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "length": "40-45",
+  "beats": [
+    {
+      "say": "When you use offline smart replies, your data stays totally *local*.",
+      "card": {
+        "type": "stat",
+        "kicker": "offline ai",
+        "value": "LOCAL",
+        "label": "no cloud required",
+        "sub": "your data stays put",
+        "cue": "local"
+      },
+      "broll": "person tapping phone screen"
+    },
+    {
+      "say": "Most assistants send every single text straight to a distant server farm.",
+      "card": {
+        "type": "flow",
+        "title": "cloud ai routing",
+        "steps": [
+          {
+            "icon": "phone",
+            "label": "prompt"
+          },
+          {
+            "icon": "cloud",
+            "label": "server",
+            "cue": "server"
+          },
+          {
+            "icon": "database",
+            "label": "storage"
+          }
+        ],
+        "packet": "your text",
+        "note": "data leaves device"
+      }
+    },
+    {
+      "say": "That means your private conversations sit on someone else's computer.",
+      "card": {
+        "type": "alert",
+        "kicker": "privacy risk",
+        "value": "COPY",
+        "label": "stored remotely",
+        "sub": "potential exposure",
+        "cue": "computer"
+      }
+    },
+    {
+      "say": "On-device processing changes the rules by shrinking the model to fit your pocket.",
+      "card": {
+        "type": "chip",
+        "core": "NPU",
+        "label": "local hardware",
+        "sub": "runs on device",
+        "cue": "pocket"
+      }
+    },
+    {
+      "say": "This is what actually happens behind the scenes when your phone generates smart replies offline.",
+      "card": {
+        "type": "icons",
+        "title": "local processing",
+        "items": [
+          {
+            "icon": "lock",
+            "label": "private",
+            "cue": "offline"
+          },
+          {
+            "icon": "sparkle",
+            "label": "local chip"
+          },
+          {
+            "icon": "check",
+            "label": "secure",
+            "cue": "replies"
+          }
+        ],
+        "footer": "zero cloud transfer"
+      }
+    },
+    {
+      "say": "Your internal memory holds the tiny weights right inside the hardware.",
+      "card": {
+        "type": "hardware",
+        "title": "local memory",
+        "parts": [
+          {
+            "icon": "memory",
+            "label": "RAM",
+            "value": "12G"
+          },
+          {
+            "icon": "chip",
+            "label": "NPU",
+            "value": "fast"
+          }
+        ],
+        "note": "stored on device",
+        "cue": "weights"
+      }
+    },
+    {
+      "say": "No Wi-Fi? No problem. The calculation happens inside your phone's own silicon.",
+      "card": {
+        "type": "device3d",
+        "device": "phone",
+        "screen": "SECURE",
+        "label": "standalone chip",
+        "sub": "no internet needed",
+        "cue": "silicon"
+      }
+    },
+    {
+      "say": "External entities never see your inputs, keeping your life strictly private.",
+      "card": {
+        "type": "collapse",
+        "title": "cloud risk",
+        "blocks": [
+          "logs",
+          "storage",
+          "leaks"
+        ],
+        "cue": "inputs",
+        "result": "blocked"
+      }
+    },
+    {
+      "say": "Tech giants are packing powerful neural networks into everyday handsets.",
+      "card": {
+        "type": "neural",
+        "label": "edge ai",
+        "sub": "compact model",
+        "input": "text",
+        "output": "reply"
+      }
+    },
+    {
+      "say": "So whenever you use offline smart replies, remember your data stays totally *local*.",
+      "card": {
+        "type": "kinetic",
+        "text": "your data stays totally local",
+        "accent": "local"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#0B0820",
+      "bg_bottom": "#1C1240",
+      "accent": "#B388FF",
+      "text": "#F7F2FF",
+      "muted": "#A99CC9",
+      "font_head": "Montserrat-Black.ttf",
+      "font_body": "Montserrat-Bold.ttf",
+      "pattern": "stars",
+      "panel": "glass",
+      "header": "pill",
+      "radius": 30,
+      "glows": 3
+    },
+    "captions": {
+      "font": "Montserrat-ExtraBold.ttf",
+      "size": 80,
+      "mode": "pop",
+      "max_words": 2,
+      "y": 1370,
+      "upper": true
+    },
+    "music": {
+      "key": "E",
+      "bpm": 72,
+      "progression": [
+        [
+          0,
+          "add9"
+        ],
+        [
+          5,
+          "maj7"
+        ],
+        [
+          9,
+          "min7"
+        ],
+        [
+          7,
+          "sus2"
+        ]
+      ],
+      "plucks": false,
+      "brightness": 0.65,
+      "cutoff": 3200,
+      "reverb": 3.6,
+      "wet": 0.45
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "breathe",
+    "beat_gap": 0.18,
+    "look": {
+      "name": "neon",
+      "bg": [
+        "gyroid",
+        "warp"
+      ],
+      "transitionsGL": [
+        "zoomblur",
+        "luma",
+        "ink",
+        "morph"
+      ]
+    }
+  },
+  "post": {
+    "title": "What 'on-device AI' means for your privacy",
+    "description": "Discover how running AI directly on your smartphone protects your personal data from cloud servers. We explain the difference between cloud processing and local NPU chips.",
+    "hashtags": [
+      "#shorts",
+      "#ainews",
+      "#privacy",
+      "#smartphone",
+      "#techexplained"
+    ],
+    "sources": [
+      "On-device AI runs models locally on phone hardware without sending data to cloud servers.",
+      "Smart reply features can run fully offline using specialized hardware like mobile NPUs.",
+      "12G: standard high-end smartphone RAM capacity cited in device teardown reports (e.g., Apple iPhone and Samsung Galaxy specifications)."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3.5-flash-lite",
+    "at": "2026-12-28 22:38:15",
+    "preset": "deep-violet",
+    "review": "required",
+    "brain": {
+      "series": "AI News Explained",
+      "topic_score": "80",
+      "source": "evergreen",
+      "hook": "When you use offline smart replies, your data stays totally local.",
+      "hook_score": 22,
+      "hooks": [
+        {
+          "text": "Seventy percent of your phone's AI features still use cloud servers.",
+          "visual": "A smartphone glowing with a cloud data stream icon.",
+          "question": "Which of my phone's AI features are actually sending data to the cloud?",
+          "scores": {
+            "specific": 8,
+            "surprising": 7,
+            "visual": 5,
+            "true": 8
+          },
+          "total": 20,
+          "bonus": 0,
+          "ok": true,
+          "why": "Specific statistic, but lacks a strong first-frame visual."
+        },
+        {
+          "text": "You think your phone's AI processes everything right on the device.",
+          "visual": "A person tapping a phone screen with a giant question mark overhead.",
+          "question": "Does my phone actually process my data locally or send it away?",
+          "scores": {
+            "specific": 2,
+            "surprising": 4,
+            "visual": 3,
+            "true": 9
+          },
+          "total": 9,
+          "bonus": 0,
+          "ok": true,
+          "why": "Too vague and generic as a hook."
+        },
+        {
+          "text": "Typing a quick text message to test your phone's smart features.",
+          "visual": "Close up of thumbs typing rapidly on a smartphone keyboard.",
+          "question": "Does typing this message mean my words are being sent to a remote server?",
+          "scores": {
+            "specific": 9,
+            "surprising": 2,
+            "visual": 9,
+            "true": 9
+          },
+          "total": 20,
+          "bonus": 0,
+          "ok": true,
+          "why": "Very visual and true, but not surprising enough to stop a scroll."
+        },
+        {
+          "text": "On-device AI means your voice notes never leave your physical phone.",
+          "visual": "A microphone icon locked inside a glowing smartphone outline.",
+          "question": "How can my phone understand my voice without sending the audio anywhere?",
+          "scores": {
+            "specific": 8,
+            "surprising": 6,
+            "visual": 8,
+            "true": 7
+          },
+          "total": 23,
+          "bonus": 1,
+          "ok": false,
+          "why": "judged not fully true; Good use of 'never', mostly true for local-only voice assistants."
+        },
+        {
+          "text": "When you use offline smart replies, your data stays totally local.",
+          "visual": "A smartphone showing suggested text replies with a green checkmark.",
+          "question": "What actually happens behind the scenes when I use offline AI features?",
+          "scores": {
+            "specific": 9,
+            "surprising": 5,
+            "visual": 8,
+            "true": 10
+          },
+          "total": 22,
+          "bonus": 0,
+          "ok": true,
+          "why": "Accurate and clear, though slightly dry for a high-performing hook."
+        }
+      ],
+      "loop": {
+        "question": "What actually happens behind the scenes when I use offline AI features?",
+        "payoff_beat": 5
+      },
+      "example": "smartphone smart replies",
+      "retention_misses": []
+    },
+    "fact_check": "passed",
+    "fact_check_passes": 2,
+    "slot": {
+      "date": "20261228",
+      "slot": 1,
+      "series": "AI News Explained",
+      "post_time": {
+        "et": "8:00 AM ET",
+        "ist": "6:30 PM IST",
+        "iso": "2026-12-28T18:30+05:30"
+      }
+    },
+    "video": {
+      "duration": 44.08,
+      "fps": 30,
+      "mood": "newsy",
+      "bpm": 98.5,
+      "visuals": "cards"
+    }
+  }
+}

@@ -241,6 +241,33 @@
    "font": "Montserrat-Black",
    "screen": "phone",
    "world": "city"
+  },
+  {
+   "slug": "what-on-device-ai-means-for-your-privacy",
+   "date": "2026-12-28",
+   "opening": "stat",
+   "types": [
+    "stat",
+    "flow",
+    "alert",
+    "chip",
+    "icons",
+    "hardware",
+    "device3d",
+    "collapse",
+    "neural",
+    "kinetic"
+   ],
+   "name": "tunnel",
+   "palette": "cyber",
+   "finish": "metal",
+   "camera": "snap",
+   "cuts": "shader",
+   "entrance": "drop",
+   "path": "line",
+   "font": "Anton-Regular",
+   "screen": "kiosk",
+   "world": "tunnel"
   }
  ]
 }

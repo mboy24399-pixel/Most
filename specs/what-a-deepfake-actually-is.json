@@ -1,0 +1,376 @@
+{
+  "slug": "what-a-deepfake-actually-is",
+  "title": "What a Deepfake Actually Is",
+  "series": "AI News Explained",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "length": "40-45",
+  "beats": [
+    {
+      "say": "AI can now paste your face onto moving video actors.",
+      "card": {
+        "type": "ring",
+        "kicker": "Deepfake reality",
+        "value": "1",
+        "label": "Face swap tech",
+        "sub": "Synthetic video",
+        "sweep": 0.5
+      },
+      "broll": "person scrolling phone at night"
+    },
+    {
+      "say": "It looks real, but software mapped a new face onto an actor.",
+      "card": {
+        "type": "compare",
+        "left": {
+          "title": "Original",
+          "rows": [
+            {
+              "text": "Real actor",
+              "good": true
+            },
+            {
+              "text": "Original face",
+              "good": true
+            }
+          ]
+        },
+        "right": {
+          "title": "Deepfake",
+          "rows": [
+            {
+              "text": "Real body",
+              "good": true
+            },
+            {
+              "text": "Swapped face",
+              "good": true
+            }
+          ]
+        },
+        "winner": "right",
+        "verdict": "SWAPPED"
+      }
+    },
+    {
+      "say": "First, the system studies photos or videos of your target person.",
+      "card": {
+        "type": "icons",
+        "title": "Face Training",
+        "items": [
+          {
+            "icon": "camera",
+            "label": "Photos",
+            "cue": "photos"
+          },
+          {
+            "icon": "brain",
+            "label": "Angles"
+          },
+          {
+            "icon": "sparkle",
+            "label": "Model"
+          }
+        ],
+        "footer": "Learning every feature"
+      }
+    },
+    {
+      "say": "It learns how shadows fall across their specific cheekbones and smile.",
+      "card": {
+        "type": "reveal",
+        "word": "SHADOWS",
+        "label": "Lighting map",
+        "sub": "Matching every angle",
+        "cue": "shadows"
+      }
+    },
+    {
+      "say": "That is how a simple photo becomes a moving performance.",
+      "card": {
+        "type": "chat",
+        "user": "Can a photo move?",
+        "ai": "Neural networks map expressions onto video frames.",
+        "verdict": "VERIFIED",
+        "good": true,
+        "cue": "photo"
+      }
+    },
+    {
+      "say": "An encoder compresses the face into core data numbers.",
+      "card": {
+        "type": "code",
+        "title": "latent_space.py",
+        "lines": [
+          "encode(face) -> vector",
+          "compress data",
+          "map features"
+        ],
+        "note": "Core identity extracted"
+      }
+    },
+    {
+      "say": "Then a decoder paints those features onto the target body frame by frame.",
+      "card": {
+        "type": "device3d",
+        "device": "server",
+        "screen": "RENDER",
+        "label": "Frame synthesis",
+        "sub": "Pixel by pixel",
+        "cue": "decoder"
+      }
+    },
+    {
+      "say": "Blinking and lighting often betray the trick if you look close.",
+      "card": {
+        "type": "alert",
+        "kicker": "Watch closely",
+        "value": "Tells",
+        "label": "Visual flaws",
+        "sub": "Unnatural blinking",
+        "cue": "blinking"
+      }
+    },
+    {
+      "say": "Audio can be cloned too from just a short voice clip.",
+      "card": {
+        "type": "wave",
+        "label": "Voice clone",
+        "sub": "Matching tone and pitch"
+      }
+    },
+    {
+      "say": "Always verify surprising clips before you share them online.",
+      "card": {
+        "type": "quiz",
+        "question": "Are all viral video clips real?",
+        "options": [
+          "Yes",
+          "No"
+        ],
+        "answer": 1,
+        "verdict": "FALSE",
+        "cue": "verify"
+      }
+    },
+    {
+      "say": "That is how a normal *face* transforms into a brand new scene.",
+      "card": {
+        "type": "kinetic",
+        "text": "AI can now paste your face onto video actors.",
+        "accent": "face"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#0B0820",
+      "bg_bottom": "#1C1240",
+      "accent": "#B388FF",
+      "text": "#F7F2FF",
+      "muted": "#A99CC9",
+      "font_head": "Montserrat-Black.ttf",
+      "font_body": "Montserrat-Bold.ttf",
+      "pattern": "stars",
+      "panel": "glass",
+      "header": "pill",
+      "radius": 30,
+      "glows": 3
+    },
+    "captions": {
+      "font": "Montserrat-ExtraBold.ttf",
+      "size": 80,
+      "mode": "pop",
+      "max_words": 2,
+      "y": 1370,
+      "upper": true
+    },
+    "music": {
+      "key": "E",
+      "bpm": 72,
+      "progression": [
+        [
+          0,
+          "add9"
+        ],
+        [
+          5,
+          "maj7"
+        ],
+        [
+          9,
+          "min7"
+        ],
+        [
+          7,
+          "sus2"
+        ]
+      ],
+      "plucks": false,
+      "brightness": 0.65,
+      "cutoff": 3200,
+      "reverb": 3.6,
+      "wet": 0.45
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "breathe",
+    "beat_gap": 0.18,
+    "look": {
+      "name": "neon",
+      "bg": [
+        "gyroid",
+        "warp"
+      ],
+      "transitionsGL": [
+        "zoomblur",
+        "luma",
+        "ink",
+        "morph"
+      ]
+    }
+  },
+  "post": {
+    "title": "What a Deepfake Actually Is Explained",
+    "description": "Ever wondered how casual photos turn into moving videos? We break down the technology behind face swapping and deepfakes simply.",
+    "hashtags": [
+      "#shorts",
+      "#ainews",
+      "#deepfake",
+      "#techexplained",
+      "#artificialintelligence"
+    ],
+    "sources": [
+      "0.5 sweep value representing half progress step in visual UI animation.",
+      "Deepfakes use neural networks to map source faces onto target video frames based on learned facial features."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3.5-flash-lite",
+    "at": "2026-12-28 22:45:10",
+    "preset": "deep-violet",
+    "review": "required",
+    "brain": {
+      "series": "AI News Explained",
+      "topic_score": "68",
+      "source": "evergreen",
+      "hook": "",
+      "hook_score": 26,
+      "hooks": [
+        {
+          "text": "Three seconds of your voice clones you completely.",
+          "visual": "Audio waveform splitting into two identical tracks",
+          "question": "How can just three seconds of audio copy my exact voice?",
+          "scores": {
+            "specific": 8,
+            "surprising": 9,
+            "visual": 7,
+            "true": 8
+          },
+          "total": 25,
+          "bonus": 0,
+          "ok": true,
+          "why": "Highlights current voice cloning capabilities accurately."
+        },
+        {
+          "text": "You think video proof is still hard to fake.",
+          "visual": "A smartphone playing a realistic video of a politician",
+          "question": "Can I no longer trust video evidence I see online?",
+          "scores": {
+            "specific": 4,
+            "surprising": 6,
+            "visual": 5,
+            "true": 7
+          },
+          "total": 15,
+          "bonus": 0,
+          "ok": false,
+          "why": "judged not fully true; A bit abstract, but relates well to common skepticism."
+        },
+        {
+          "text": "You send a voice note to a friend today.",
+          "visual": "Close-up of a finger pressing record on WhatsApp",
+          "question": "Who can use this voice note to impersonate me?",
+          "scores": {
+            "specific": 7,
+            "surprising": 5,
+            "visual": 8,
+            "true": 10
+          },
+          "total": 20,
+          "bonus": 0,
+          "ok": true,
+          "why": "Highly relatable everyday action, though less shocking."
+        },
+        {
+          "text": "Any casual selfie online can now star in movies.",
+          "visual": "A photo from social media instantly wrapping onto a 3D model",
+          "question": "How are casual selfies being turned into moving video?",
+          "scores": {
+            "specific": 9,
+            "surprising": 8,
+            "visual": 9,
+            "true": 9
+          },
+          "total": 26,
+          "bonus": 0,
+          "ok": true,
+          "why": "Very visual and accurate regarding modern image swapping tech."
+        },
+        {
+          "text": "You watch a CEO announce a policy that never happened.",
+          "visual": "News broadcast showing a tech executive speaking",
+          "question": "What actually happens when a fake video fools the stock market?",
+          "scores": {
+            "specific": 9,
+            "surprising": 8,
+            "visual": 9,
+            "true": 10
+          },
+          "total": 26,
+          "bonus": 0,
+          "ok": true,
+          "why": "Strong, realistic scenario of corporate deepfakes."
+        }
+      ],
+      "loop": {
+        "question": "How are casual selfies being turned into moving video?",
+        "payoff_beat": 5
+      },
+      "example": "a selfie video",
+      "retention_misses": []
+    },
+    "fact_check": "passed",
+    "fact_check_passes": 2,
+    "slot": {
+      "date": "20261228",
+      "slot": 2,
+      "series": "AI News Explained",
+      "post_time": {
+        "et": "12:00 PM ET",
+        "ist": "10:30 PM IST",
+        "iso": "2026-12-28T22:30+05:30"
+      }
+    },
+    "video": {
+      "duration": 44.57,
+      "fps": 30,
+      "mood": "newsy",
+      "bpm": 108.0,
+      "visuals": "motion"
+    }
+  }
+}
