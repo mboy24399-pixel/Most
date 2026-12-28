@@ -187,6 +187,33 @@
    "font": "Poppins-Black",
    "screen": "phone",
    "world": "neon"
+  },
+  {
+   "slug": "what-the-ai-chip-in-new-phones-does",
+   "date": "2026-12-28",
+   "opening": "title",
+   "types": [
+    "title",
+    "flow",
+    "route",
+    "chip",
+    "whiteboard",
+    "swarm",
+    "mockui",
+    "list",
+    "bars3d",
+    "text3d"
+   ],
+   "name": "circuit",
+   "palette": "mint",
+   "finish": "toon",
+   "camera": "crane",
+   "cuts": "flights",
+   "entrance": "spin",
+   "path": "zigzag",
+   "font": "Anton-Regular",
+   "screen": "holo",
+   "world": "circuit"
   }
  ]
 }

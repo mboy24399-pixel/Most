@@ -1,0 +1,396 @@
+{
+  "slug": "myth-more-megapixels-means-better-photos",
+  "title": "Myth: More Megapixels Equals Better Photos",
+  "series": "AI Myth vs Fact",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "length": "40-45",
+  "beats": [
+    {
+      "say": "A [12|twelve] megapixel phone just beat your [48|forty eight] megapixel camera.",
+      "card": {
+        "type": "stat",
+        "kicker": "CAMERA MYTH",
+        "value": "12 MP",
+        "label": "BEATS 48 MP",
+        "sub": "Size matters more than count",
+        "cue": "megapixel"
+      },
+      "broll": "person holding phone outdoors"
+    },
+    {
+      "say": "More pixels sounds better, right?",
+      "card": {
+        "type": "quiz",
+        "question": "Do more pixels always mean sharper photos?",
+        "options": [
+          "Yes",
+          "No"
+        ],
+        "answer": 1,
+        "verdict": "MYTH",
+        "cue": "pixels"
+      }
+    },
+    {
+      "say": "Packing more dots onto the exact same sensor creates a big problem.",
+      "card": {
+        "type": "bars3d",
+        "title": "Pixel Size on Sensor",
+        "items": [
+          {
+            "label": "12 MP",
+            "value": 80,
+            "display": "Large",
+            "cue": "dots"
+          },
+          {
+            "label": "48 MP",
+            "value": 30,
+            "display": "Tiny",
+            "cue": "sensor"
+          }
+        ],
+        "note": "Smaller pixels catch less light"
+      }
+    },
+    {
+      "say": "Tiny pixels starve in the dark because they trap very little light.",
+      "card": {
+        "type": "device3d",
+        "device": "phone",
+        "screen": "DARK",
+        "label": "Light Starved",
+        "sub": "Tiny pixels miss details",
+        "cue": "dark"
+      }
+    },
+    {
+      "say": "That is how a lower megapixel sensor wins in dim rooms.",
+      "card": {
+        "type": "scale",
+        "title": "Light per Pixel",
+        "items": [
+          {
+            "label": "48 MP",
+            "value": 1,
+            "display": "1x",
+            "cue": "lower"
+          },
+          {
+            "label": "12 MP",
+            "value": 4,
+            "display": "4x",
+            "cue": "wins"
+          }
+        ],
+        "note": "Bigger pixels gather more light"
+      }
+    },
+    {
+      "say": "Software steps in next, blending multiple frames instantly.",
+      "card": {
+        "type": "neural",
+        "label": "AI Merge",
+        "sub": "Stacking raw frames",
+        "input": "Frames",
+        "output": "Clear"
+      }
+    },
+    {
+      "say": "Lenses also bend light before it ever touches silicon.",
+      "card": {
+        "type": "icons",
+        "title": "Lens Quality",
+        "items": [
+          {
+            "icon": "camera",
+            "label": "Glass"
+          },
+          {
+            "icon": "sun",
+            "label": "Aperture",
+            "cue": "light"
+          }
+        ],
+        "footer": "Glass sharpness is key"
+      }
+    },
+    {
+      "say": "Processor chips do the heavy lifting behind the scenes.",
+      "card": {
+        "type": "chip",
+        "core": "ISP",
+        "label": "Image Signal Processor",
+        "sub": "Real time color tuning"
+      }
+    },
+    {
+      "say": "Ignore pixel counts and check sensor size instead.",
+      "card": {
+        "type": "compare",
+        "left": {
+          "title": "High Count",
+          "rows": [
+            {
+              "text": "Tiny pixels",
+              "good": false
+            },
+            {
+              "text": "Noisy dark shots",
+              "good": false
+            }
+          ]
+        },
+        "right": {
+          "title": "Large Sensor",
+          "rows": [
+            {
+              "text": "Bigger pixels",
+              "good": true
+            },
+            {
+              "text": "Clean low light",
+              "good": true
+            }
+          ]
+        },
+        "winner": "right",
+        "verdict": "CHOOSE SENSOR"
+      }
+    },
+    {
+      "say": "Remember, a twelve megapixel sensor can easily beat a crowded one.",
+      "card": {
+        "type": "kinetic",
+        "text": "Check sensor size, not megapixel count",
+        "accent": "sensor"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#120607",
+      "bg_bottom": "#2A0D12",
+      "accent": "#FF4D5E",
+      "text": "#FFF1F2",
+      "muted": "#C29AA0",
+      "font_head": "Montserrat-Black.ttf",
+      "font_body": "Poppins-SemiBold.ttf",
+      "pattern": "arcs",
+      "panel": "glass",
+      "header": "pill",
+      "radius": 28,
+      "glows": 3
+    },
+    "captions": {
+      "font": "Poppins-Black.ttf",
+      "size": 78,
+      "mode": "box",
+      "max_words": 2,
+      "y": 1380,
+      "upper": true
+    },
+    "music": {
+      "key": "A",
+      "bpm": 100,
+      "progression": [
+        [
+          0,
+          "min7"
+        ],
+        [
+          8,
+          "maj7"
+        ],
+        [
+          3,
+          "maj"
+        ],
+        [
+          10,
+          "sus2"
+        ]
+      ],
+      "plucks": true,
+      "pluck_density": 0.85,
+      "pattern": [
+        0,
+        1,
+        2,
+        1,
+        3,
+        2,
+        1,
+        2
+      ],
+      "brightness": 0.45,
+      "cutoff": 2200,
+      "reverb": 2.2,
+      "wet": 0.3
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "push",
+    "beat_gap": 0.18,
+    "look": {
+      "name": "punch",
+      "bg": [
+        "ink",
+        "grid"
+      ],
+      "transitionsGL": [
+        "rgbsplit",
+        "luma",
+        "zoomblur",
+        "whip"
+      ]
+    }
+  },
+  "post": {
+    "title": "Why More Megapixels Don't Mean Better Photos",
+    "description": "Ever wonder why an older phone with fewer megapixels takes better night photos? It comes down to pixel size, sensor physics, and image processing.",
+    "hashtags": [
+      "#shorts",
+      "#tech",
+      "#photography",
+      "#camera",
+      "#mythbusting",
+      "#smartphones"
+    ],
+    "sources": [
+      "A 12 MP camera often has larger individual pixels than a 48 MP camera of the same physical sensor size, allowing better low light capture.",
+      "Sensor area, lens quality, and computational photography dictate final image clarity more than sheer pixel count.",
+      "Bar value 80: relative scale unit for large pixel area in diagram comparison.",
+      "Bar value 30: relative scale unit for tiny pixel area in diagram comparison."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3.5-flash-lite",
+    "at": "2026-12-28 10:40:21",
+    "preset": "crimson-night",
+    "review": "required",
+    "brain": {
+      "series": "AI Myth vs Fact",
+      "topic_score": "76",
+      "source": "evergreen",
+      "hook": "A twelve megapixel phone just beat your forty-eight megapixel camera.",
+      "hook_score": 26,
+      "hooks": [
+        {
+          "text": "Your new forty-eight megapixel phone has a tiny sensor.",
+          "visual": "Extreme close-up of a tiny smartphone camera lens next to a coin.",
+          "question": "Why does a massive megapixel count need a tiny sensor?",
+          "scores": {
+            "specific": 8,
+            "surprising": 7,
+            "visual": 9,
+            "true": 10
+          },
+          "total": 25,
+          "bonus": 0,
+          "ok": true,
+          "why": "Mentions exact pixel count and contrasts it with hardware reality."
+        },
+        {
+          "text": "More megapixels always means better photos, right? Wrong.",
+          "visual": "A blurry night photo next to a crisp, clear night photo with a small megapixel l",
+          "question": "What actually makes a photo sharp if megapixels don't matter?",
+          "scores": {
+            "specific": 3,
+            "surprising": 4,
+            "visual": 3,
+            "true": 10
+          },
+          "total": 11,
+          "bonus": 1,
+          "ok": true,
+          "why": "A bit cliché, relies on standard rhetorical question."
+        },
+        {
+          "text": "You zoom in on a blurry sunset and wonder why.",
+          "visual": "Person tapping a phone screen in frustration at a pixelated sunset picture.",
+          "question": "How did a higher megapixel camera ruin the evening shot?",
+          "scores": {
+            "specific": 4,
+            "surprising": 3,
+            "visual": 8,
+            "true": 9
+          },
+          "total": 15,
+          "bonus": 0,
+          "ok": true,
+          "why": "Relatable scenario, but lacks specific technical details."
+        },
+        {
+          "text": "A twelve megapixel phone just beat your forty-eight megapixel camera.",
+          "visual": "Split screen comparing two dark room photos, one bright and detailed, one muddy.",
+          "question": "How does a lower megapixel camera take a better low light picture?",
+          "scores": {
+            "specific": 9,
+            "surprising": 8,
+            "visual": 8,
+            "true": 10
+          },
+          "total": 26,
+          "bonus": 0,
+          "ok": true,
+          "why": "Strong, specific claim that directly challenges the megapixel myth."
+        },
+        {
+          "text": "You tap the shutter button and AI instantly rewrites the light.",
+          "visual": "An animated graphic showing a photo capturing and instantly rebuilding pixel col",
+          "question": "What is the phone actually doing to the image after you snap it?",
+          "scores": {
+            "specific": 6,
+            "surprising": 8,
+            "visual": 9,
+            "true": 8
+          },
+          "total": 23,
+          "bonus": 0,
+          "ok": true,
+          "why": "Visually evocative about AI processing, though shifts slightly from the core megapixel myth."
+        }
+      ],
+      "loop": {
+        "question": "How does a lower megapixel camera take a better low light picture?",
+        "payoff_beat": 5
+      },
+      "example": "smartphone camera",
+      "retention_misses": []
+    },
+    "fact_check": "passed",
+    "fact_check_passes": 2,
+    "slot": {
+      "date": "20261228",
+      "slot": 3,
+      "series": "AI Myth vs Fact",
+      "post_time": {
+        "et": "8:00 PM ET",
+        "ist": "6:30 AM IST (next day)",
+        "iso": "2026-12-29T06:30+05:30"
+      }
+    },
+    "video": {
+      "duration": 42.17,
+      "fps": 60,
+      "mood": "playful",
+      "bpm": 101.0,
+      "visuals": "motion"
+    }
+  }
+}

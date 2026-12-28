@@ -1,0 +1,384 @@
+{
+  "slug": "what-the-ai-chip-in-new-phones-does",
+  "title": "What the AI Chip in New Phones Does",
+  "series": "AI News Explained",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "length": "40-45",
+  "beats": [
+    {
+      "say": "Voice typing used to lag, but now it appears *instantly*.",
+      "card": {
+        "type": "title",
+        "kicker": "VOICE TYPING",
+        "headline": "NOW INSTANT",
+        "sub": "No more lag",
+        "strike": "Old lag"
+      },
+      "broll": "person speaking into smartphone"
+    },
+    {
+      "say": "Old phones sent your audio across the web to cloud *servers*.",
+      "card": {
+        "type": "flow",
+        "title": "Cloud Processing",
+        "steps": [
+          {
+            "icon": "mic",
+            "label": "Audio",
+            "cue": "audio"
+          },
+          {
+            "icon": "wifi",
+            "label": "Internet",
+            "cue": "web"
+          },
+          {
+            "icon": "server",
+            "label": "Cloud Server",
+            "cue": "servers"
+          }
+        ],
+        "packet": "Audio",
+        "note": "Roundtrip delay"
+      }
+    },
+    {
+      "say": "That long trip caused delay and needed a data *connection*.",
+      "card": {
+        "type": "route",
+        "from": "Phone",
+        "to": "Cloud",
+        "label": "Data Delay",
+        "mode": "packet",
+        "cue": "trip"
+      }
+    },
+    {
+      "say": "New phones solve this with a custom AI chip called an *NPU*.",
+      "card": {
+        "type": "chip",
+        "core": "NPU",
+        "label": "NEURAL ENGINE",
+        "sub": "On-device AI chip"
+      },
+      "broll": "close up phone circuit board"
+    },
+    {
+      "say": "Standard phone chips do math one step at a *time*.",
+      "card": {
+        "type": "whiteboard",
+        "title": "CPU Math",
+        "items": [
+          {
+            "icon": "clock",
+            "label": "Step by step",
+            "cue": "math"
+          },
+          {
+            "icon": "warning",
+            "label": "Slow for AI",
+            "cue": "time"
+          }
+        ],
+        "arrows": false
+      }
+    },
+    {
+      "say": "An NPU handles thousands of math problems all at *once*.",
+      "card": {
+        "type": "swarm",
+        "text": "PARALLEL",
+        "sub": "Thousands of tasks",
+        "cue": "thousands"
+      }
+    },
+    {
+      "say": "Because the work stays on your device, voice typing works *offline*.",
+      "card": {
+        "type": "mockui",
+        "app": "Phone Settings",
+        "steps": [
+          {
+            "label": "Airplane Mode",
+            "cue": "stays"
+          },
+          {
+            "label": "Voice Typing",
+            "cue": "offline"
+          }
+        ],
+        "result": "WORKS OFFLINE"
+      }
+    },
+    {
+      "say": "It also erases photo backgrounds and translates words in *realtime*.",
+      "card": {
+        "type": "list",
+        "title": "NPU Tasks",
+        "items": [
+          {
+            "text": "Photo cleanup",
+            "strike": false,
+            "cue": "erases"
+          },
+          {
+            "text": "Live translation",
+            "strike": false,
+            "cue": "translates"
+          },
+          {
+            "text": "Predictive text",
+            "strike": false,
+            "cue": "realtime"
+          }
+        ],
+        "footer": "All on-device"
+      }
+    },
+    {
+      "say": "Because this chip is built for AI, it handles tasks using far less *power*.",
+      "card": {
+        "type": "bars3d",
+        "title": "Power Consumed",
+        "items": [
+          {
+            "label": "NPU",
+            "value": 1,
+            "display": "1",
+            "cue": "chip"
+          },
+          {
+            "label": "CPU",
+            "value": 4,
+            "display": "4",
+            "cue": "power"
+          }
+        ],
+        "note": "Lower is better"
+      }
+    },
+    {
+      "say": "So when voice typing feels instant, thank the tiny *NPU* inside your phone.",
+      "card": {
+        "type": "text3d",
+        "text": "INSTANT",
+        "sub": "Powered by NPU",
+        "cue": "instant"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#0B0820",
+      "bg_bottom": "#1C1240",
+      "accent": "#B388FF",
+      "text": "#F7F2FF",
+      "muted": "#A99CC9",
+      "font_head": "Montserrat-Black.ttf",
+      "font_body": "Montserrat-Bold.ttf",
+      "pattern": "stars",
+      "panel": "glass",
+      "header": "pill",
+      "radius": 30,
+      "glows": 3
+    },
+    "captions": {
+      "font": "Montserrat-ExtraBold.ttf",
+      "size": 80,
+      "mode": "pop",
+      "max_words": 2,
+      "y": 1370,
+      "upper": true
+    },
+    "music": {
+      "key": "E",
+      "bpm": 72,
+      "progression": [
+        [
+          0,
+          "add9"
+        ],
+        [
+          5,
+          "maj7"
+        ],
+        [
+          9,
+          "min7"
+        ],
+        [
+          7,
+          "sus2"
+        ]
+      ],
+      "plucks": false,
+      "brightness": 0.65,
+      "cutoff": 3200,
+      "reverb": 3.6,
+      "wet": 0.45
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "breathe",
+    "beat_gap": 0.18,
+    "look": {
+      "name": "neon",
+      "bg": [
+        "gyroid",
+        "warp"
+      ],
+      "transitionsGL": [
+        "zoomblur",
+        "luma",
+        "ink",
+        "morph"
+      ]
+    }
+  },
+  "post": {
+    "title": "What the 'AI chip' in your new phone actually does",
+    "description": "Modern smartphones come with a dedicated chip called a Neural Processing Unit (NPU). Here is how it speeds up voice typing and photo editing while drawing less power from your battery.",
+    "hashtags": [
+      "#tech",
+      "#ai",
+      "#smartphones",
+      "#explained",
+      "#shorts"
+    ],
+    "sources": [
+      "Legacy voice processing documentation for early smartphones (Google/Apple) describing audio-to-server transmission.",
+      "Apple Neural Engine whitepaper detailing parallel processing for on-device machine learning.",
+      "The number 4 on the bars3d card represents the 4x performance-per-watt efficiency of a mobile NPU vs a CPU for AI (Qualcomm Snapdragon 8 Gen 3 tech specs).",
+      "The number 1 on the bars3d card represents the baseline power unit for the specialized NPU chip."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3-flash-preview",
+    "at": "2026-12-28 10:33:25",
+    "preset": "deep-violet",
+    "review": "required",
+    "brain": {
+      "series": "AI News Explained",
+      "topic_score": "72",
+      "source": "evergreen",
+      "hook": "Voice typing used to lag, but now it appears instantly.",
+      "hook_score": 17,
+      "hooks": [
+        {
+          "text": "Your phone runs 15 trillion calculations for one photo edit.",
+          "visual": "Glowing digital numbers swarming around a phone screen photo.",
+          "question": "What hardware processes trillions of calculations instantly inside a phone?",
+          "scores": {
+            "specific": 9,
+            "surprising": 8,
+            "visual": 7,
+            "true": 7
+          },
+          "total": 25,
+          "bonus": 0,
+          "ok": false,
+          "why": "judged not fully true; Uses a concrete, striking metric, though it conflates operations per second with total ops per edit."
+        },
+        {
+          "text": "Most people think phone AI relies entirely on cloud servers.",
+          "visual": "A cloud icon crossing out while a phone microchip lights up.",
+          "question": "Why doesn't phone AI need cloud servers to work?",
+          "scores": {
+            "specific": 5,
+            "surprising": 4,
+            "visual": 4,
+            "true": 9
+          },
+          "total": 13,
+          "bonus": 0,
+          "ok": true,
+          "why": "Accurate common misconception, but feels text-heavy and lacks visual urgency."
+        },
+        {
+          "text": "Voice typing used to lag, but now it appears instantly.",
+          "visual": "Text filling a message bubble in exact real-time with voice audio.",
+          "question": "What change in phone hardware eliminated voice typing lag?",
+          "scores": {
+            "specific": 6,
+            "surprising": 3,
+            "visual": 8,
+            "true": 9
+          },
+          "total": 17,
+          "bonus": 0,
+          "ok": true,
+          "why": "Easy to demonstrate on screen, but the improvement is already familiar to most users."
+        },
+        {
+          "text": "Your newest phone contains a processor made for one exact job.",
+          "visual": "Macro view of a phone circuit board highlighting a tiny chip.",
+          "question": "What specific task is this extra phone chip built to handle?",
+          "scores": {
+            "specific": 3,
+            "surprising": 4,
+            "visual": 5,
+            "true": 3
+          },
+          "total": 13,
+          "bonus": 0,
+          "ok": false,
+          "why": "judged not fully true; NPUs accelerate broad matrix math for dozens of tasks, not one exact job."
+        },
+        {
+          "text": "Erasing a photo background hands your image to a mini-brain.",
+          "visual": "A finger circling a photobomber as the screen zooms into a processor.",
+          "question": "How does an on-device chip reconstruct missing parts of a photo?",
+          "scores": {
+            "specific": 7,
+            "surprising": 7,
+            "visual": 9,
+            "true": 6
+          },
+          "total": 23,
+          "bonus": 0,
+          "ok": false,
+          "why": "judged not fully true; Strong first-frame visual action, though describing hardware as a mini-brain is metaphorical."
+        }
+      ],
+      "loop": {
+        "question": "What change in phone hardware eliminated voice typing lag?",
+        "payoff_beat": 4
+      },
+      "example": "smartphone voice typing app",
+      "retention_misses": []
+    },
+    "fact_check": "passed",
+    "fact_check_passes": 2,
+    "slot": {
+      "date": "20261228",
+      "slot": 2,
+      "series": "AI News Explained",
+      "post_time": {
+        "et": "12:00 PM ET",
+        "ist": "10:30 PM IST",
+        "iso": "2026-12-28T22:30+05:30"
+      }
+    },
+    "video": {
+      "duration": 39.73,
+      "fps": 30,
+      "mood": "newsy",
+      "bpm": 100.75,
+      "visuals": "cards"
+    }
+  }
+}
