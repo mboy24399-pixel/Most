@@ -1,0 +1,396 @@
+{
+  "slug": "why-your-battery-percentage-jumps-around",
+  "title": "Why Your Battery Percentage Jumps Around",
+  "series": "Tech You Use Daily",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "length": "40-45",
+  "beats": [
+    {
+      "say": "Freezing weather changes your battery's math in seconds.",
+      "card": {
+        "type": "title",
+        "kicker": "BATTERY SECRETS",
+        "headline": "FREEZING\nMATH",
+        "sub": "THE PERCENTAGE LIE"
+      },
+      "broll": "person walking in snow with phone"
+    },
+    {
+      "say": "Your [smartphone|smart phone] cannot actually see how much energy is left.",
+      "card": {
+        "type": "alert",
+        "kicker": "ESTIMATE",
+        "value": "???",
+        "label": "ENERGY LEFT",
+        "sub": "NOT VISIBLE",
+        "cue": "actually"
+      }
+    },
+    {
+      "say": "Instead, it measures voltage, which acts like a digital pressure gauge.",
+      "card": {
+        "type": "meter",
+        "label": "VOLTAGE",
+        "value": 0.8,
+        "display": "3.8V",
+        "zones": [
+          "LOW",
+          "MED",
+          "HIGH"
+        ],
+        "cue": "gauge"
+      }
+    },
+    {
+      "say": "In the cold, chemical reactions inside the battery *slow* way down.",
+      "card": {
+        "type": "wave",
+        "label": "CHEMICAL FLOW",
+        "sub": "SLOWING DOWN"
+      }
+    },
+    {
+      "say": "This makes the voltage drop, which confuses the sensor's math.",
+      "card": {
+        "type": "dominoes",
+        "items": [
+          "COLD",
+          "SLOW",
+          "DROP",
+          "ERROR"
+        ],
+        "cue": "math",
+        "result": "JUMP"
+      }
+    },
+    {
+      "say": "Suddenly, the phone thinks it is dead, though it isn't.",
+      "card": {
+        "type": "donut",
+        "title": "REPORTED CHARGE",
+        "items": [
+          {
+            "label": "ACTUAL",
+            "value": 40,
+            "cue": "isn't"
+          },
+          {
+            "label": "REPORTED",
+            "value": 1,
+            "cue": "dead"
+          }
+        ],
+        "center": "1%"
+      }
+    },
+    {
+      "say": "Heavy apps, like games, also cause these *sudden* voltage dips.",
+      "card": {
+        "type": "bars3d",
+        "title": "VOLTAGE DIP",
+        "items": [
+          {
+            "label": "IDLE",
+            "value": 100,
+            "display": "STABLE"
+          },
+          {
+            "label": "GAMES",
+            "value": 60,
+            "display": "DROP",
+            "cue": "games"
+          }
+        ],
+        "note": "HEAVY LOAD"
+      }
+    },
+    {
+      "say": "That is why the display jumps from [20%|twenty percent] to [5%|five percent].",
+      "card": {
+        "type": "phone",
+        "app": "SYSTEM",
+        "lines": [
+          "Battery: 20%",
+          "Battery: 5%"
+        ],
+        "label": "SUDDEN JUMP",
+        "icon": "battery"
+      }
+    },
+    {
+      "say": "Once your phone warms up, the chemicals flow properly again.",
+      "card": {
+        "type": "scale",
+        "title": "RECOVERY",
+        "items": [
+          {
+            "label": "COLD",
+            "value": 1,
+            "display": "SLOW"
+          },
+          {
+            "label": "WARM",
+            "value": 4,
+            "display": "FAST",
+            "cue": "warms"
+          }
+        ],
+        "note": "CHEMICAL SPEED"
+      }
+    },
+    {
+      "say": "Keep your phone in an inner pocket to stay steady.",
+      "card": {
+        "type": "icons",
+        "title": "STAY STEADY",
+        "items": [
+          {
+            "icon": "sun",
+            "label": "WARMTH",
+            "cue": "pocket"
+          },
+          {
+            "icon": "shield",
+            "label": "PROTECT",
+            "cue": "steady"
+          }
+        ],
+        "footer": "PREVENT JUMPS"
+      }
+    },
+    {
+      "say": "Don't let the freezing cold break your battery's math.",
+      "card": {
+        "type": "text3d",
+        "text": "MATH",
+        "sub": "KEEP IT STEADY",
+        "cue": "break"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#06131A",
+      "bg_bottom": "#0C2730",
+      "accent": "#FF8A3D",
+      "text": "#F2FAF9",
+      "muted": "#8FAAA8",
+      "font_head": "ArchivoBlack-Regular.ttf",
+      "font_body": "Montserrat-Bold.ttf",
+      "pattern": "lines",
+      "panel": "stripe",
+      "header": "solid",
+      "radius": 20,
+      "glows": 2
+    },
+    "captions": {
+      "font": "Montserrat-ExtraBold.ttf",
+      "size": 76,
+      "mode": "color",
+      "max_words": 3,
+      "y": 1400,
+      "upper": true,
+      "progress": {
+        "y": 0,
+        "h": 9
+      }
+    },
+    "music": {
+      "key": "A",
+      "bpm": 100,
+      "progression": [
+        [
+          0,
+          "min7"
+        ],
+        [
+          8,
+          "maj7"
+        ],
+        [
+          3,
+          "maj"
+        ],
+        [
+          10,
+          "sus2"
+        ]
+      ],
+      "plucks": true,
+      "pluck_density": 0.85,
+      "pattern": [
+        0,
+        1,
+        2,
+        1,
+        3,
+        2,
+        1,
+        2
+      ],
+      "brightness": 0.45,
+      "cutoff": 2200,
+      "reverb": 2.2,
+      "wet": 0.3
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "breathe",
+    "beat_gap": 0.18,
+    "look": {
+      "name": "film",
+      "bg": [
+        "mesh",
+        "turing"
+      ],
+      "transitionsGL": [
+        "curl",
+        "cube",
+        "whip",
+        "zoomblur"
+      ]
+    }
+  },
+  "post": {
+    "title": "Why your battery percentage jumps in the cold",
+    "description": "Ever wonder why your phone dies at 20% in the winter? It's not actually out of power, but the cold weather is tricking your sensors.",
+    "hashtags": [
+      "iphone",
+      "battery",
+      "techfacts",
+      "winter",
+      "physics",
+      "shorts"
+    ],
+    "sources": [
+      "0.8 is a relative value on the meter gauge representing a partially charged state.",
+      "3.8V is the standard nominal voltage for a single-cell Lithium-ion battery used in a smartphone (Battery University).",
+      "40 and 1 represent the discrepancy between actual energy and reported charge during a cold-induced voltage sag.",
+      "100 and 60 represent relative voltage stability points under idle versus heavy load conditions.",
+      "20 and 5 refer to common percentage jumps observed by users in extreme temperatures (Apple Support on battery usage).",
+      "Lithium-ion battery internal resistance increases as temperature decreases (Battery University BU-502)."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3-flash-preview",
+    "at": "2026-12-28 08:36:59",
+    "preset": "teal-ember",
+    "review": "required",
+    "brain": {
+      "series": "Tech You Use Daily",
+      "topic_score": "76",
+      "source": "evergreen",
+      "hook": "Freezing weather changes your battery's math in seconds.",
+      "hook_score": 23,
+      "hooks": [
+        {
+          "text": "Your phone's battery percentage is just a ten percent guess.",
+          "visual": "A phone screen showing 42% suddenly flickering to 35%.",
+          "question": "Why isn't the battery reading 100% accurate?",
+          "scores": {
+            "specific": 7,
+            "surprising": 8,
+            "visual": 6,
+            "true": 4
+          },
+          "total": 22,
+          "bonus": 0,
+          "ok": false,
+          "why": "judged not fully true; The 'ten percent' figure is an exaggeration of the actual margin of error."
+        },
+        {
+          "text": "Your phone has no sensor to count actual battery power.",
+          "visual": "An X-ray animation of a battery with a large question mark.",
+          "question": "How does the phone calculate power without a direct sensor?",
+          "scores": {
+            "specific": 6,
+            "surprising": 8,
+            "visual": 4,
+            "true": 9
+          },
+          "total": 18,
+          "bonus": 0,
+          "ok": true,
+          "why": "Technically accurate as it measures voltage/current rather than counting capacity."
+        },
+        {
+          "text": "That sudden ten percent battery drop isn't a glitch.",
+          "visual": "A hand opening a camera app and the battery icon turning red.",
+          "question": "Why does opening an app make the percentage plummet instantly?",
+          "scores": {
+            "specific": 5,
+            "surprising": 6,
+            "visual": 8,
+            "true": 10
+          },
+          "total": 20,
+          "bonus": 0,
+          "ok": true,
+          "why": "Directly addresses a common user pain point with high accuracy."
+        },
+        {
+          "text": "Freezing weather changes your battery's math in seconds.",
+          "visual": "A phone sitting on a block of ice with the percentage falling.",
+          "question": "How does temperature physically affect the digital percentage?",
+          "scores": {
+            "specific": 7,
+            "surprising": 7,
+            "visual": 9,
+            "true": 10
+          },
+          "total": 23,
+          "bonus": 0,
+          "ok": true,
+          "why": "Strong visual potential and scientifically accurate regarding internal resistance."
+        },
+        {
+          "text": "Your phone guesses charge by measuring internal electrical pressure.",
+          "visual": "A digital gauge fluctuating wildly between high and low voltage.",
+          "question": "What is electrical pressure and how does it translate to a percentage?",
+          "scores": {
+            "specific": 8,
+            "surprising": 6,
+            "visual": 5,
+            "true": 9
+          },
+          "total": 19,
+          "bonus": 0,
+          "ok": true,
+          "why": "Uses a solid metaphor for voltage but is harder to visualize instantly."
+        }
+      ],
+      "loop": {
+        "question": "How does temperature physically affect the digital percentage?",
+        "payoff_beat": 5
+      },
+      "example": "smartphone",
+      "retention_misses": []
+    },
+    "fact_check": "passed",
+    "fact_check_passes": 2,
+    "slot": {
+      "date": "20261228",
+      "slot": 2,
+      "series": "Tech You Use Daily",
+      "post_time": {
+        "et": "12:00 PM ET",
+        "ist": "10:30 PM IST",
+        "iso": "2026-12-28T22:30+05:30"
+      }
+    }
+  }
+}

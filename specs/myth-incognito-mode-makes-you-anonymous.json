@@ -1,0 +1,386 @@
+{
+  "slug": "myth-incognito-mode-makes-you-anonymous",
+  "title": "The Truth About Incognito Mode",
+  "series": "AI Myth vs Fact",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "length": "40-45",
+  "beats": [
+    {
+      "say": "Four different entities can still track your private browser tabs.",
+      "card": {
+        "type": "title",
+        "kicker": "TECH MYTH",
+        "headline": "4 GROUPS\nSTILL\nTRACKING YOU",
+        "sub": "Incognito is not invisible"
+      },
+      "broll": "person typing on laptop"
+    },
+    {
+      "say": "Most people believe [Incognito mode|incognito mode] makes them invisible online.",
+      "card": {
+        "type": "scribble",
+        "text": "PRIVATE = ANONYMOUS",
+        "mark": "ANONYMOUS",
+        "note": "NOT QUITE",
+        "cue": "invisible"
+      }
+    },
+    {
+      "say": "It really just stops your laptop from saving your local history.",
+      "card": {
+        "type": "hardware",
+        "title": "Your Device",
+        "parts": [
+          {
+            "icon": "laptop",
+            "label": "Laptop",
+            "value": "History"
+          },
+          {
+            "icon": "file",
+            "label": "Browser",
+            "value": "Cleared"
+          }
+        ],
+        "note": "Local storage only",
+        "cue": "history"
+      }
+    },
+    {
+      "say": "So who is watching? First, the website you are visiting.",
+      "card": {
+        "type": "search",
+        "query": "private shopping",
+        "results": [
+          "Store A: We see you",
+          "Store B: Welcome back"
+        ],
+        "flag": 0,
+        "label": "WEBSITE DATA",
+        "cue": "visiting"
+      }
+    },
+    {
+      "say": "If you sign in, they know *exactly* who you are.",
+      "card": {
+        "type": "icons",
+        "title": "Identity Check",
+        "items": [
+          {
+            "icon": "user",
+            "label": "Account",
+            "cue": "sign"
+          },
+          {
+            "icon": "fingerprint",
+            "label": "ID",
+            "cue": "exactly"
+          }
+        ],
+        "footer": "Logged in = Tracked"
+      }
+    },
+    {
+      "say": "Second, your school or office network sees every site you load.",
+      "card": {
+        "type": "dominoes",
+        "items": [
+          "WEBSITE",
+          "ROUTER",
+          "SCHOOL",
+          "OFFICE"
+        ],
+        "cue": "Second",
+        "result": "MONITORED"
+      },
+      "broll": "office workers at computers"
+    },
+    {
+      "say": "Third, your internet provider logs every connection you make.",
+      "card": {
+        "type": "globe",
+        "label": "Provider Logs",
+        "sub": "ISP Records"
+      }
+    },
+    {
+      "say": "Finally, trackers can identify your hardware using a digital fingerprint.",
+      "card": {
+        "type": "warp",
+        "text": "TRACKERS",
+        "sub": "Digital Fingerprint",
+        "cue": "identify"
+      }
+    },
+    {
+      "say": "It is like wearing a disguise but carrying your ID card.",
+      "card": {
+        "type": "scale",
+        "title": "Visibility",
+        "items": [
+          {
+            "label": "Mask",
+            "value": 1,
+            "display": "Browsing",
+            "cue": "disguise"
+          },
+          {
+            "label": "ID Card",
+            "value": 10,
+            "display": "Identity",
+            "cue": "carrying"
+          }
+        ],
+        "note": "Identity stays visible"
+      }
+    },
+    {
+      "say": "Use a [VPN|V P N] to hide activity from your internet provider.",
+      "card": {
+        "type": "lock",
+        "plain": "MY_SITE_VISIT",
+        "cipher": "X8$K2L9P!QZ",
+        "label": "VPN Tunnel",
+        "sub": "Encrypted Traffic",
+        "unlock": false,
+        "cue": "hide"
+      }
+    },
+    {
+      "say": "Remember, those four entities are still watching your private tabs.",
+      "card": {
+        "type": "text3d",
+        "text": "WATCHING",
+        "sub": "4 ENTITIES",
+        "cue": "watching"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#120607",
+      "bg_bottom": "#2A0D12",
+      "accent": "#FF4D5E",
+      "text": "#FFF1F2",
+      "muted": "#C29AA0",
+      "font_head": "Montserrat-Black.ttf",
+      "font_body": "Poppins-SemiBold.ttf",
+      "pattern": "arcs",
+      "panel": "glass",
+      "header": "pill",
+      "radius": 28,
+      "glows": 3
+    },
+    "captions": {
+      "font": "Poppins-Black.ttf",
+      "size": 78,
+      "mode": "box",
+      "max_words": 2,
+      "y": 1380,
+      "upper": true
+    },
+    "music": {
+      "key": "A",
+      "bpm": 100,
+      "progression": [
+        [
+          0,
+          "min7"
+        ],
+        [
+          8,
+          "maj7"
+        ],
+        [
+          3,
+          "maj"
+        ],
+        [
+          10,
+          "sus2"
+        ]
+      ],
+      "plucks": true,
+      "pluck_density": 0.85,
+      "pattern": [
+        0,
+        1,
+        2,
+        1,
+        3,
+        2,
+        1,
+        2
+      ],
+      "brightness": 0.45,
+      "cutoff": 2200,
+      "reverb": 2.2,
+      "wet": 0.3
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "push",
+    "beat_gap": 0.18,
+    "look": {
+      "name": "punch",
+      "bg": [
+        "ink",
+        "grid"
+      ],
+      "transitionsGL": [
+        "rgbsplit",
+        "luma",
+        "zoomblur",
+        "whip"
+      ]
+    }
+  },
+  "post": {
+    "title": "Is Incognito Mode Actually Private?",
+    "description": "Private browsing doesn't make you a ghost. Learn why your school, employer, and ISP can still see exactly what you're doing even when you use a private tab.",
+    "hashtags": [
+      "incognito",
+      "privacy",
+      "cybersecurity",
+      "techfacts",
+      "shorts"
+    ],
+    "sources": [
+      "The Google Chrome Incognito splash screen states that activity might be visible to websites, employers, school, and internet service providers, totaling 4 entities.",
+      "Mozilla documentation confirms that private browsing does not hide your IP address or identity from network administrators.",
+      "Browser fingerprinting allows trackers to identify specific hardware configurations with high accuracy regardless of private mode.",
+      "The cipher string in beat 10 uses the placeholder characters 8 and 9 to demonstrate encrypted data transformation.",
+      "Scale item value 10 in beat 9 represents a relative proportion comparing browsing disguise to persistent identity cards.",
+      "The 4 entities mentioned in beats 1 and 11 refer to websites, network administrators, ISPs, and third-party trackers."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3.5-flash-lite",
+    "at": "2026-12-28 08:48:58",
+    "preset": "crimson-night",
+    "review": "required",
+    "brain": {
+      "series": "AI Myth vs Fact",
+      "topic_score": "76",
+      "source": "evergreen",
+      "hook": "Four different entities can still track your private browser tabs.",
+      "hook_score": 22,
+      "hooks": [
+        {
+          "text": "Four different entities can still track your private browser tabs.",
+          "visual": "A digital list highlighting four icons: ISP, Boss, Website, and Google.",
+          "question": "Which specific groups are still able to monitor my private browsing activity?",
+          "scores": {
+            "specific": 8,
+            "surprising": 7,
+            "visual": 6,
+            "true": 10
+          },
+          "total": 22,
+          "bonus": 0,
+          "ok": true,
+          "why": "The specific number 'four' creates immediate curiosity and is factually sound."
+        },
+        {
+          "text": "Incognito mode does not actually hide your identity from the internet.",
+          "visual": "A person putting on a transparent mask that says 'Private'.",
+          "question": "If it doesn't hide my identity, what is the actual purpose of incognito mode?",
+          "scores": {
+            "specific": 3,
+            "surprising": 4,
+            "visual": 2,
+            "true": 10
+          },
+          "total": 10,
+          "bonus": 1,
+          "ok": true,
+          "why": "The phrasing is too generic and lacks a clear visual or punchy hook."
+        },
+        {
+          "text": "Opening a private tab won't hide your activity from your boss.",
+          "visual": "An office worker opening a dark browser tab while an admin icon glows.",
+          "question": "How can an employer see what I am doing in a private window?",
+          "scores": {
+            "specific": 7,
+            "surprising": 6,
+            "visual": 8,
+            "true": 10
+          },
+          "total": 21,
+          "bonus": 0,
+          "ok": true,
+          "why": "Relatable workplace scenario that is easy to visualize on screen."
+        },
+        {
+          "text": "Private browsing only hides history from people using your phone.",
+          "visual": "One person handing a smartphone over to a friend.",
+          "question": "If it only works locally, who else has access to my browsing data?",
+          "scores": {
+            "specific": 6,
+            "surprising": 5,
+            "visual": 7,
+            "true": 9
+          },
+          "total": 18,
+          "bonus": 0,
+          "ok": true,
+          "why": "Accurately defines the limited scope of the feature for local users."
+        },
+        {
+          "text": "Your internet provider logs every website you visit in incognito mode.",
+          "visual": "A finger clicking 'New Incognito Window' while a server log scrolls by.",
+          "question": "Does my internet provider keep a permanent record of my private tabs?",
+          "scores": {
+            "specific": 8,
+            "surprising": 7,
+            "visual": 5,
+            "true": 10
+          },
+          "total": 20,
+          "bonus": 0,
+          "ok": true,
+          "why": "Directly addresses a major misconception with a high-stakes consequence."
+        }
+      ],
+      "loop": {
+        "question": "Which specific groups are still able to monitor my private browsing activity?",
+        "payoff_beat": 4
+      },
+      "example": "browsing on a work laptop",
+      "retention_misses": []
+    },
+    "fact_check": "passed",
+    "fact_check_passes": 2,
+    "slot": {
+      "date": "20261228",
+      "slot": 3,
+      "series": "AI Myth vs Fact",
+      "post_time": {
+        "et": "8:00 PM ET",
+        "ist": "6:30 AM IST (next day)",
+        "iso": "2026-12-29T06:30+05:30"
+      }
+    },
+    "video": {
+      "duration": 41.07,
+      "fps": 30,
+      "mood": "playful",
+      "bpm": 111.25,
+      "visuals": "cards"
+    }
+  }
+}

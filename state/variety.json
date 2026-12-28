@@ -159,6 +159,34 @@
    "font": "Anton-Regular",
    "screen": "kiosk",
    "world": "studio"
+  },
+  {
+   "slug": "myth-incognito-mode-makes-you-anonymous",
+   "date": "2026-12-28",
+   "opening": "title",
+   "types": [
+    "title",
+    "scribble",
+    "hardware",
+    "search",
+    "icons",
+    "dominoes",
+    "globe",
+    "warp",
+    "scale",
+    "lock",
+    "text3d"
+   ],
+   "name": "neon",
+   "palette": "sunset",
+   "finish": "metal",
+   "camera": "orbit",
+   "cuts": "mixed",
+   "entrance": "rise",
+   "path": "wave",
+   "font": "Poppins-Black",
+   "screen": "phone",
+   "world": "neon"
   }
  ]
 }
