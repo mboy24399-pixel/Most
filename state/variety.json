@@ -214,6 +214,33 @@
    "font": "Anton-Regular",
    "screen": "holo",
    "world": "circuit"
+  },
+  {
+   "slug": "how-your-phone-counts-your-steps",
+   "date": "2026-12-28",
+   "opening": "stat",
+   "types": [
+    "stat",
+    "chip",
+    "hardware",
+    "wave",
+    "whiteboard",
+    "quiz",
+    "diff",
+    "scribble",
+    "mockui",
+    "text3d"
+   ],
+   "name": "city",
+   "palette": "noir",
+   "finish": "gloss",
+   "camera": "handheld",
+   "cuts": "mixed",
+   "entrance": "pop",
+   "path": "arc",
+   "font": "Montserrat-Black",
+   "screen": "phone",
+   "world": "city"
   }
  ]
 }

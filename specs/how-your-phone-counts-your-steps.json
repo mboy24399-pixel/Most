@@ -1,0 +1,374 @@
+{
+  "slug": "how-your-phone-counts-your-steps",
+  "title": "How Your Phone Counts Your Steps",
+  "series": "Tech You Use Daily",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "length": "40-45",
+  "beats": [
+    {
+      "say": "Every time you walk, a tiny weight *shifts* inside your phone.",
+      "card": {
+        "type": "stat",
+        "kicker": "HOW STEPS WORK",
+        "value": "TINY",
+        "label": "WEIGHT SHIFTS",
+        "sub": "inside your phone",
+        "cue": "shifts"
+      },
+      "broll": "person walking holding phone"
+    },
+    {
+      "say": "Inside sits a tiny microchip called an *accelerometer*.",
+      "card": {
+        "type": "chip",
+        "core": "MEMS",
+        "label": "MEMS Accelerometer",
+        "sub": "micro-motion sensor"
+      }
+    },
+    {
+      "say": "A microscopic silicon beam inside bends whenever your body changes *speed*.",
+      "card": {
+        "type": "hardware",
+        "title": "Silicon Motion Sensing",
+        "parts": [
+          {
+            "icon": "chip",
+            "label": "Silicon Beam",
+            "value": "flexes"
+          },
+          {
+            "icon": "bolt",
+            "label": "Capacitance",
+            "value": "changes"
+          }
+        ],
+        "note": "Converts force to voltage",
+        "cue": "bends"
+      }
+    },
+    {
+      "say": "When your heel strikes ground, your body creates a distinct rhythmic *bounce*.",
+      "card": {
+        "type": "wave",
+        "label": "Footstep Impact",
+        "sub": "rhythmic acceleration curve"
+      }
+    },
+    {
+      "say": "That movement flexes the weight, turning physical bounces into countable digital *steps*.",
+      "card": {
+        "type": "whiteboard",
+        "title": "Bounce to Step Count",
+        "items": [
+          {
+            "icon": "bolt",
+            "label": "Voltage Spike",
+            "cue": "flexes"
+          },
+          {
+            "icon": "check",
+            "label": "Digital Step",
+            "cue": "steps"
+          }
+        ],
+        "arrows": true
+      }
+    },
+    {
+      "say": "But how does your phone ignore vibrations while riding a *bus*?",
+      "card": {
+        "type": "quiz",
+        "question": "Does riding a car add steps to your count?",
+        "options": [
+          "Yes easily",
+          "No it filters"
+        ],
+        "answer": 1,
+        "verdict": "FILTERED",
+        "cue": "bus"
+      }
+    },
+    {
+      "say": "Smart algorithms check for human rhythm, filtering out sharp bumps from *driving*.",
+      "card": {
+        "type": "diff",
+        "title": "Signal Filter",
+        "removed": [
+          "RANDOM BUMPS",
+          "CAR VIBRATION"
+        ],
+        "added": [
+          "HUMAN CADENCE"
+        ],
+        "note": "Picks up 1-3 Hz rhythm",
+        "cue": "rhythm"
+      }
+    },
+    {
+      "say": "Waving your arm rapidly only tricks the counter for a few *seconds*.",
+      "card": {
+        "type": "scribble",
+        "text": "Arm shaking counts as steps",
+        "mark": "shaking",
+        "note": "Filtered after 3s",
+        "cue": "seconds"
+      }
+    },
+    {
+      "say": "For accurate tracking in the iPhone Health app, keep your phone in your *pocket*.",
+      "card": {
+        "type": "mockui",
+        "app": "Health App",
+        "steps": [
+          {
+            "label": "Pocket carry",
+            "cue": "pocket"
+          },
+          {
+            "label": "Detect steps",
+            "cue": "Health"
+          }
+        ],
+        "result": "ACCURATE"
+      }
+    },
+    {
+      "say": "Pocket carrying helps the sensor catch every tiny weight that *shifts* with your step.",
+      "card": {
+        "type": "text3d",
+        "text": "POCKET FIT",
+        "sub": "Detects shifting weights best",
+        "cue": "shifts"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#06131A",
+      "bg_bottom": "#0C2730",
+      "accent": "#FF8A3D",
+      "text": "#F2FAF9",
+      "muted": "#8FAAA8",
+      "font_head": "ArchivoBlack-Regular.ttf",
+      "font_body": "Montserrat-Bold.ttf",
+      "pattern": "lines",
+      "panel": "stripe",
+      "header": "solid",
+      "radius": 20,
+      "glows": 2
+    },
+    "captions": {
+      "font": "Montserrat-ExtraBold.ttf",
+      "size": 76,
+      "mode": "color",
+      "max_words": 3,
+      "y": 1400,
+      "upper": true,
+      "progress": {
+        "y": 0,
+        "h": 9
+      }
+    },
+    "music": {
+      "key": "A",
+      "bpm": 100,
+      "progression": [
+        [
+          0,
+          "min7"
+        ],
+        [
+          8,
+          "maj7"
+        ],
+        [
+          3,
+          "maj"
+        ],
+        [
+          10,
+          "sus2"
+        ]
+      ],
+      "plucks": true,
+      "pluck_density": 0.85,
+      "pattern": [
+        0,
+        1,
+        2,
+        1,
+        3,
+        2,
+        1,
+        2
+      ],
+      "brightness": 0.45,
+      "cutoff": 2200,
+      "reverb": 2.2,
+      "wet": 0.3
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "breathe",
+    "beat_gap": 0.18,
+    "look": {
+      "name": "film",
+      "bg": [
+        "mesh",
+        "turing"
+      ],
+      "transitionsGL": [
+        "curl",
+        "cube",
+        "whip",
+        "zoomblur"
+      ]
+    }
+  },
+  "post": {
+    "title": "How Your Phone Counts Every Step You Take",
+    "description": "Ever wondered how your phone knows you're walking instead of driving? Here is how the microscopic accelerometer sensor inside your phone translates foot strikes into steps.",
+    "hashtags": [
+      "#shorts",
+      "#tech",
+      "#iphone",
+      "#fitness",
+      "#howitworks",
+      "#science"
+    ],
+    "sources": [
+      "Modern smartphones use MEMS (Micro-Electro-Mechanical Systems) accelerometers containing microscopic silicon structures that shift under acceleration.",
+      "Step counting algorithms analyze rhythmic patterns (typically between 1 Hz and 3 Hz) to differentiate walking from car rides or arm movements."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-flash-latest",
+    "at": "2026-12-28 19:36:13",
+    "preset": "teal-ember",
+    "review": "required",
+    "brain": {
+      "series": "Tech You Use Daily",
+      "topic_score": "78",
+      "source": "evergreen",
+      "hook": "Every time you walk, a tiny weight shifts inside your phone.",
+      "hook_score": 25,
+      "hooks": [
+        {
+          "text": "Your phone measures your motion 100 times every single second.",
+          "visual": "Rapid digital counter overlaid on a smartphone.",
+          "question": "How does measuring motion 100 times a second turn into a step count?",
+          "scores": {
+            "specific": 8,
+            "surprising": 7,
+            "visual": 5,
+            "true": 9
+          },
+          "total": 21,
+          "bonus": 0,
+          "ok": true,
+          "why": "Accurately highlights the fast sampling rate of MEMS accelerometers."
+        },
+        {
+          "text": "Your phone does not use GPS to count your steps.",
+          "visual": "Smartphone with location services turned off while the step count increases.",
+          "question": "If it is not using GPS, how is the phone measuring distance?",
+          "scores": {
+            "specific": 7,
+            "surprising": 6,
+            "visual": 4,
+            "true": 10
+          },
+          "total": 17,
+          "bonus": 0,
+          "ok": true,
+          "why": "Factually accurate myth-buster regarding GPS vs accelerometer use."
+        },
+        {
+          "text": "Pacing around your kitchen just added fifty steps.",
+          "visual": "Close-up of feet pacing on kitchen tile while holding a phone.",
+          "question": "How does the phone recognize those short indoor movements as steps?",
+          "scores": {
+            "specific": 6,
+            "surprising": 3,
+            "visual": 7,
+            "true": 10
+          },
+          "total": 17,
+          "bonus": 0,
+          "ok": true,
+          "why": "Relatable and true, but too mundane to stop a scroll effectively."
+        },
+        {
+          "text": "A tiny sensor inside your phone feels your body bounce.",
+          "visual": "3D animated cutaway of a smartphone revealing a glowing sensor chip.",
+          "question": "How can a solid-state sensor feel the rhythm of a human walk?",
+          "scores": {
+            "specific": 7,
+            "surprising": 8,
+            "visual": 8,
+            "true": 9
+          },
+          "total": 23,
+          "bonus": 0,
+          "ok": true,
+          "why": "Captures how algorithms detect vertical oscillation (bounce) from steps."
+        },
+        {
+          "text": "Every time you walk, a tiny weight shifts inside your phone.",
+          "visual": "Microscopic view of an accelerometer mechanism flexing during motion.",
+          "question": "How does a microscopic shifting weight register as a completed step?",
+          "scores": {
+            "specific": 8,
+            "surprising": 8,
+            "visual": 9,
+            "true": 10
+          },
+          "total": 25,
+          "bonus": 0,
+          "ok": true,
+          "why": "MEMS accelerometers rely on a micro proof-mass shifting, making this visually precise and true."
+        }
+      ],
+      "loop": {
+        "question": "How does a microscopic shifting weight register as a completed step?",
+        "payoff_beat": 5
+      },
+      "example": "iPhone Health app",
+      "retention_misses": []
+    },
+    "fact_check": "passed",
+    "fact_check_passes": 2,
+    "slot": {
+      "date": "20261228",
+      "slot": 4,
+      "series": "Tech You Use Daily",
+      "post_time": {
+        "et": "8:00 AM ET",
+        "ist": "6:30 PM IST",
+        "iso": "2026-12-28T18:30+05:30"
+      }
+    },
+    "video": {
+      "duration": 43.52,
+      "fps": 30,
+      "mood": "upbeat",
+      "bpm": 117.0,
+      "visuals": "cards"
+    }
+  }
+}
