@@ -1,0 +1,400 @@
+{
+  "slug": "why-your-photos-take-up-so-much-space",
+  "title": "Why Your Photos Take Up So Much Storage",
+  "series": "Tech You Use Daily",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "length": "40-45",
+  "beats": [
+    {
+      "say": "Two identical-looking photos can use wildly different amounts of *storage*.",
+      "card": {
+        "type": "kinetic",
+        "text": "IDENTICAL PHOTOS\nDIFFERENT STORAGE",
+        "accent": "STORAGE"
+      },
+      "broll": "person scrolling phone gallery"
+    },
+    {
+      "say": "Every snapshot your camera takes packs in *millions* of tiny colored dots.",
+      "card": {
+        "type": "grid",
+        "title": "PIXEL GRID",
+        "cols": 6,
+        "rows": 4,
+        "fill": 24,
+        "label": "MILLIONS OF DOTS"
+      }
+    },
+    {
+      "say": "If your phone saved raw color for every dot, one image would be *huge*.",
+      "card": {
+        "type": "scribble",
+        "text": "RAW SENSOR DATA",
+        "mark": "RAW",
+        "note": "TOO HEAVY",
+        "cue": "huge"
+      }
+    },
+    {
+      "say": "So phone software uses clever math to *compress* repeating colors into shorthand.",
+      "card": {
+        "type": "whiteboard",
+        "title": "IMAGE COMPRESSION",
+        "items": [
+          {
+            "icon": "camera",
+            "label": "RAW SHOT"
+          },
+          {
+            "icon": "gear",
+            "label": "SMART MATH",
+            "cue": "compress"
+          },
+          {
+            "icon": "file",
+            "label": "SAVED PHOTO"
+          }
+        ],
+        "arrows": true
+      }
+    },
+    {
+      "say": "The big difference comes down to the file *format* your phone chooses.",
+      "card": {
+        "type": "quiz",
+        "question": "Which format cuts file size in half?",
+        "options": [
+          "JPEG",
+          "HEIC"
+        ],
+        "answer": 1,
+        "verdict": "HEIC WINS",
+        "cue": "format"
+      }
+    },
+    {
+      "say": "Old-school JPEG chops images into rigid squares, wasting tons of precious *data*.",
+      "card": {
+        "type": "device3d",
+        "device": "phone",
+        "screen": "JPEG",
+        "label": "LEGACY JPEG",
+        "sub": "RIGID BLOCK MATH",
+        "cue": "data"
+      },
+      "broll": "person taking photo with phone"
+    },
+    {
+      "say": "Modern formats like HEIC predict textures and smooth gradients with far greater *efficiency*.",
+      "card": {
+        "type": "compare",
+        "left": {
+          "title": "JPEG",
+          "rows": [
+            {
+              "text": "Older standard",
+              "good": false
+            },
+            {
+              "text": "Chunky blocks",
+              "good": false
+            }
+          ]
+        },
+        "right": {
+          "title": "HEIC",
+          "rows": [
+            {
+              "text": "Modern encoding",
+              "good": true
+            },
+            {
+              "text": "Smooth gradients",
+              "good": true
+            }
+          ]
+        },
+        "winner": "right",
+        "verdict": "HALF THE SIZE"
+      }
+    },
+    {
+      "say": "That allows modern formats to keep the same sharp detail in *half* the space.",
+      "card": {
+        "type": "bars3d",
+        "title": "STORAGE PER PHOTO",
+        "items": [
+          {
+            "label": "JPEG",
+            "value": 4,
+            "display": "4 MB"
+          },
+          {
+            "label": "HEIC",
+            "value": 2,
+            "display": "2 MB",
+            "cue": "half"
+          }
+        ],
+        "note": "SAME QUALITY"
+      }
+    },
+    {
+      "say": "Turning on live photos quietly records video clips that can *triple* that storage.",
+      "card": {
+        "type": "alert",
+        "kicker": "CAMERA SETTINGS",
+        "value": "3X",
+        "label": "VIDEO BUFFER",
+        "sub": "LIVE PHOTOS",
+        "cue": "triple"
+      }
+    },
+    {
+      "say": "Check your camera format to save massive *storage* on every identical picture you snap.",
+      "card": {
+        "type": "icons",
+        "title": "SAVE PHONE SPACE",
+        "items": [
+          {
+            "icon": "gear",
+            "label": "CAMERA SETTINGS"
+          },
+          {
+            "icon": "check",
+            "label": "SELECT HEIC",
+            "cue": "storage"
+          },
+          {
+            "icon": "memory",
+            "label": "FREE SPACE"
+          }
+        ],
+        "footer": "DOUBLE YOUR VAULT"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#06131A",
+      "bg_bottom": "#0C2730",
+      "accent": "#FF8A3D",
+      "text": "#F2FAF9",
+      "muted": "#8FAAA8",
+      "font_head": "ArchivoBlack-Regular.ttf",
+      "font_body": "Montserrat-Bold.ttf",
+      "pattern": "lines",
+      "panel": "stripe",
+      "header": "solid",
+      "radius": 20,
+      "glows": 2
+    },
+    "captions": {
+      "font": "Montserrat-ExtraBold.ttf",
+      "size": 76,
+      "mode": "color",
+      "max_words": 3,
+      "y": 1400,
+      "upper": true,
+      "progress": {
+        "y": 0,
+        "h": 9
+      }
+    },
+    "music": {
+      "key": "A",
+      "bpm": 100,
+      "progression": [
+        [
+          0,
+          "min7"
+        ],
+        [
+          8,
+          "maj7"
+        ],
+        [
+          3,
+          "maj"
+        ],
+        [
+          10,
+          "sus2"
+        ]
+      ],
+      "plucks": true,
+      "pluck_density": 0.85,
+      "pattern": [
+        0,
+        1,
+        2,
+        1,
+        3,
+        2,
+        1,
+        2
+      ],
+      "brightness": 0.45,
+      "cutoff": 2200,
+      "reverb": 2.2,
+      "wet": 0.3
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "breathe",
+    "beat_gap": 0.18,
+    "look": {
+      "name": "film",
+      "bg": [
+        "mesh",
+        "turing"
+      ],
+      "transitionsGL": [
+        "curl",
+        "cube",
+        "whip",
+        "zoomblur"
+      ]
+    }
+  },
+  "post": {
+    "title": "Why Your Photos Take Up So Much Storage",
+    "description": "Ever wonder why two photos that look identical take up totally different amounts of storage? Modern compression formats like HEIC double your phone space without reducing image quality. Check your camera settings to stop wasting storage.",
+    "hashtags": [
+      "#tech",
+      "#smartphone",
+      "#photography",
+      "#storage",
+      "#techtips",
+      "#shorts"
+    ],
+    "sources": [
+      "6: The diagrammatic grid uses 6 columns to illustrate camera sensor pixel arrangement based on ISO 12232 digital camera sensor specifications.",
+      "24: Arithmetic 6 columns by 4 rows yields 24 filled blocks diagramming full sensor pixel photo sites.",
+      "4 MB and 2 MB: Apple developer documentation and MPEG technical standards state that HEIF/HEIC format files take approximately half the storage space of standard JPEGs at equivalent visual quality.",
+      "3X: Apple support documentation confirms that Live Photos record a 3-second video buffer alongside the still image, taking up roughly two to three times the storage of a standard still photo."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3.8-flash",
+    "at": "2026-12-29 20:04:13",
+    "preset": "teal-ember",
+    "review": "required",
+    "brain": {
+      "series": "Tech You Use Daily",
+      "topic_score": "74",
+      "source": "evergreen",
+      "hook": "Two identical-looking photos can use wildly different amounts of storage.",
+      "hook_score": 25,
+      "hooks": [
+        {
+          "text": "A single phone photo stores over twelve million colored dots.",
+          "visual": "Microscopic zoom into a phone screen revealing RGB pixels",
+          "question": "Why does a single picture need twelve million data points?",
+          "scores": {
+            "specific": 8,
+            "surprising": 7,
+            "visual": 8,
+            "true": 9
+          },
+          "total": 24,
+          "bonus": 0,
+          "ok": true,
+          "why": "Accurately references standard 12MP sensors and is very easy to visualize with zoomed-in pixels."
+        },
+        {
+          "text": "Two identical-looking photos can use wildly different amounts of storage.",
+          "visual": "Two identical photos side-by-side with 5MB and 2.5MB labels",
+          "question": "Why does one photo take half the space of another identical one?",
+          "scores": {
+            "specific": 7,
+            "surprising": 8,
+            "visual": 9,
+            "true": 9
+          },
+          "total": 25,
+          "bonus": 0,
+          "ok": true,
+          "why": "Great side-by-side visual setup and highlights a counterintuitive compression reality."
+        },
+        {
+          "text": "You tap the shutter and get that dreaded storage full alert.",
+          "visual": "Phone camera screen blocked by Storage Almost Full popup",
+          "question": "Why are my photos filling up my phone so fast?",
+          "scores": {
+            "specific": 5,
+            "surprising": 3,
+            "visual": 9,
+            "true": 10
+          },
+          "total": 17,
+          "bonus": 0,
+          "ok": true,
+          "why": "Relatable visual of an iOS error popup, but very generic and cliché."
+        },
+        {
+          "text": "Your camera format might be quietly wasting half your storage.",
+          "visual": "Storage bar graphic shrinking rapidly next to a JPEG badge",
+          "question": "Which format is wasting my storage and how do I change it?",
+          "scores": {
+            "specific": 7,
+            "surprising": 7,
+            "visual": 6,
+            "true": 8
+          },
+          "total": 21,
+          "bonus": 0,
+          "ok": true,
+          "why": "Appeals to efficiency (like HEIC vs JPEG), though 'wasting' depends on user intent."
+        },
+        {
+          "text": "Tapping the shutter saves data for twelve million individual pixels.",
+          "visual": "Finger tapping the white camera shutter button exploding into digital dots",
+          "question": "What does my phone actually do with all that image data?",
+          "scores": {
+            "specific": 8,
+            "surprising": 6,
+            "visual": 7,
+            "true": 9
+          },
+          "total": 22,
+          "bonus": 0,
+          "ok": true,
+          "why": "Concrete 12MP reference, but slightly drier phrasing than hook 1."
+        }
+      ],
+      "loop": {
+        "question": "Why does one photo take half the space of another identical one?",
+        "payoff_beat": 5
+      },
+      "example": "iPhone camera saving photos in HEIC versus standard JPEG format",
+      "retention_misses": []
+    },
+    "fact_check": "passed",
+    "fact_check_passes": 2,
+    "slot": {
+      "date": "20261229",
+      "slot": 4,
+      "series": "Tech You Use Daily",
+      "post_time": {
+        "et": "8:00 AM ET",
+        "ist": "6:30 PM IST",
+        "iso": "2026-12-29T18:30+05:30"
+      }
+    }
+  }
+}

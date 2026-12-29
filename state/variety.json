@@ -268,6 +268,60 @@
    "font": "Anton-Regular",
    "screen": "kiosk",
    "world": "tunnel"
+  },
+  {
+   "slug": "how-a-fingerprint-sensor-reads-your-fing",
+   "date": "2026-12-29",
+   "opening": "kinetic",
+   "types": [
+    "kinetic",
+    "device3d",
+    "scribble",
+    "whiteboard",
+    "lock",
+    "quiz",
+    "diff",
+    "meter",
+    "reveal",
+    "title"
+   ],
+   "name": "clay",
+   "palette": "paper",
+   "finish": "toon",
+   "camera": "glide",
+   "cuts": "mixed",
+   "entrance": "fly",
+   "path": "zigzag",
+   "font": "Montserrat-Black",
+   "screen": "holo",
+   "world": "clay"
+  },
+  {
+   "slug": "myth-macs-and-iphones-can-t-get-malware",
+   "date": "2026-12-29",
+   "opening": "ring",
+   "types": [
+    "ring",
+    "device3d",
+    "alert",
+    "phone",
+    "code",
+    "collapse",
+    "whiteboard",
+    "compare",
+    "mockui",
+    "icons"
+   ],
+   "name": "space",
+   "palette": "aurora",
+   "finish": "gloss",
+   "camera": "dutch",
+   "cuts": "shader",
+   "entrance": "pop",
+   "path": "stairs",
+   "font": "Anton-Regular",
+   "screen": "phone",
+   "world": "space"
   }
  ]
 }
