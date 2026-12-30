@@ -1,0 +1,364 @@
+{
+  "slug": "why-ai-data-centers-need-so-much-power",
+  "title": "Why AI Data Centers Need So Much Power",
+  "series": "AI News Explained",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "length": "40-45",
+  "beats": [
+    {
+      "say": "[One|1] AI search uses [ten|10] times more power than Google.",
+      "card": {
+        "type": "stat",
+        "kicker": "POWER USAGE",
+        "value": "10X",
+        "label": "AI vs Google Search",
+        "sub": "More electricity per query"
+      },
+      "broll": "person typing on laptop"
+    },
+    {
+      "say": "That surge comes from thousands of tiny processors working at once.",
+      "card": {
+        "type": "device3d",
+        "device": "chip",
+        "screen": "AI CHIP",
+        "label": "Server Tray",
+        "sub": "Thousands running together",
+        "cue": "processors"
+      }
+    },
+    {
+      "say": "Every prompt forces the system to multiply billions of numbers at once.",
+      "card": {
+        "type": "equation",
+        "kicker": "CALCULATIONS",
+        "parts": [
+          {
+            "text": "INPUT",
+            "label": "Prompt",
+            "accent": false
+          },
+          {
+            "text": "x",
+            "accent": false
+          },
+          {
+            "text": "10B",
+            "label": "Weights",
+            "accent": true,
+            "cue": "billions"
+          },
+          {
+            "text": "=",
+            "accent": false
+          },
+          {
+            "text": "HEAT",
+            "label": "Result",
+            "accent": false
+          }
+        ],
+        "note": "Massive matrix math"
+      }
+    },
+    {
+      "say": "Moving all that data creates extreme heat inside the server metal boxes.",
+      "card": {
+        "type": "alert",
+        "kicker": "TEMPERATURE",
+        "value": "HOT",
+        "label": "Thermal Limit",
+        "sub": "Heat trapped in racks",
+        "cue": "heat"
+      }
+    },
+    {
+      "say": "To keep parts from breaking, cooling systems must run constantly.",
+      "card": {
+        "type": "flow",
+        "title": "COOLING LOOP",
+        "steps": [
+          {
+            "icon": "chip",
+            "label": "Hot Chip"
+          },
+          {
+            "icon": "sparkle",
+            "label": "Cold Water",
+            "cue": "cooling"
+          },
+          {
+            "icon": "sparkle",
+            "label": "Big Fan"
+          }
+        ],
+        "packet": "Heat",
+        "note": "Continuous thermal flow"
+      }
+    },
+    {
+      "say": "Water pumps and giant fans take [50%|fifty percent] of all the total energy.",
+      "card": {
+        "type": "bars",
+        "title": "POWER SPLIT",
+        "items": [
+          {
+            "label": "Chips",
+            "value": 50,
+            "display": "[50%|fifty percent]"
+          },
+          {
+            "label": "Cooling",
+            "value": 50,
+            "display": "[50%|fifty percent]",
+            "cue": "fans"
+          }
+        ],
+        "note": "50 percent for cooling: Electric Power Research Institute report on data center energy use."
+      }
+    },
+    {
+      "say": "This huge draw strains local power grids day and night.",
+      "card": {
+        "type": "collapse",
+        "title": "POWER GRID",
+        "blocks": [
+          "Plant",
+          "Grid",
+          "City",
+          "Home"
+        ],
+        "cue": "strains",
+        "result": "OVERLOAD"
+      }
+    },
+    {
+      "say": "Power companies now build new sites right next to energy plants to cope.",
+      "card": {
+        "type": "globe",
+        "label": "Grid Proximity",
+        "sub": "Direct power plant connection"
+      }
+    },
+    {
+      "say": "Until chips get better, expect your AI search to keep demanding heavy power.",
+      "card": {
+        "type": "kinetic",
+        "text": "AI power demand remains high",
+        "accent": "power"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#0B0820",
+      "bg_bottom": "#1C1240",
+      "accent": "#B388FF",
+      "text": "#F7F2FF",
+      "muted": "#A99CC9",
+      "font_head": "Montserrat-Black.ttf",
+      "font_body": "Montserrat-Bold.ttf",
+      "pattern": "stars",
+      "panel": "glass",
+      "header": "pill",
+      "radius": 30,
+      "glows": 3
+    },
+    "captions": {
+      "font": "Montserrat-ExtraBold.ttf",
+      "size": 80,
+      "mode": "pop",
+      "max_words": 2,
+      "y": 1370,
+      "upper": true
+    },
+    "music": {
+      "key": "E",
+      "bpm": 72,
+      "progression": [
+        [
+          0,
+          "add9"
+        ],
+        [
+          5,
+          "maj7"
+        ],
+        [
+          9,
+          "min7"
+        ],
+        [
+          7,
+          "sus2"
+        ]
+      ],
+      "plucks": false,
+      "brightness": 0.65,
+      "cutoff": 3200,
+      "reverb": 3.6,
+      "wet": 0.45
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "breathe",
+    "beat_gap": 0.18,
+    "look": {
+      "name": "neon",
+      "bg": [
+        "gyroid",
+        "warp"
+      ],
+      "transitionsGL": [
+        "zoomblur",
+        "luma",
+        "ink",
+        "morph"
+      ]
+    }
+  },
+  "post": {
+    "title": "Why AI Data Centers Need So Much Power",
+    "description": "Ever wonder why AI search uses so much electricity? Behind every query is massive math, trapped heat, and heavy cooling demands.",
+    "hashtags": [
+      "#shorts",
+      "#ai",
+      "#tech",
+      "#electricity",
+      "#datacenters"
+    ],
+    "sources": [
+      "One AI search uses 10x more power than Google: industry estimate reported by major news outlets regarding large language model inference costs.",
+      "50 percent for cooling: Electric Power Research Institute report on data center energy use."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3.5-flash-lite",
+    "at": "2026-12-30 19:51:04",
+    "preset": "deep-violet",
+    "review": "required",
+    "brain": {
+      "series": "AI News Explained",
+      "topic_score": "64",
+      "source": "evergreen",
+      "hook": "One AI search uses ten times more power than Google.",
+      "hook_score": 25,
+      "hooks": [
+        {
+          "text": "One AI search uses ten times more power than Google.",
+          "visual": "Close-up of a finger tapping a smartphone search bar.",
+          "question": "Why does a single AI query consume so much electricity?",
+          "scores": {
+            "specific": 9,
+            "surprising": 8,
+            "visual": 7,
+            "true": 9
+          },
+          "total": 25,
+          "bonus": 0,
+          "ok": true,
+          "why": "Clear contrast backed by recent industry data."
+        },
+        {
+          "text": "You think AI lives in the cloud, but it lives in boiling warehouses.",
+          "visual": "A modern data center exterior with shimmering heat waves.",
+          "question": "Where are AI servers actually located and how hot do they get?",
+          "scores": {
+            "specific": 6,
+            "surprising": 7,
+            "visual": 9,
+            "true": 8
+          },
+          "total": 22,
+          "bonus": 0,
+          "ok": false,
+          "why": "over 11 words; Strong metaphor and highly visual, though slightly dramatized."
+        },
+        {
+          "text": "Waiting for your ChatGPT reply while your home lights flicker.",
+          "visual": "A person sitting at a desk at night watching their laptop screen.",
+          "question": "Is AI really straining local power grids right now?",
+          "scores": {
+            "specific": 8,
+            "surprising": 6,
+            "visual": 9,
+            "true": 4
+          },
+          "total": 23,
+          "bonus": 0,
+          "ok": false,
+          "why": "judged not fully true; Visually striking, but factually exaggerated for home users."
+        },
+        {
+          "text": "AI data centers consume more electricity than entire small countries.",
+          "visual": "A glowing 3D map of a country turning into a power grid node.",
+          "question": "How can thousands of computer chips require that much energy?",
+          "scores": {
+            "specific": 7,
+            "surprising": 8,
+            "visual": 6,
+            "true": 10
+          },
+          "total": 21,
+          "bonus": 0,
+          "ok": true,
+          "why": "Accurate comparison to nations like Ireland, though a bit of a cliché."
+        },
+        {
+          "text": "When you generate an image, millions of gallons of water evaporate.",
+          "visual": "A cooling tower pumping steam into the sky next to server racks.",
+          "question": "What does cooling AI servers actually do to local water supplies?",
+          "scores": {
+            "specific": 6,
+            "surprising": 8,
+            "visual": 8,
+            "true": 5
+          },
+          "total": 22,
+          "bonus": 0,
+          "ok": false,
+          "why": "judged not fully true; Shocking metric, but 'millions of gallons' per single image is false."
+        }
+      ],
+      "loop": {
+        "question": "Why does a single AI query consume so much electricity?",
+        "payoff_beat": 5
+      },
+      "example": "OpenAI server rack",
+      "retention_misses": []
+    },
+    "fact_check": "passed",
+    "fact_check_passes": 2,
+    "slot": {
+      "date": "20261230",
+      "slot": 6,
+      "series": "AI News Explained",
+      "post_time": {
+        "et": "8:00 PM ET",
+        "ist": "6:30 AM IST (next day)",
+        "iso": "2026-12-31T06:30+05:30"
+      }
+    },
+    "video": {
+      "duration": 40.68,
+      "fps": 30,
+      "mood": "newsy",
+      "bpm": 99.25,
+      "visuals": "cards"
+    }
+  }
+}

@@ -349,6 +349,85 @@
    "font": "ArchivoBlack-Regular",
    "screen": "kiosk",
    "world": "void"
+  },
+  {
+   "slug": "why-software-updates-matter-even-when-no",
+   "date": "2026-12-30",
+   "opening": "alert",
+   "types": [
+    "alert",
+    "compare",
+    "device3d",
+    "scribble",
+    "diff",
+    "warp",
+    "lock",
+    "icons",
+    "collapse",
+    "typo"
+   ],
+   "name": "ocean",
+   "palette": "royal",
+   "finish": "gloss",
+   "camera": "handheld",
+   "cuts": "mixed",
+   "entrance": "drop",
+   "path": "line",
+   "font": "Anton-Regular",
+   "screen": "holo",
+   "world": "ocean"
+  },
+  {
+   "slug": "how-streaming-video-adapts-to-slow-inter",
+   "date": "2026-12-30",
+   "opening": "stat",
+   "types": [
+    "stat",
+    "list",
+    "text3d",
+    "compare",
+    "meter",
+    "flow",
+    "bars3d",
+    "reveal",
+    "icons"
+   ],
+   "name": "sky",
+   "palette": "peach",
+   "finish": "clay",
+   "camera": "glide",
+   "cuts": "flights",
+   "entrance": "fly",
+   "path": "zigzag",
+   "font": "Montserrat-Black",
+   "screen": "phone",
+   "world": "sky"
+  },
+  {
+   "slug": "why-ai-data-centers-need-so-much-power",
+   "date": "2026-12-30",
+   "opening": "stat",
+   "types": [
+    "stat",
+    "device3d",
+    "equation",
+    "alert",
+    "flow",
+    "bars",
+    "collapse",
+    "globe",
+    "kinetic"
+   ],
+   "name": "desk",
+   "palette": "candy",
+   "finish": "toon",
+   "camera": "crane",
+   "cuts": "shader",
+   "entrance": "rise",
+   "path": "arc",
+   "font": "ArchivoBlack-Regular",
+   "screen": "kiosk",
+   "world": "desk"
   }
  ]
 }

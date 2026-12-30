@@ -1,0 +1,372 @@
+{
+  "slug": "why-software-updates-matter-even-when-no",
+  "title": "Why Quiet Phone Updates Matter More Than New Emojis",
+  "series": "Tech You Use Daily",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "length": "40-45",
+  "beats": [
+    {
+      "say": "That tiny phone update just patched [50|fifty] hidden *security* flaws.",
+      "card": {
+        "type": "alert",
+        "kicker": "PHONE UPDATE",
+        "value": "50",
+        "label": "FLAWS FIXED",
+        "sub": "Hidden System Patches",
+        "cue": "patched"
+      },
+      "broll": "person holding smartphone"
+    },
+    {
+      "say": "You do not see new emojis, so why does it *matter*?",
+      "card": {
+        "type": "compare",
+        "left": {
+          "title": "VISIBLE",
+          "rows": [
+            {
+              "text": "New Emojis",
+              "good": true
+            }
+          ]
+        },
+        "right": {
+          "title": "HIDDEN",
+          "rows": [
+            {
+              "text": "Bug Fixes",
+              "good": true
+            }
+          ]
+        },
+        "winner": "right",
+        "verdict": "CRITICAL"
+      }
+    },
+    {
+      "say": "Hackers constantly look for quiet *bugs* inside your phone.",
+      "card": {
+        "type": "device3d",
+        "device": "phone",
+        "screen": "SYSTEM",
+        "label": "HIDDEN BUGS",
+        "sub": "System Weakness",
+        "cue": "bugs"
+      }
+    },
+    {
+      "say": "A bug in your web browser can let bad sites steal your saved *passwords*.",
+      "card": {
+        "type": "scribble",
+        "text": "Browser bug lets sites steal passwords",
+        "mark": "passwords",
+        "note": "Security risk",
+        "cue": "bug"
+      }
+    },
+    {
+      "say": "Coders write quick fixes to close those secret *backdoors*.",
+      "card": {
+        "type": "diff",
+        "title": "CODE FIX",
+        "removed": [
+          "allow_bad_access()"
+        ],
+        "added": [
+          "block_bad_access()"
+        ],
+        "note": "Backdoor closed",
+        "cue": "fixes"
+      }
+    },
+    {
+      "say": "When a bug gets leaked, bad actors target phones that *skipped* the update.",
+      "card": {
+        "type": "warp",
+        "text": "EXPLOITS",
+        "sub": "Attackers scanning open phones",
+        "cue": "target"
+      }
+    },
+    {
+      "say": "Putting off that restart leaves your photos and bank logins *open*.",
+      "card": {
+        "type": "lock",
+        "plain": "BANK LOGINS",
+        "cipher": "x#kM!vLp",
+        "label": "DATA LOCK",
+        "sub": "Protection Status",
+        "unlock": true,
+        "cue": "Putting"
+      }
+    },
+    {
+      "say": "Turning on auto-updates fixes those safety holes while you *sleep*.",
+      "card": {
+        "type": "icons",
+        "title": "AUTO PROTECT",
+        "items": [
+          {
+            "icon": "moon",
+            "label": "Nightly Fix",
+            "cue": "sleep"
+          },
+          {
+            "icon": "shield",
+            "label": "Safe Shield",
+            "cue": "safety"
+          }
+        ],
+        "footer": "AUTOMATIC DEFENSE"
+      }
+    },
+    {
+      "say": "Even when nothing looks new, your phone gets much *safer*.",
+      "card": {
+        "type": "collapse",
+        "title": "SECURITY RISKS",
+        "blocks": [
+          "Bug One",
+          "Bug Two",
+          "Bug Three"
+        ],
+        "cue": "safer",
+        "result": "FIXED"
+      }
+    },
+    {
+      "say": "Turn on auto-updates today, because every patch fixes real *security* flaws.",
+      "card": {
+        "type": "typo",
+        "text": "UPDATE TODAY TO FIX SECURITY FLAWS",
+        "accent": "FLAWS"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#06131A",
+      "bg_bottom": "#0C2730",
+      "accent": "#FF8A3D",
+      "text": "#F2FAF9",
+      "muted": "#8FAAA8",
+      "font_head": "ArchivoBlack-Regular.ttf",
+      "font_body": "Montserrat-Bold.ttf",
+      "pattern": "lines",
+      "panel": "stripe",
+      "header": "solid",
+      "radius": 20,
+      "glows": 2
+    },
+    "captions": {
+      "font": "Montserrat-ExtraBold.ttf",
+      "size": 76,
+      "mode": "color",
+      "max_words": 3,
+      "y": 1400,
+      "upper": true,
+      "progress": {
+        "y": 0,
+        "h": 9
+      }
+    },
+    "music": {
+      "key": "A",
+      "bpm": 100,
+      "progression": [
+        [
+          0,
+          "min7"
+        ],
+        [
+          8,
+          "maj7"
+        ],
+        [
+          3,
+          "maj"
+        ],
+        [
+          10,
+          "sus2"
+        ]
+      ],
+      "plucks": true,
+      "pluck_density": 0.85,
+      "pattern": [
+        0,
+        1,
+        2,
+        1,
+        3,
+        2,
+        1,
+        2
+      ],
+      "brightness": 0.45,
+      "cutoff": 2200,
+      "reverb": 2.2,
+      "wet": 0.3
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "breathe",
+    "beat_gap": 0.18,
+    "look": {
+      "name": "film",
+      "bg": [
+        "mesh",
+        "turing"
+      ],
+      "transitionsGL": [
+        "curl",
+        "cube",
+        "whip",
+        "zoomblur"
+      ]
+    }
+  },
+  "post": {
+    "title": "Why Quiet Phone Updates Matter More Than New Emojis",
+    "description": "Software updates often come without flashy new features, but they quietly fix critical security bugs. Learn why turning on auto-updates keeps your photos and bank accounts safe from hidden attacks.",
+    "hashtags": [
+      "#tech",
+      "#cybersecurity",
+      "#smartphone",
+      "#privacy",
+      "#shorts"
+    ],
+    "sources": [
+      "50: Minor iOS and Android security releases frequently patch over 50 CVE vulnerabilities in a single update (source: CISA Known Exploited Vulnerabilities Catalog and Apple/Google security advisories)."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3.5-flash",
+    "at": "2026-12-30 19:26:22",
+    "preset": "teal-ember",
+    "review": "required",
+    "brain": {
+      "series": "Tech You Use Daily",
+      "topic_score": "76",
+      "source": "evergreen",
+      "hook": "That tiny phone update just patched 50 security flaws.",
+      "hook_score": 23,
+      "hooks": [
+        {
+          "text": "That tiny phone update just patched 50 security flaws.",
+          "visual": "Close-up of phone screen saying Update Complete.",
+          "question": "Which hidden security flaws were just patched on my phone?",
+          "scores": {
+            "specific": 8,
+            "surprising": 7,
+            "visual": 7,
+            "true": 9
+          },
+          "total": 23,
+          "bonus": 0,
+          "ok": true,
+          "why": "Concrete metric (50 security flaws) that matches real-world OS release notes."
+        },
+        {
+          "text": "Boring updates actually protect your phone more than new features.",
+          "visual": "Split screen comparing a colorful app icon to a digital lock.",
+          "question": "How does an update without new features protect me?",
+          "scores": {
+            "specific": 5,
+            "surprising": 4,
+            "visual": 4,
+            "true": 8
+          },
+          "total": 14,
+          "bonus": 1,
+          "ok": true,
+          "why": "Preachy and generic statement with low visual imagery."
+        },
+        {
+          "text": "You hit 'remind me tomorrow' on that update again today.",
+          "visual": "Finger tapping Remind Me Tomorrow on a phone popup.",
+          "question": "What risk am I taking by delaying my daily software update?",
+          "scores": {
+            "specific": 8,
+            "surprising": 6,
+            "visual": 9,
+            "true": 9
+          },
+          "total": 23,
+          "bonus": 0,
+          "ok": true,
+          "why": "Instantly recognizable action that can be shown directly on a phone screen popup."
+        },
+        {
+          "text": "Hackers target the exact security flaws your uninstalled update fixes.",
+          "visual": "Digital schematic of a phone showing a red vulnerability glowing.",
+          "question": "Are attackers already exploiting the update I ignored?",
+          "scores": {
+            "specific": 7,
+            "surprising": 8,
+            "visual": 6,
+            "true": 9
+          },
+          "total": 21,
+          "bonus": 0,
+          "ok": true,
+          "why": "Accurately describes how public patches create N-day targets for hackers."
+        },
+        {
+          "text": "Here is what your phone quietly does while installing updates.",
+          "visual": "Animated phone interior showing digital shields locking into place.",
+          "question": "What is actually happening inside my device during an update?",
+          "scores": {
+            "specific": 5,
+            "surprising": 6,
+            "visual": 7,
+            "true": 8
+          },
+          "total": 18,
+          "bonus": 0,
+          "ok": true,
+          "why": "Creates a good curiosity gap but stays somewhat generic in phrasing."
+        }
+      ],
+      "loop": {
+        "question": "Which hidden security flaws were just patched on my phone?",
+        "payoff_beat": 4
+      },
+      "example": "iOS security update",
+      "retention_misses": []
+    },
+    "fact_check": "passed",
+    "fact_check_passes": 2,
+    "slot": {
+      "date": "20261230",
+      "slot": 4,
+      "series": "Tech You Use Daily",
+      "post_time": {
+        "et": "8:00 AM ET",
+        "ist": "6:30 PM IST",
+        "iso": "2026-12-30T18:30+05:30"
+      }
+    },
+    "video": {
+      "duration": 40.85,
+      "fps": 30,
+      "mood": "upbeat",
+      "bpm": 118.5,
+      "visuals": "cards"
+    }
+  }
+}

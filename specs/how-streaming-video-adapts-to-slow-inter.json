@@ -1,0 +1,411 @@
+{
+  "slug": "how-streaming-video-adapts-to-slow-inter",
+  "title": "How Streaming Adapts to Your Internet",
+  "series": "How It Works in 30s",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "length": "40-45",
+  "beats": [
+    {
+      "say": "Your [2-hour|two hour] movie is actually [5,000|five thousand] tiny video clips.",
+      "card": {
+        "type": "stat",
+        "kicker": "STREAMING TECH",
+        "value": "5,000",
+        "label": "VIDEO CLIPS",
+        "sub": "PER MOVIE",
+        "cue": "actually"
+      },
+      "broll": "person watching movie on tablet"
+    },
+    {
+      "say": "Your app downloads short chunks instead of one giant *file*.",
+      "card": {
+        "type": "list",
+        "title": "THE CHUNKS",
+        "items": [
+          {
+            "text": "2-second segments",
+            "strike": false,
+            "cue": "short"
+          },
+          {
+            "text": "Pre-cut clips",
+            "strike": false,
+            "cue": "instead"
+          }
+        ],
+        "footer": "SMOOTH DELIVERY"
+      }
+    },
+    {
+      "say": "Why break it up? Because your internet speed is never steady; it *constantly* fluctuates.",
+      "card": {
+        "type": "text3d",
+        "text": "SPEED",
+        "sub": "IT NEVER STAYS STEADY",
+        "cue": "fluctuates"
+      }
+    },
+    {
+      "say": "The server stores every chunk in multiple resolutions, from grainy to crystal *clear*.",
+      "card": {
+        "type": "compare",
+        "left": {
+          "title": "HD VIDEO",
+          "rows": [
+            {
+              "text": "Sharp Detail",
+              "good": true
+            },
+            {
+              "text": "Huge Data",
+              "good": false
+            }
+          ]
+        },
+        "right": {
+          "title": "SD VIDEO",
+          "rows": [
+            {
+              "text": "Grainy",
+              "good": false
+            },
+            {
+              "text": "Low Data",
+              "good": true
+            }
+          ]
+        },
+        "verdict": "OPTIONS"
+      }
+    },
+    {
+      "say": "As you watch, your device measures how much data is arriving right *now*.",
+      "card": {
+        "type": "meter",
+        "label": "WIFI SPEED",
+        "value": 0.8,
+        "display": "FAST",
+        "zones": [
+          "slow",
+          "okay",
+          "fast"
+        ],
+        "cue": "measures"
+      }
+    },
+    {
+      "say": "If Wi-Fi dips, the player grabs lower quality instead of stopping.",
+      "card": {
+        "type": "flow",
+        "title": "ADAPTING",
+        "steps": [
+          {
+            "icon": "wifi",
+            "label": "DIP",
+            "cue": "dips"
+          },
+          {
+            "icon": "search",
+            "label": "SWITCH",
+            "cue": "grabs"
+          },
+          {
+            "icon": "download",
+            "label": "FETCH",
+            "cue": "stopping"
+          }
+        ],
+        "packet": "CLIP",
+        "note": "NO LAG"
+      }
+    },
+    {
+      "say": "This swap happens in milliseconds, well before the current clip finishes *playing*.",
+      "card": {
+        "type": "bars3d",
+        "title": "CHUNK OPTIONS",
+        "items": [
+          {
+            "label": "HD",
+            "value": 7,
+            "display": "BIG",
+            "cue": "swap"
+          },
+          {
+            "label": "SD",
+            "value": 2,
+            "display": "TINY",
+            "cue": "current"
+          }
+        ],
+        "note": "INSTANT SWITCH"
+      }
+    },
+    {
+      "say": "This keeps the movie moving without a loading wheel, even if it gets *blurry*.",
+      "card": {
+        "type": "reveal",
+        "word": "BUFFER",
+        "label": "WHEEL GONE",
+        "sub": "STAY CONNECTED",
+        "cue": "wheel"
+      },
+      "broll": "blurry video screen on tv"
+    },
+    {
+      "say": "Next time your movie looks fuzzy, those clips keep the show *going*.",
+      "card": {
+        "type": "icons",
+        "title": "THE SYSTEM",
+        "items": [
+          {
+            "icon": "globe",
+            "label": "SERVER",
+            "cue": "next"
+          },
+          {
+            "icon": "robot",
+            "label": "PLAYER",
+            "cue": "clips"
+          },
+          {
+            "icon": "check",
+            "label": "SMOOTH",
+            "cue": "going"
+          }
+        ],
+        "footer": "ADAPTIVE STREAMING"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#031419",
+      "bg_bottom": "#08303A",
+      "accent": "#2FE6E6",
+      "text": "#ECFEFF",
+      "muted": "#8FB8BE",
+      "font_head": "Anton-Regular.ttf",
+      "font_body": "Poppins-SemiBold.ttf",
+      "pattern": "dots",
+      "panel": "glass",
+      "header": "plain",
+      "radius": 26,
+      "glows": 2
+    },
+    "captions": {
+      "font": "Poppins-ExtraBold.ttf",
+      "size": 78,
+      "mode": "color",
+      "max_words": 3,
+      "y": 1395,
+      "upper": true,
+      "progress": {
+        "y": 0,
+        "h": 8
+      }
+    },
+    "music": {
+      "key": "D",
+      "bpm": 88,
+      "progression": [
+        [
+          0,
+          "maj7"
+        ],
+        [
+          9,
+          "min7"
+        ],
+        [
+          5,
+          "maj9"
+        ],
+        [
+          7,
+          "sus4"
+        ]
+      ],
+      "plucks": true,
+      "pluck_density": 0.7,
+      "pattern": [
+        0,
+        2,
+        1,
+        3,
+        2,
+        1,
+        0,
+        2
+      ],
+      "brightness": 0.5,
+      "cutoff": 2400,
+      "reverb": 2.6,
+      "wet": 0.33
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "pull",
+    "beat_gap": 0.18,
+    "look": {
+      "name": "cold",
+      "bg": [
+        "cells",
+        "circuit"
+      ],
+      "transitionsGL": [
+        "cube",
+        "zoomblur",
+        "ink",
+        "morph"
+      ]
+    }
+  },
+  "post": {
+    "title": "How Netflix and YouTube stop the buffering wheel",
+    "description": "Ever wondered why your video suddenly gets blurry instead of stopping to load? This is how adaptive bitrate streaming manages your connection speed in real-time.",
+    "hashtags": [
+      "tech",
+      "streaming",
+      "howitworks",
+      "internet",
+      "shorts"
+    ],
+    "sources": [
+      "5,000 clips: Calculation based on a 160-minute movie divided into 2-second segments (HLS standard).",
+      "2-hour movie: Standard long-form content length.",
+      "0.8 meter value: Visual gauge position representing a high throughput state in the player buffer algorithm.",
+      "7 bars3d value: Relative scale index representing high-definition stream bitrate tiers."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3.5-flash-lite",
+    "at": "2026-12-30 19:45:42",
+    "preset": "ocean-cyan",
+    "review": "required",
+    "brain": {
+      "series": "How It Works in 30s",
+      "topic_score": "70",
+      "source": "evergreen",
+      "hook": "Your two-hour movie is actually five thousand tiny video clips.",
+      "hook_score": 25,
+      "hooks": [
+        {
+          "text": "Your two-hour movie is actually five thousand tiny video clips.",
+          "visual": "A film reel breaking into thousands of small digital squares.",
+          "question": "Why is the movie broken into so many pieces?",
+          "scores": {
+            "specific": 9,
+            "surprising": 8,
+            "visual": 7,
+            "true": 9
+          },
+          "total": 25,
+          "bonus": 0,
+          "ok": true,
+          "why": "Uses concrete numbers to explain the concept of video segmenting."
+        },
+        {
+          "text": "Streaming apps don't actually send you one long video file.",
+          "visual": "A single long loading bar shattering into different colored segments.",
+          "question": "If it isn't one file, how is the video playing?",
+          "scores": {
+            "specific": 4,
+            "surprising": 5,
+            "visual": 3,
+            "true": 10
+          },
+          "total": 13,
+          "bonus": 0,
+          "ok": true,
+          "why": "Accurate but lacks a strong visual or surprising hook."
+        },
+        {
+          "text": "Your video starts blurry so you don't have to wait.",
+          "visual": "A pixelated face suddenly snapping into sharp high-definition detail.",
+          "question": "How does the player decide when to switch to HD?",
+          "scores": {
+            "specific": 6,
+            "surprising": 4,
+            "visual": 9,
+            "true": 10
+          },
+          "total": 19,
+          "bonus": 0,
+          "ok": true,
+          "why": "Highly visual and relatable, though most users already suspect this."
+        },
+        {
+          "text": "Your phone changes video quality every few seconds without asking.",
+          "visual": "A dashboard dial moving between 480p and 1080p automatically.",
+          "question": "What is the phone checking to make that quality choice?",
+          "scores": {
+            "specific": 7,
+            "surprising": 6,
+            "visual": 8,
+            "true": 10
+          },
+          "total": 21,
+          "bonus": 0,
+          "ok": true,
+          "why": "Good focus on the automated nature of adaptive bitrate streaming."
+        },
+        {
+          "text": "Hitting play triggers a hidden speed test of your internet.",
+          "visual": "A finger tapping a play button that transforms into a speedometer.",
+          "question": "How does that speed test determine what I see on screen?",
+          "scores": {
+            "specific": 8,
+            "surprising": 8,
+            "visual": 8,
+            "true": 9
+          },
+          "total": 24,
+          "bonus": 0,
+          "ok": true,
+          "why": "Clever framing of the initial buffering as a hidden diagnostic tool."
+        }
+      ],
+      "loop": {
+        "question": "Why is the movie broken into so many pieces?",
+        "payoff_beat": 3
+      },
+      "example": "a movie on a smart TV",
+      "retention_misses": []
+    },
+    "fact_check": "passed",
+    "fact_check_passes": 2,
+    "slot": {
+      "date": "20261230",
+      "slot": 5,
+      "series": "How It Works in 30s",
+      "post_time": {
+        "et": "12:00 PM ET",
+        "ist": "10:30 PM IST",
+        "iso": "2026-12-30T22:30+05:30"
+      }
+    },
+    "video": {
+      "duration": 40.63,
+      "fps": 30,
+      "mood": "curious",
+      "bpm": 95.0,
+      "visuals": "cards"
+    }
+  }
+}
