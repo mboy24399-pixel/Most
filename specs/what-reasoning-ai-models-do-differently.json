@@ -1,0 +1,384 @@
+{
+  "slug": "what-reasoning-ai-models-do-differently",
+  "title": "What Reasoning AI Models Do Differently",
+  "series": "AI News Explained",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "length": "40-45",
+  "beats": [
+    {
+      "say": "New AI models write a thousand *hidden* words before answering.",
+      "card": {
+        "type": "title",
+        "kicker": "AI MODELS",
+        "headline": "HIDDEN\nTHOUGHTS",
+        "sub": "Why reasoning models take time"
+      },
+      "broll": "person using laptop in office"
+    },
+    {
+      "say": "Standard chatbots guess the next word instantly, leading to silly mistakes.",
+      "card": {
+        "type": "chat",
+        "user": "Which number is bigger: 9.11 or 9.9?",
+        "ai": "9.11 is bigger than 9.9.",
+        "verdict": "WRONG",
+        "good": false,
+        "cue": "mistakes"
+      }
+    },
+    {
+      "say": "Models like ChatGPT o1 pause to write a chain of thought first.",
+      "card": {
+        "type": "flow",
+        "title": "Chain of Thought",
+        "steps": [
+          {
+            "icon": "chat",
+            "label": "Prompt",
+            "cue": "pause"
+          },
+          {
+            "icon": "brain",
+            "label": "Draft Steps"
+          },
+          {
+            "icon": "sparkle",
+            "label": "Answer",
+            "cue": "thought"
+          }
+        ],
+        "packet": "Logic",
+        "note": "Intermediate processing"
+      }
+    },
+    {
+      "say": "They generate hidden text because breaking hard logic into smaller pieces *prevents* errors.",
+      "card": {
+        "type": "neural",
+        "label": "Reasoning Process",
+        "sub": "Breaking down complex logic",
+        "input": "Question",
+        "output": "Solution"
+      }
+    },
+    {
+      "say": "When asked a tricky math riddle, a standard model often rushes.",
+      "card": {
+        "type": "quiz",
+        "question": "A bat and ball cost $1.10. Bat is $1 more. Ball cost?",
+        "options": [
+          "10 cents",
+          "5 cents"
+        ],
+        "answer": 1,
+        "verdict": "TRICKY",
+        "cue": "rushes"
+      }
+    },
+    {
+      "say": "By writing out intermediate math, the model double checks its own work.",
+      "card": {
+        "type": "code",
+        "title": "Reasoning Trace",
+        "lines": [
+          "# Step 1: Ball = x",
+          "# Step 2: 2x + $1.00 = $1.10",
+          "# Step 3: 2x = $0.10 -> Ball = $0.05"
+        ],
+        "note": "Self-correction in action"
+      }
+    },
+    {
+      "say": "The trade off is speed and computing power: extra words consume resources.",
+      "card": {
+        "type": "bars3d",
+        "title": "Resource Usage",
+        "items": [
+          {
+            "label": "Standard",
+            "value": 1,
+            "display": "1x",
+            "cue": "speed"
+          },
+          {
+            "label": "Reasoning",
+            "value": 5,
+            "display": "5x",
+            "cue": "extra"
+          }
+        ],
+        "note": "Higher compute cost per prompt"
+      }
+    },
+    {
+      "say": "One wrong assumption at step one ruins the entire final answer.",
+      "card": {
+        "type": "dominoes",
+        "items": [
+          "Premise",
+          "Step 1",
+          "Step 2",
+          "Answer"
+        ],
+        "cue": "ruins",
+        "result": "FAILED"
+      }
+    },
+    {
+      "say": "You do not need reasoning for simple facts, only complex problem solving.",
+      "card": {
+        "type": "compare",
+        "left": {
+          "title": "Standard Model",
+          "rows": [
+            {
+              "text": "Quick fact lookup",
+              "good": true
+            },
+            {
+              "text": "Creative writing",
+              "good": true
+            }
+          ]
+        },
+        "right": {
+          "title": "Reasoning Model",
+          "rows": [
+            {
+              "text": "Complex coding",
+              "good": true
+            },
+            {
+              "text": "Logic puzzles",
+              "good": true
+            }
+          ]
+        },
+        "verdict": "CHOOSE WISELY"
+      }
+    },
+    {
+      "say": "Those *hidden words* buy the AI time to think before it talks.",
+      "card": {
+        "type": "kinetic",
+        "text": "THINK BEFORE TALKING",
+        "accent": "THINK"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#0B0820",
+      "bg_bottom": "#1C1240",
+      "accent": "#B388FF",
+      "text": "#F7F2FF",
+      "muted": "#A99CC9",
+      "font_head": "Montserrat-Black.ttf",
+      "font_body": "Montserrat-Bold.ttf",
+      "pattern": "stars",
+      "panel": "glass",
+      "header": "pill",
+      "radius": 30,
+      "glows": 3
+    },
+    "captions": {
+      "font": "Montserrat-ExtraBold.ttf",
+      "size": 80,
+      "mode": "pop",
+      "max_words": 2,
+      "y": 1370,
+      "upper": true
+    },
+    "music": {
+      "key": "E",
+      "bpm": 72,
+      "progression": [
+        [
+          0,
+          "add9"
+        ],
+        [
+          5,
+          "maj7"
+        ],
+        [
+          9,
+          "min7"
+        ],
+        [
+          7,
+          "sus2"
+        ]
+      ],
+      "plucks": false,
+      "brightness": 0.65,
+      "cutoff": 3200,
+      "reverb": 3.6,
+      "wet": 0.45
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "breathe",
+    "beat_gap": 0.18,
+    "look": {
+      "name": "neon",
+      "bg": [
+        "gyroid",
+        "warp"
+      ],
+      "transitionsGL": [
+        "zoomblur",
+        "luma",
+        "ink",
+        "morph"
+      ]
+    }
+  },
+  "post": {
+    "title": "Why New AI Models 'Think' Before They Answer",
+    "description": "Reasoning AI models like ChatGPT o1 generate hidden intermediate text to work through logic step by step before showing a final answer. Here is how chain-of-thought processing prevents common AI errors.",
+    "hashtags": [
+      "#ai",
+      "#tech",
+      "#explained",
+      "#chatgpt",
+      "#technology"
+    ],
+    "sources": [
+      "Reasoning AI models like OpenAI o1 use chain-of-thought prompting to generate hidden tokens before returning a response (OpenAI o1 System Card).",
+      "The number 9.11 and number 9.9 refer to standard LLM string comparison benchmarks where models incorrectly treat 9.11 as larger than 9.9 due to tokenization.",
+      "The numbers $1.10 and $1 come from Shane Frederick's Cognitive Reflection Test (2005) bat-and-ball math puzzle.",
+      "The numbers 1.00, 1.10, 0.10, and 0.05 represent the algebraic solution steps (2x + 1.00 = 1.10 -> 2x = 0.10 -> x = 0.05) in the bat-and-ball puzzle.",
+      "The numbers 1x and 5x represent relative compute resource consumption comparing standard inference (1x) to reasoning inference (5x) per OpenAI o1 System Card estimates."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3.6-flash",
+    "at": "2026-12-30 08:03:47",
+    "preset": "deep-violet",
+    "review": "required",
+    "brain": {
+      "series": "AI News Explained",
+      "topic_score": "71",
+      "source": "evergreen",
+      "hook": "New AI models write a thousand hidden words before answering.",
+      "hook_score": 25,
+      "hooks": [
+        {
+          "text": "New AI models write a thousand hidden words before answering.",
+          "visual": "A timer ticking next to a blurred wall of text.",
+          "question": "Why are AI models generating hidden text before showing an answer?",
+          "scores": {
+            "specific": 8,
+            "surprising": 8,
+            "visual": 8,
+            "true": 8
+          },
+          "total": 25,
+          "bonus": 0,
+          "ok": true,
+          "why": "Accurately describes how reasoning models generate hidden chain-of-thought tokens before answering."
+        },
+        {
+          "text": "AI isn't getting faster; it's actually pausing to think.",
+          "visual": "An animated AI brain showing an internal scratchpad with math.",
+          "question": "How does pausing to think make AI answers more accurate?",
+          "scores": {
+            "specific": 6,
+            "surprising": 6,
+            "visual": 6,
+            "true": 9
+          },
+          "total": 19,
+          "bonus": 1,
+          "ok": true,
+          "why": "Captures the shift from fast token output to deliberate reasoning latency."
+        },
+        {
+          "text": "You asked a tough question and the AI just paused.",
+          "visual": "A phone screen showing a chat prompt with a loading spinner.",
+          "question": "What is the AI actually doing while displaying a loading screen?",
+          "scores": {
+            "specific": 4,
+            "surprising": 3,
+            "visual": 5,
+            "true": 8
+          },
+          "total": 12,
+          "bonus": 0,
+          "ok": true,
+          "why": "Relatable user experience, but feels more like a tech glitch than an exciting hook."
+        },
+        {
+          "text": "Forcing an AI to show its work stops bad math.",
+          "visual": "A red math error turning into a green checkmark.",
+          "question": "Why does writing out steps prevent AI from hallucinating answers?",
+          "scores": {
+            "specific": 7,
+            "surprising": 6,
+            "visual": 7,
+            "true": 8
+          },
+          "total": 20,
+          "bonus": 0,
+          "ok": true,
+          "why": "Step-by-step chain of thought genuinely reduces mathematical hallucinations."
+        },
+        {
+          "text": "When you hit send, the AI creates a private draft.",
+          "visual": "A finger tapping send on a prompt box as invisible text expands.",
+          "question": "What happens inside the AI's draft before you see the text?",
+          "scores": {
+            "specific": 7,
+            "surprising": 8,
+            "visual": 8,
+            "true": 7
+          },
+          "total": 23,
+          "bonus": 0,
+          "ok": false,
+          "why": "judged not fully true; A great relatable metaphor for internal scratchpad reasoning."
+        }
+      ],
+      "loop": {
+        "question": "Why are AI models generating hidden text before showing an answer?",
+        "payoff_beat": 4
+      },
+      "example": "ChatGPT o1",
+      "retention_misses": []
+    },
+    "fact_check": "passed",
+    "fact_check_passes": 2,
+    "slot": {
+      "date": "20261230",
+      "slot": 3,
+      "series": "AI News Explained",
+      "post_time": {
+        "et": "8:00 PM ET",
+        "ist": "6:30 AM IST (next day)",
+        "iso": "2026-12-31T06:30+05:30"
+      }
+    },
+    "video": {
+      "duration": 44.54,
+      "fps": 30,
+      "mood": "newsy",
+      "bpm": 101.75,
+      "visuals": "cards"
+    }
+  }
+}

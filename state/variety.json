@@ -322,6 +322,33 @@
    "font": "Anton-Regular",
    "screen": "phone",
    "world": "space"
+  },
+  {
+   "slug": "what-reasoning-ai-models-do-differently",
+   "date": "2026-12-30",
+   "opening": "title",
+   "types": [
+    "title",
+    "chat",
+    "flow",
+    "neural",
+    "quiz",
+    "code",
+    "bars3d",
+    "dominoes",
+    "compare",
+    "kinetic"
+   ],
+   "name": "void",
+   "palette": "electric",
+   "finish": "toon",
+   "camera": "orbit",
+   "cuts": "flights",
+   "entrance": "spin",
+   "path": "wave",
+   "font": "ArchivoBlack-Regular",
+   "screen": "kiosk",
+   "world": "void"
   }
  ]
 }
