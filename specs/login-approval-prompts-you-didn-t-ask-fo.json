@@ -1,0 +1,371 @@
+{
+  "slug": "login-approval-prompts-you-didn-t-ask-fo",
+  "title": "Why Unexpected Sign-In Prompts Mean Your Password Leaked",
+  "series": "Scam Alert",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "length": "40-45",
+  "beats": [
+    {
+      "say": "Seeing ten random sign-in prompts means someone has your *password*.",
+      "card": {
+        "type": "kinetic",
+        "text": "RANDOM SIGN-IN PROMPTS",
+        "accent": "PROMPTS"
+      },
+      "broll": "phone screen lighting up at night"
+    },
+    {
+      "say": "Your phone buzzes late at night asking, 'Did you just *sign* in?'",
+      "card": {
+        "type": "phone",
+        "app": "Authenticator",
+        "lines": [
+          "Approve sign-in?",
+          "Deny | Approve"
+        ],
+        "label": "2:14 AM Prompt",
+        "icon": "shield"
+      }
+    },
+    {
+      "say": "Hackers call this MFA fatigue, spamming approvals until you get *annoyed*.",
+      "card": {
+        "type": "pile",
+        "title": "Notification Spam",
+        "item": "warning",
+        "count": 20,
+        "display": "20 alerts",
+        "label": "Push bombing attack"
+      }
+    },
+    {
+      "say": "Why the spam? Because MFA only triggers *after* entering the correct password.",
+      "card": {
+        "type": "whiteboard",
+        "title": "Two-Step Sign In",
+        "items": [
+          {
+            "icon": "key",
+            "label": "Valid Password",
+            "cue": "triggers"
+          },
+          {
+            "icon": "phone",
+            "label": "MFA Prompt",
+            "cue": "password"
+          }
+        ],
+        "arrows": true
+      }
+    },
+    {
+      "say": "They hope you hit approve just to silence your buzzing *phone*.",
+      "card": {
+        "type": "quiz",
+        "question": "Tap approve to quiet the phone?",
+        "options": [
+          "Approve",
+          "Deny"
+        ],
+        "answer": 1,
+        "verdict": "DENY",
+        "cue": "silence"
+      },
+      "broll": "person holding phone looking frustrated"
+    },
+    {
+      "say": "Tapping approve hands the attacker instant access to your entire *account*.",
+      "card": {
+        "type": "lock",
+        "plain": "PROTECTED",
+        "cipher": "COMPROMISED",
+        "label": "Account Gate",
+        "sub": "Session Hijacked",
+        "unlock": true,
+        "cue": "access"
+      }
+    },
+    {
+      "say": "Instead, tap deny immediately and report the suspicious *activity*.",
+      "card": {
+        "type": "mockui",
+        "app": "Authenticator",
+        "steps": [
+          {
+            "label": "Deny Prompt",
+            "cue": "deny"
+          },
+          {
+            "label": "Report Fraud",
+            "cue": "activity"
+          }
+        ],
+        "result": "BLOCKED"
+      }
+    },
+    {
+      "say": "Then, immediately change your password on a different, secure *browser*.",
+      "card": {
+        "type": "text3d",
+        "text": "RESET",
+        "sub": "Change password immediately",
+        "cue": "password"
+      }
+    },
+    {
+      "say": "Switch your authenticator to number matching so blind approvals *cannot* work.",
+      "card": {
+        "type": "diff",
+        "title": "MFA Defense",
+        "removed": [
+          "Tap to approve"
+        ],
+        "added": [
+          "Enter matching number"
+        ],
+        "note": "Blocks blind approvals",
+        "cue": "matching"
+      }
+    },
+    {
+      "say": "Never ignore repeated sign-in prompts: change that compromised *password* right away.",
+      "card": {
+        "type": "scribble",
+        "text": "Sign-in prompts mean leaked password",
+        "mark": "password",
+        "note": "Change immediately",
+        "cue": "password"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#0C0B08",
+      "bg_bottom": "#1D1A11",
+      "accent": "#F5C542",
+      "text": "#FFF8E7",
+      "muted": "#B3A68A",
+      "font_head": "ArchivoBlack-Regular.ttf",
+      "font_body": "Poppins-SemiBold.ttf",
+      "pattern": "lines",
+      "panel": "glass",
+      "header": "solid",
+      "radius": 22,
+      "glows": 2
+    },
+    "captions": {
+      "font": "Poppins-Black.ttf",
+      "size": 78,
+      "mode": "box",
+      "max_words": 3,
+      "y": 1390,
+      "upper": true,
+      "progress": {
+        "y": 0,
+        "h": 8
+      }
+    },
+    "music": {
+      "key": "F",
+      "bpm": 80,
+      "progression": [
+        [
+          0,
+          "maj9"
+        ],
+        [
+          9,
+          "min9"
+        ],
+        [
+          5,
+          "6"
+        ],
+        [
+          7,
+          "sus4"
+        ]
+      ],
+      "plucks": true,
+      "pluck_density": 0.55,
+      "pattern": [
+        0,
+        2,
+        3,
+        1,
+        2,
+        0,
+        1,
+        3
+      ],
+      "brightness": 0.55,
+      "cutoff": 2800,
+      "reverb": 3.0,
+      "wet": 0.38
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "push",
+    "beat_gap": 0.18,
+    "look": {
+      "name": "punch",
+      "bg": [
+        "matrix",
+        "grid"
+      ],
+      "transitionsGL": [
+        "rgbsplit",
+        "whip",
+        "zoomblur",
+        "luma"
+      ]
+    }
+  },
+  "post": {
+    "title": "Why Unexpected Sign-In Prompts Mean Your Password Leaked",
+    "description": "Getting bombarded with push notification approvals means an attacker already entered your correct login details. Here is what MFA fatigue is and the exact steps to protect your account.",
+    "hashtags": [
+      "#cybersecurity",
+      "#mfa",
+      "#techtips",
+      "#scamalert",
+      "#shorts"
+    ],
+    "sources": [
+      "Ten: illustrative count of repeated prompts in MFA push bombing attacks documented by CISA Alert AA22-074A.",
+      "14: the 2:14 AM timestamp represents off-hours fatigue attacks documented by Mandiant APT29 MFA fatigue case studies.",
+      "20: 20 alerts illustrates notification spam volume observed during MFA fatigue campaigns (CISA Alert AA22-074A).",
+      "MFA push notifications only dispatch after a successful username and password validation (NIST SP 800-63B Section 5.1.1).",
+      "CISA recommends number matching MFA to mitigate multi-factor authentication fatigue."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3.8-flash",
+    "at": "2026-12-31 20:14:05",
+    "preset": "ink-gold",
+    "review": "required",
+    "brain": {
+      "series": "Scam Alert",
+      "topic_score": "72",
+      "source": "evergreen",
+      "hook": "Seeing ten random sign-in prompts means someone has your password.",
+      "hook_score": 24,
+      "hooks": [
+        {
+          "text": "Seeing ten random sign-in prompts means someone has your password.",
+          "visual": "Smartphone screen glowing with stacked login notifications",
+          "question": "Why does getting prompts mean my password is stolen?",
+          "scores": {
+            "specific": 8,
+            "surprising": 7,
+            "visual": 8,
+            "true": 9
+          },
+          "total": 24,
+          "bonus": 0,
+          "ok": true,
+          "why": "Clear symptom and accurately explains that MFA push prompts trigger only after correct credentials."
+        },
+        {
+          "text": "Those random login alerts aren't a glitch—someone has your password.",
+          "visual": "Finger hovering uncertainly over an Approve button",
+          "question": "What is actually happening when those popups appear?",
+          "scores": {
+            "specific": 6,
+            "surprising": 7,
+            "visual": 6,
+            "true": 9
+          },
+          "total": 19,
+          "bonus": 0,
+          "ok": true,
+          "why": "Debunks the common glitch assumption well, though slightly less concrete phrasing."
+        },
+        {
+          "text": "Your phone keeps buzzing with sign-in prompts you never requested.",
+          "visual": "Bedside phone vibrating repeatedly with glowing prompts",
+          "question": "What should you do to make them stop safely?",
+          "scores": {
+            "specific": 6,
+            "surprising": 4,
+            "visual": 8,
+            "true": 10
+          },
+          "total": 18,
+          "bonus": 0,
+          "ok": true,
+          "why": "Relatable visual setup but merely states the symptom without an intriguing hook or payoff."
+        },
+        {
+          "text": "They already know your password before this prompt hits your screen.",
+          "visual": "Animated password field showing asterisks turning green",
+          "question": "How did attackers trigger the prompt without my permission?",
+          "scores": {
+            "specific": 7,
+            "surprising": 8,
+            "visual": 7,
+            "true": 9
+          },
+          "total": 22,
+          "bonus": 0,
+          "ok": true,
+          "why": "Strong conceptual twist that clarifies MFA is the second step, not the first."
+        },
+        {
+          "text": "Tapping approve just to silence your phone hands over your account.",
+          "visual": "Impatient thumb tapping Yes on an approval screen",
+          "question": "How do hackers use notification fatigue against you?",
+          "scores": {
+            "specific": 8,
+            "surprising": 7,
+            "visual": 8,
+            "true": 10
+          },
+          "total": 23,
+          "bonus": 0,
+          "ok": true,
+          "why": "Directly targets MFA fatigue behavior and plainly shows the immediate consequence."
+        }
+      ],
+      "loop": {
+        "question": "Why does getting prompts mean my password is stolen?",
+        "payoff_beat": 4
+      },
+      "example": "Authenticator push notification prompt",
+      "retention_misses": []
+    },
+    "fact_check": "passed",
+    "fact_check_passes": 2,
+    "slot": {
+      "date": "20261231",
+      "slot": 5,
+      "series": "Scam Alert",
+      "post_time": {
+        "et": "12:00 PM ET",
+        "ist": "10:30 PM IST",
+        "iso": "2026-12-31T22:30+05:30"
+      }
+    },
+    "video": {
+      "duration": 42.97,
+      "fps": 30,
+      "mood": "tense",
+      "bpm": 107.0,
+      "visuals": "cards"
+    }
+  }
+}

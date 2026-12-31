@@ -428,6 +428,86 @@
    "font": "ArchivoBlack-Regular",
    "screen": "kiosk",
    "world": "desk"
+  },
+  {
+   "slug": "why-your-phone-asks-to-restart-after-upd",
+   "date": "2026-12-31",
+   "opening": "ring",
+   "types": [
+    "ring",
+    "pairs",
+    "scribble",
+    "chip",
+    "text3d",
+    "whiteboard",
+    "quiz",
+    "dominoes",
+    "flow",
+    "mockui"
+   ],
+   "name": "tunnel",
+   "palette": "lava",
+   "finish": "metal",
+   "camera": "dutch",
+   "cuts": "flights",
+   "entrance": "spin",
+   "path": "line",
+   "font": "Poppins-Black",
+   "screen": "holo",
+   "world": "tunnel"
+  },
+  {
+   "slug": "login-approval-prompts-you-didn-t-ask-fo",
+   "date": "2026-12-31",
+   "opening": "kinetic",
+   "types": [
+    "kinetic",
+    "phone",
+    "pile",
+    "whiteboard",
+    "quiz",
+    "lock",
+    "mockui",
+    "text3d",
+    "diff",
+    "scribble"
+   ],
+   "name": "city",
+   "palette": "slate",
+   "finish": "glass",
+   "camera": "orbit",
+   "cuts": "mixed",
+   "entrance": "fly",
+   "path": "zigzag",
+   "font": "Montserrat-Black",
+   "screen": "phone",
+   "world": "city"
+  },
+  {
+   "slug": "why-companies-force-you-to-talk-to-ai-ch",
+   "date": "2026-12-31",
+   "opening": "title",
+   "types": [
+    "title",
+    "chat",
+    "alert",
+    "scribble",
+    "device3d",
+    "bars",
+    "equation",
+    "collapse",
+    "stat"
+   ],
+   "name": "void",
+   "palette": "noir",
+   "finish": "gloss",
+   "camera": "handheld",
+   "cuts": "flights",
+   "entrance": "pop",
+   "path": "wave",
+   "font": "ArchivoBlack-Regular",
+   "screen": "kiosk",
+   "world": "void"
   }
  ]
 }

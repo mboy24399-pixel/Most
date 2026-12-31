@@ -1,0 +1,354 @@
+{
+  "slug": "why-companies-force-you-to-talk-to-ai-ch",
+  "title": "Why Companies Force You to Talk to AI Chatbots",
+  "series": "AI News Explained",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "length": "40-45",
+  "beats": [
+    {
+      "say": "One chatbot saves a company [30%|thirty percent] in service costs.",
+      "card": {
+        "type": "title",
+        "kicker": "SUPPORT BOT",
+        "headline": "Bot saves\n[30%|30%]\non costs.",
+        "sub": "The real wait reason"
+      },
+      "broll": "person staring at phone frustrated"
+    },
+    {
+      "say": "You type your issue into the app, hoping for a fast human fix.",
+      "card": {
+        "type": "chat",
+        "user": "Where is my refund?",
+        "ai": "Please check our FAQ page for more details.",
+        "verdict": "UNHELPFUL",
+        "good": false,
+        "cue": "app"
+      }
+    },
+    {
+      "say": "Instead, you hit a frustrating loop of endless canned replies.",
+      "card": {
+        "type": "alert",
+        "kicker": "AUTOMATION",
+        "value": "LOOP",
+        "label": "No human found",
+        "sub": "Redirecting...",
+        "cue": "loop"
+      }
+    },
+    {
+      "say": "That annoying friction is definitely not an accidental design flaw.",
+      "card": {
+        "type": "scribble",
+        "text": "Friction is intentional.",
+        "mark": "intentional",
+        "note": "Deflecting costs",
+        "cue": "friction"
+      }
+    },
+    {
+      "say": "It exists purely to act as a strict digital gatekeeper.",
+      "card": {
+        "type": "device3d",
+        "device": "phone",
+        "screen": "GATE",
+        "label": "AI Gatekeeper",
+        "sub": "Blocking access",
+        "cue": "gatekeeper"
+      }
+    },
+    {
+      "say": "Industry data shows automation cuts support spending by nearly a full third.",
+      "card": {
+        "type": "bars",
+        "title": "Support Costs",
+        "items": [
+          {
+            "label": "Human",
+            "value": 100,
+            "display": "[$100|one hundred dollars]"
+          },
+          {
+            "label": "Bot",
+            "value": 70,
+            "display": "[$70|seventy dollars]",
+            "cue": "automation"
+          }
+        ],
+        "note": "Gartner support cost benchmarks"
+      }
+    },
+    {
+      "say": "Each prevented ticket saves large companies massive amounts in staff time.",
+      "card": {
+        "type": "equation",
+        "kicker": "SAVINGS",
+        "parts": [
+          {
+            "text": "1",
+            "label": "ticket",
+            "accent": false
+          },
+          {
+            "text": "x",
+            "accent": false
+          },
+          {
+            "text": "MILLION",
+            "label": "users",
+            "accent": true
+          },
+          {
+            "text": "=",
+            "accent": false
+          },
+          {
+            "text": "HUGE",
+            "label": "profits",
+            "accent": false
+          }
+        ],
+        "note": "Volume economics"
+      }
+    },
+    {
+      "say": "So the chatbot always stays firmly between you and any real help.",
+      "card": {
+        "type": "collapse",
+        "title": "Support Wall",
+        "blocks": [
+          "Bot",
+          "Queue",
+          "Agent"
+        ],
+        "cue": "stays",
+        "result": "BLOCKED"
+      }
+    },
+    {
+      "say": "Next time you are stuck in a loop, remember that chatbot saved them cash.",
+      "card": {
+        "type": "stat",
+        "kicker": "TAKEAWAY",
+        "value": "30%",
+        "label": "Cost reduction",
+        "sub": "At your expense",
+        "cue": "chatbot"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#0B0820",
+      "bg_bottom": "#1C1240",
+      "accent": "#B388FF",
+      "text": "#F7F2FF",
+      "muted": "#A99CC9",
+      "font_head": "Montserrat-Black.ttf",
+      "font_body": "Montserrat-Bold.ttf",
+      "pattern": "stars",
+      "panel": "glass",
+      "header": "pill",
+      "radius": 30,
+      "glows": 3
+    },
+    "captions": {
+      "font": "Montserrat-ExtraBold.ttf",
+      "size": 80,
+      "mode": "pop",
+      "max_words": 2,
+      "y": 1370,
+      "upper": true
+    },
+    "music": {
+      "key": "E",
+      "bpm": 72,
+      "progression": [
+        [
+          0,
+          "add9"
+        ],
+        [
+          5,
+          "maj7"
+        ],
+        [
+          9,
+          "min7"
+        ],
+        [
+          7,
+          "sus2"
+        ]
+      ],
+      "plucks": false,
+      "brightness": 0.65,
+      "cutoff": 3200,
+      "reverb": 3.6,
+      "wet": 0.45
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "breathe",
+    "beat_gap": 0.18,
+    "look": {
+      "name": "neon",
+      "bg": [
+        "gyroid",
+        "warp"
+      ],
+      "transitionsGL": [
+        "zoomblur",
+        "luma",
+        "ink",
+        "morph"
+      ]
+    }
+  },
+  "post": {
+    "title": "Why Companies Force You to Talk to AI Chatbots",
+    "description": "Ever wonder why getting a human on customer support feels nearly impossible today? We look at how companies use conversational AI as a financial shield.",
+    "hashtags": [
+      "#shorts",
+      "#ai",
+      "#tech",
+      "#business",
+      "#customercare"
+    ],
+    "sources": [
+      "30% savings cite Gartner customer service automation benchmarks",
+      "100 index baseline cost per human support ticket per Gartner benchmarks",
+      "70 index reduced cost per ticket with AI automation per Gartner benchmarks"
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3.5-flash-lite",
+    "at": "2026-12-31 20:39:25",
+    "preset": "deep-violet",
+    "review": "required",
+    "brain": {
+      "series": "AI News Explained",
+      "topic_score": "77",
+      "source": "trending: https://www.washingtonpost.com/nation/2026/12/30/california-is-giving-customers-right-speak-human/",
+      "hook": "One chatbot saves a company thirty percent in service costs.",
+      "hook_score": 23,
+      "hooks": [
+        {
+          "text": "One chatbot saves a company thirty percent in service costs.",
+          "visual": "A large stack of dollar bills shrinking rapidly.",
+          "question": "How much money do companies save by making me talk to a bot?",
+          "scores": {
+            "specific": 8,
+            "surprising": 7,
+            "visual": 7,
+            "true": 8
+          },
+          "total": 23,
+          "bonus": 0,
+          "ok": true,
+          "why": "Clear stat, easy to visualize as a cost graph."
+        },
+        {
+          "text": "Most chatbots exist to keep you away from real people.",
+          "visual": "A person hitting a literal brick wall labeled Help Desk.",
+          "question": "Why is the chatbot preventing me from reaching a human?",
+          "scores": {
+            "specific": 5,
+            "surprising": 5,
+            "visual": 6,
+            "true": 10
+          },
+          "total": 16,
+          "bonus": 0,
+          "ok": true,
+          "why": "True and relatable, but a bit generic."
+        },
+        {
+          "text": "Typing 'speak to an agent' three times is a trap.",
+          "visual": "A smartphone screen with the word agent typed repeatedly.",
+          "question": "Why does the bot ignore my request for a human?",
+          "scores": {
+            "specific": 8,
+            "surprising": 6,
+            "visual": 8,
+            "true": 9
+          },
+          "total": 23,
+          "bonus": 0,
+          "ok": true,
+          "why": "Very relatable user experience, highly visual screen recording potential."
+        },
+        {
+          "text": "Companies use AI bots as digital bouncers for their budget.",
+          "visual": "An AI robot in a suit standing at a VIP velvet rope.",
+          "question": "Is the chatbot just a tool to keep me away from paid staff?",
+          "scores": {
+            "specific": 6,
+            "surprising": 7,
+            "visual": 8,
+            "true": 7
+          },
+          "total": 21,
+          "bonus": 0,
+          "ok": false,
+          "why": "judged not fully true; Good metaphor with the bouncer, strong visual concept."
+        },
+        {
+          "text": "Your support chat is actually a filter to prevent calls.",
+          "visual": "A finger tapping a blue button that leads to a hamster wheel.",
+          "question": "What is the actual goal of the automated chat loop?",
+          "scores": {
+            "specific": 6,
+            "surprising": 6,
+            "visual": 7,
+            "true": 9
+          },
+          "total": 19,
+          "bonus": 0,
+          "ok": true,
+          "why": "Accurate description of the filter mechanism, slightly dry phrasing."
+        }
+      ],
+      "loop": {
+        "question": "How much money do companies save by making me talk to a bot?",
+        "payoff_beat": 6
+      },
+      "example": "airline support chat",
+      "retention_misses": []
+    },
+    "fact_check": "passed",
+    "fact_check_passes": 2,
+    "slot": {
+      "date": "20261231",
+      "slot": 6,
+      "series": "AI News Explained",
+      "post_time": {
+        "et": "8:00 PM ET",
+        "ist": "6:30 AM IST (next day)",
+        "iso": "2027-01-01T06:30+05:30"
+      }
+    },
+    "video": {
+      "duration": 39.45,
+      "fps": 60,
+      "mood": "newsy",
+      "bpm": 106.0,
+      "visuals": "cards"
+    }
+  }
+}

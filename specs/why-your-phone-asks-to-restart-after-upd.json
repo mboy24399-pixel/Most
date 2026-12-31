@@ -1,0 +1,391 @@
+{
+  "slug": "why-your-phone-asks-to-restart-after-upd",
+  "title": "Why Your Phone Asks to Restart After Updates",
+  "series": "Tech You Use Daily",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "length": "40-45",
+  "beats": [
+    {
+      "say": "You have hit restart *tonight* on your phone for three weeks.",
+      "card": {
+        "type": "ring",
+        "kicker": "POSTPONED UPDATE",
+        "value": "3 WEEKS",
+        "label": "DELAYED",
+        "sub": "Restart Tonight",
+        "sweep": 0.75
+      },
+      "broll": "person scrolling phone at night"
+    },
+    {
+      "say": "Apps update quietly, but the main operating system *demands* a full reboot.",
+      "card": {
+        "type": "pairs",
+        "title": "Update Types",
+        "items": [
+          {
+            "from": "Regular app",
+            "to": "Silent update",
+            "cue": "quietly",
+            "to_cue": "quietly"
+          },
+          {
+            "from": "System OS",
+            "to": "Full reboot",
+            "cue": "demands",
+            "to_cue": "reboot"
+          }
+        ]
+      }
+    },
+    {
+      "say": "It is like trying to replace an engine *while* driving on the highway.",
+      "card": {
+        "type": "scribble",
+        "text": "Swapping engine while driving",
+        "mark": "driving",
+        "note": "Highway disaster",
+        "cue": "highway"
+      }
+    },
+    {
+      "say": "Your phone runs a master program called the *kernel* controlling every piece.",
+      "card": {
+        "type": "chip",
+        "core": "OS",
+        "label": "System Kernel",
+        "sub": "Controls all hardware"
+      }
+    },
+    {
+      "say": "Because that core code is actively running, it cannot be safely *overwritten*.",
+      "card": {
+        "type": "text3d",
+        "text": "LOCKED",
+        "sub": "Active files cannot change",
+        "cue": "overwritten"
+      }
+    },
+    {
+      "say": "Instead, the update installs into a *second*, inactive copy of system storage.",
+      "card": {
+        "type": "whiteboard",
+        "title": "Seamless Partitions",
+        "items": [
+          {
+            "icon": "disk",
+            "label": "Slot A Active",
+            "cue": "installs"
+          },
+          {
+            "icon": "download",
+            "label": "Slot B Update",
+            "cue": "storage"
+          }
+        ],
+        "arrows": true
+      }
+    },
+    {
+      "say": "Could your phone switch them live without *shutting* down?",
+      "card": {
+        "type": "quiz",
+        "question": "Can the phone swap system files live?",
+        "options": [
+          "Yes, instantly",
+          "No, crash risk"
+        ],
+        "answer": 1,
+        "verdict": "CRASH RISK",
+        "cue": "switch"
+      }
+    },
+    {
+      "say": "No, because running apps would lose hardware access and immediately *crash*.",
+      "card": {
+        "type": "dominoes",
+        "items": [
+          "Active RAM",
+          "Code Swap",
+          "Driver Break",
+          "Kernel Crash"
+        ],
+        "cue": "crash",
+        "result": "FREEZE"
+      }
+    },
+    {
+      "say": "Restarting lets the processor *boot* directly into the newly updated files.",
+      "card": {
+        "type": "flow",
+        "title": "Reboot Switch",
+        "steps": [
+          {
+            "icon": "chip",
+            "label": "Boot",
+            "cue": "processor"
+          },
+          {
+            "icon": "disk",
+            "label": "Slot B",
+            "cue": "boot"
+          },
+          {
+            "icon": "check",
+            "label": "Active",
+            "cue": "files"
+          }
+        ],
+        "packet": "Switch",
+        "note": "Clean swap"
+      }
+    },
+    {
+      "say": "Tap restart *tonight* so your phone actually finishes installing those critical fixes.",
+      "card": {
+        "type": "mockui",
+        "app": "Settings",
+        "steps": [
+          {
+            "label": "Update ready",
+            "cue": "Tap"
+          },
+          {
+            "label": "Restart tonight",
+            "cue": "tonight"
+          }
+        ],
+        "result": "UPDATED"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#06131A",
+      "bg_bottom": "#0C2730",
+      "accent": "#FF8A3D",
+      "text": "#F2FAF9",
+      "muted": "#8FAAA8",
+      "font_head": "ArchivoBlack-Regular.ttf",
+      "font_body": "Montserrat-Bold.ttf",
+      "pattern": "lines",
+      "panel": "stripe",
+      "header": "solid",
+      "radius": 20,
+      "glows": 2
+    },
+    "captions": {
+      "font": "Montserrat-ExtraBold.ttf",
+      "size": 76,
+      "mode": "color",
+      "max_words": 3,
+      "y": 1400,
+      "upper": true,
+      "progress": {
+        "y": 0,
+        "h": 9
+      }
+    },
+    "music": {
+      "key": "A",
+      "bpm": 100,
+      "progression": [
+        [
+          0,
+          "min7"
+        ],
+        [
+          8,
+          "maj7"
+        ],
+        [
+          3,
+          "maj"
+        ],
+        [
+          10,
+          "sus2"
+        ]
+      ],
+      "plucks": true,
+      "pluck_density": 0.85,
+      "pattern": [
+        0,
+        1,
+        2,
+        1,
+        3,
+        2,
+        1,
+        2
+      ],
+      "brightness": 0.45,
+      "cutoff": 2200,
+      "reverb": 2.2,
+      "wet": 0.3
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "breathe",
+    "beat_gap": 0.18,
+    "look": {
+      "name": "film",
+      "bg": [
+        "mesh",
+        "turing"
+      ],
+      "transitionsGL": [
+        "curl",
+        "cube",
+        "whip",
+        "zoomblur"
+      ]
+    }
+  },
+  "post": {
+    "title": "Why Your Phone Still Forces You to Restart",
+    "description": "Ever wonder why regular apps update silently, but system updates insist on a restart? Here is how your phone swaps core system files safely without crashing everything.",
+    "hashtags": [
+      "#tech",
+      "#smartphone",
+      "#software",
+      "#techtips",
+      "#shorts"
+    ],
+    "sources": [
+      "3 WEEKS: Refers to recurring user postponement prompts on mobile systems where users delay installation across multiple weekly reminder cycles.",
+      "0.75: The visual progress ring sweep of 0.75 represents roughly three out of four weeks (75 percent of a month) of postponed update alerts.",
+      "Android A/B seamless system updates (Android Open Source Project documentation) download system files to an inactive partition, requiring a reboot to switch partitions safely.",
+      "Core operating system kernels and driver files cannot be replaced while loaded in active RAM without causing immediate system panics."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3.8-flash",
+    "at": "2026-12-31 20:00:16",
+    "preset": "teal-ember",
+    "review": "required",
+    "brain": {
+      "series": "Tech You Use Daily",
+      "topic_score": "72",
+      "source": "evergreen",
+      "hook": "You’ve hit 'Restart Tonight' on your phone for three weeks.",
+      "hook_score": 22,
+      "hooks": [
+        {
+          "text": "Your phone locks over three thousand system files while running.",
+          "visual": "Glowing padlock icons appearing over animated system folders.",
+          "question": "Why are those files locked until the phone shuts down?",
+          "scores": {
+            "specific": 8,
+            "surprising": 7,
+            "visual": 4,
+            "true": 8
+          },
+          "total": 20,
+          "bonus": 0,
+          "ok": true,
+          "why": "Specific technical stat, but difficult to visualize clearly in the first frame."
+        },
+        {
+          "text": "That restart isn't downloading anything new to your phone.",
+          "visual": "Update progress bar already sitting at one hundred percent.",
+          "question": "What is the restart doing if the download is finished?",
+          "scores": {
+            "specific": 6,
+            "surprising": 5,
+            "visual": 7,
+            "true": 10
+          },
+          "total": 19,
+          "bonus": 1,
+          "ok": true,
+          "why": "Completely accurate, but slightly plain and less gripping."
+        },
+        {
+          "text": "You’ve hit 'Restart Tonight' on your phone for three weeks.",
+          "visual": "Finger repeatedly tapping the 'Remind me later' update button.",
+          "question": "Why does the phone refuse to finish the update without restarting?",
+          "scores": {
+            "specific": 8,
+            "surprising": 4,
+            "visual": 9,
+            "true": 8
+          },
+          "total": 22,
+          "bonus": 0,
+          "ok": true,
+          "why": "Extremely relatable and easy to visualize with a UI prompt, but not surprising."
+        },
+        {
+          "text": "Your phone cannot replace its operating system while it's running.",
+          "visual": "Animated engine running while a robotic arm tries to replace a piston.",
+          "question": "How does restarting allow the phone to swap core software?",
+          "scores": {
+            "specific": 6,
+            "surprising": 5,
+            "visual": 5,
+            "true": 9
+          },
+          "total": 16,
+          "bonus": 0,
+          "ok": true,
+          "why": "Logically sound statement, but feels more like a lecture than a hook."
+        },
+        {
+          "text": "Tapping restart quietly switches your phone to a second copy.",
+          "visual": "Holographic phone splitting to reveal a duplicate operating system underneath.",
+          "question": "How does the phone use two copies to update itself?",
+          "scores": {
+            "specific": 7,
+            "surprising": 8,
+            "visual": 6,
+            "true": 8
+          },
+          "total": 21,
+          "bonus": 0,
+          "ok": true,
+          "why": "Reveals an unknown mechanism (A/B partitioning) that piques immediate curiosity."
+        }
+      ],
+      "loop": {
+        "question": "Why does the phone refuse to finish the update without restarting?",
+        "payoff_beat": 5
+      },
+      "example": "smartphone operating system update",
+      "retention_misses": []
+    },
+    "fact_check": "passed",
+    "fact_check_passes": 2,
+    "slot": {
+      "date": "20261231",
+      "slot": 4,
+      "series": "Tech You Use Daily",
+      "post_time": {
+        "et": "8:00 AM ET",
+        "ist": "6:30 PM IST",
+        "iso": "2026-12-31T18:30+05:30"
+      }
+    },
+    "video": {
+      "duration": 43.08,
+      "fps": 60,
+      "mood": "upbeat",
+      "bpm": 117.25,
+      "visuals": "cards"
+    }
+  }
+}
