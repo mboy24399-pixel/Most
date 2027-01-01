@@ -508,6 +508,86 @@
    "font": "ArchivoBlack-Regular",
    "screen": "kiosk",
    "world": "void"
+  },
+  {
+   "slug": "how-computer-vision-turns-images-back-in",
+   "date": "2027-01-01",
+   "opening": "typo",
+   "types": [
+    "typo",
+    "flow",
+    "whiteboard",
+    "quiz",
+    "neural",
+    "wave",
+    "warp",
+    "compare",
+    "icons"
+   ],
+   "name": "neon",
+   "palette": "cyber",
+   "finish": "toon",
+   "camera": "glide",
+   "cuts": "shader",
+   "entrance": "rise",
+   "path": "stairs",
+   "font": "Poppins-Black",
+   "screen": "holo",
+   "world": "neon"
+  },
+  {
+   "slug": "how-a-usb-c-charger-knows-how-much-power",
+   "date": "2027-01-01",
+   "opening": "stat",
+   "types": [
+    "stat",
+    "pairs",
+    "alert",
+    "device3d",
+    "chip",
+    "list",
+    "compare",
+    "dominoes",
+    "warp",
+    "mockui"
+   ],
+   "name": "circuit",
+   "palette": "forest",
+   "finish": "metal",
+   "camera": "crane",
+   "cuts": "flights",
+   "entrance": "spin",
+   "path": "zigzag",
+   "font": "ArchivoBlack-Regular",
+   "screen": "kiosk",
+   "world": "circuit"
+  },
+  {
+   "slug": "myth-five-signal-bars-means-fast-interne",
+   "date": "2027-01-01",
+   "opening": "ring",
+   "types": [
+    "ring",
+    "device3d",
+    "wave",
+    "pile",
+    "globe3d",
+    "scale",
+    "quiz",
+    "route",
+    "icons",
+    "kinetic"
+   ],
+   "name": "sky",
+   "palette": "arctic",
+   "finish": "clay",
+   "camera": "snap",
+   "cuts": "mixed",
+   "entrance": "pop",
+   "path": "arc",
+   "font": "Anton-Regular",
+   "screen": "phone",
+   "world": "sky"
   }
  ]
 }

@@ -1,0 +1,375 @@
+{
+  "slug": "how-computer-vision-turns-images-back-in",
+  "title": "How AI Turns Photos of Vinyl into Music",
+  "series": "AI News Explained",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "length": "40-45",
+  "beats": [
+    {
+      "say": "AI can play music by reading vibrations [50|fifty] microns *wide*.",
+      "card": {
+        "type": "typo",
+        "text": "Reading music fifty microns wide",
+        "accent": "microns"
+      },
+      "broll": "close up vinyl record spinning"
+    },
+    {
+      "say": "Instead of using a needle, powerful cameras snap close photos of record *grooves*.",
+      "card": {
+        "type": "flow",
+        "title": "Optical Audio",
+        "steps": [
+          {
+            "icon": "disk",
+            "label": "Record groove",
+            "cue": "grooves"
+          },
+          {
+            "icon": "camera",
+            "label": "Macro photo",
+            "cue": "cameras"
+          },
+          {
+            "icon": "speaker",
+            "label": "Clear audio",
+            "cue": "needle"
+          }
+        ],
+        "packet": "groove",
+        "note": "no needles touch"
+      }
+    },
+    {
+      "say": "To our eyes, those curved lines just look like plain dark *scratches*.",
+      "card": {
+        "type": "whiteboard",
+        "title": "Groove Shape",
+        "items": [
+          {
+            "icon": "disk",
+            "label": "Curved line",
+            "cue": "lines"
+          },
+          {
+            "icon": "search",
+            "label": "Tiny scratch",
+            "cue": "scratches"
+          }
+        ],
+        "arrows": true
+      }
+    },
+    {
+      "say": "Yet every sound is really just motion pressed into the soft *plastic*.",
+      "card": {
+        "type": "quiz",
+        "question": "What is stored in a record groove?",
+        "options": [
+          "Frozen motion",
+          "Digital bits"
+        ],
+        "answer": 0,
+        "verdict": "MOTION",
+        "cue": "motion"
+      }
+    },
+    {
+      "say": "Smart software follows each wiggling line to measure every tiny sideways *shake*.",
+      "card": {
+        "type": "neural",
+        "label": "Line tracking",
+        "sub": "tracking every bump",
+        "input": "Wiggle",
+        "output": "Wave"
+      }
+    },
+    {
+      "say": "Those bumps in the picture match the real sound waves from *instruments*.",
+      "card": {
+        "type": "wave",
+        "label": "Sound wave",
+        "sub": "air vibration"
+      }
+    },
+    {
+      "say": "The computer turns those tiny camera shapes right into audio you *hear*.",
+      "card": {
+        "type": "warp",
+        "text": "AUDIO",
+        "sub": "pixels into sound",
+        "cue": "turns"
+      }
+    },
+    {
+      "say": "Broken old records can now play safely without any needle touching *them*.",
+      "card": {
+        "type": "compare",
+        "left": {
+          "title": "Metal needle",
+          "rows": [
+            {
+              "text": "Scratches disc",
+              "good": false
+            },
+            {
+              "text": "Skips cracks",
+              "good": false
+            }
+          ]
+        },
+        "right": {
+          "title": "AI camera",
+          "rows": [
+            {
+              "text": "Never touches",
+              "good": true
+            },
+            {
+              "text": "Plays broken discs",
+              "good": true
+            }
+          ]
+        },
+        "winner": "right",
+        "verdict": "SAFE"
+      }
+    },
+    {
+      "say": "Saving old music now means seeing the tune inside fifty micron *vibrations*.",
+      "card": {
+        "type": "icons",
+        "title": "Camera Sound",
+        "items": [
+          {
+            "icon": "camera",
+            "label": "Take photo",
+            "cue": "seeing"
+          },
+          {
+            "icon": "sparkle",
+            "label": "Read waves",
+            "cue": "micron"
+          },
+          {
+            "icon": "headphones",
+            "label": "Hear music",
+            "cue": "vibrations"
+          }
+        ],
+        "footer": "music saved with cameras"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#0B0820",
+      "bg_bottom": "#1C1240",
+      "accent": "#B388FF",
+      "text": "#F7F2FF",
+      "muted": "#A99CC9",
+      "font_head": "Montserrat-Black.ttf",
+      "font_body": "Montserrat-Bold.ttf",
+      "pattern": "stars",
+      "panel": "glass",
+      "header": "pill",
+      "radius": 30,
+      "glows": 3
+    },
+    "captions": {
+      "font": "Montserrat-ExtraBold.ttf",
+      "size": 80,
+      "mode": "pop",
+      "max_words": 2,
+      "y": 1370,
+      "upper": true
+    },
+    "music": {
+      "key": "E",
+      "bpm": 72,
+      "progression": [
+        [
+          0,
+          "add9"
+        ],
+        [
+          5,
+          "maj7"
+        ],
+        [
+          9,
+          "min7"
+        ],
+        [
+          7,
+          "sus2"
+        ]
+      ],
+      "plucks": false,
+      "brightness": 0.65,
+      "cutoff": 3200,
+      "reverb": 3.6,
+      "wet": 0.45
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "breathe",
+    "beat_gap": 0.18,
+    "look": {
+      "name": "neon",
+      "bg": [
+        "gyroid",
+        "warp"
+      ],
+      "transitionsGL": [
+        "zoomblur",
+        "luma",
+        "ink",
+        "morph"
+      ]
+    }
+  },
+  "post": {
+    "title": "How AI Plays Music From Photos of Vinyl Grooves",
+    "description": "Researchers can now pull clear sound from close-up photos of old record grooves. By tracking tiny edge shakes with computer vision, software turns physical shapes back into music without ever touching the vinyl.",
+    "hashtags": [
+      "#shorts",
+      "#audiophile",
+      "#vinylrecords",
+      "#computervision",
+      "#techhistory"
+    ],
+    "sources": [
+      "Microgroove vinyl record grooves are approximately 50 microns wide, as documented by the Library of Congress IRENE optical audio preservation project."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3.7-flash",
+    "at": "2027-01-01 20:04:37",
+    "preset": "deep-violet",
+    "review": "required",
+    "brain": {
+      "series": "AI News Explained",
+      "topic_score": "83",
+      "source": "trending: https://petapixel.com/2026/12/28/researcher-used-an-iphone-camera-and-ai-to-reconstruct-sound-from-a-vinyl-record/",
+      "hook": "AI can play music by reading vibrations fifty microns wide.",
+      "hook_score": 22,
+      "hooks": [
+        {
+          "text": "AI can play music by reading vibrations fifty microns wide.",
+          "visual": "Extreme macro zoom into vinyl record grooves",
+          "question": "How can an image of tiny grooves produce actual sound?",
+          "scores": {
+            "specific": 8,
+            "surprising": 7,
+            "visual": 6,
+            "true": 8
+          },
+          "total": 22,
+          "bonus": 0,
+          "ok": true,
+          "why": "Concrete micron detail provides good credibility, though slightly abstract to visualize instantly."
+        },
+        {
+          "text": "You do not need a needle to play vinyl records.",
+          "visual": "Turntable arm lifting away from spinning record",
+          "question": "How can a record be played without physical contact?",
+          "scores": {
+            "specific": 5,
+            "surprising": 7,
+            "visual": 8,
+            "true": 9
+          },
+          "total": 20,
+          "bonus": 0,
+          "ok": true,
+          "why": "Relatable and easy to show immediately, though somewhat generic on the tech."
+        },
+        {
+          "text": "Snap a photo of an old record, and AI plays it.",
+          "visual": "Smartphone camera snapping a close-up of vinyl",
+          "question": "Can a still photo really be converted into audible music?",
+          "scores": {
+            "specific": 8,
+            "surprising": 8,
+            "visual": 9,
+            "true": 3
+          },
+          "total": 25,
+          "bonus": 0,
+          "ok": false,
+          "why": "judged not fully true; Very punchy visual premise, but misleading because casual photos lack the micro-resolution needed."
+        },
+        {
+          "text": "AI can now reconstruct sound using only silent still images.",
+          "visual": "Silent photo of a record glowing with digital waveforms",
+          "question": "How does software extract audio information from a flat picture?",
+          "scores": {
+            "specific": 6,
+            "surprising": 8,
+            "visual": 6,
+            "true": 5
+          },
+          "total": 20,
+          "bonus": 0,
+          "ok": false,
+          "why": "judged not fully true; Surprising claim, but stretching audio recovery since high-speed video or micro-scans are usually re"
+        },
+        {
+          "text": "When you photograph a vinyl record, sound is frozen inside it.",
+          "visual": "Microscopic view of audio ripples etched into vinyl",
+          "question": "How are audio waves visually preserved inside physical materials?",
+          "scores": {
+            "specific": 4,
+            "surprising": 4,
+            "visual": 7,
+            "true": 6
+          },
+          "total": 15,
+          "bonus": 0,
+          "ok": false,
+          "why": "judged not fully true; Reads more like poetic trivia than an engaging hook about AI technology."
+        }
+      ],
+      "loop": {
+        "question": "How can an image of tiny grooves produce actual sound?",
+        "payoff_beat": 5
+      },
+      "example": "microscope photo of a vinyl record groove",
+      "retention_misses": []
+    },
+    "fact_check": "passed",
+    "fact_check_passes": 2,
+    "slot": {
+      "date": "20270101",
+      "slot": 4,
+      "series": "AI News Explained",
+      "post_time": {
+        "et": "8:00 AM ET",
+        "ist": "6:30 PM IST",
+        "iso": "2027-01-01T18:30+05:30"
+      }
+    },
+    "video": {
+      "duration": 41.47,
+      "fps": 30,
+      "mood": "newsy",
+      "bpm": 104.5,
+      "visuals": "cards"
+    }
+  }
+}

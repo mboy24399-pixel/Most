@@ -1,0 +1,403 @@
+{
+  "slug": "how-a-usb-c-charger-knows-how-much-power",
+  "title": "How a USB-C Charger Knows How Much Power to Send",
+  "series": "How It Works in 30s",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "length": "40-45",
+  "beats": [
+    {
+      "say": "A [100W|hundred-watt] charger drops to [5W|five watts] for tiny *earbuds*.",
+      "card": {
+        "type": "stat",
+        "kicker": "USB-C POWER",
+        "value": "5W",
+        "label": "EARBUD DRAW",
+        "sub": "from 100W brick",
+        "cue": "earbuds"
+      },
+      "broll": "charger plugged into earbuds"
+    },
+    {
+      "say": "Plug that same brick into your laptop, and it unleashes full *power*.",
+      "card": {
+        "type": "pairs",
+        "title": "POWER DRAW",
+        "items": [
+          {
+            "from": "Earbud mode",
+            "to": "Low trickle",
+            "cue": "same",
+            "to_cue": "laptop"
+          },
+          {
+            "from": "Laptop mode",
+            "to": "High power",
+            "cue": "unleashes",
+            "to_cue": "power"
+          }
+        ]
+      }
+    },
+    {
+      "say": "Yet your tiny earbuds never melt or *fry*.",
+      "card": {
+        "type": "alert",
+        "kicker": "OVERLOAD RISK",
+        "value": "SAFE",
+        "label": "POWER PROTECTED",
+        "sub": "no burned chips",
+        "cue": "fry"
+      }
+    },
+    {
+      "say": "That safety happens because electricity does not just rush in *blindly*.",
+      "card": {
+        "type": "device3d",
+        "device": "phone",
+        "screen": "WAIT",
+        "label": "SAFETY FIRST",
+        "sub": "holding back power",
+        "cue": "blindly"
+      }
+    },
+    {
+      "say": "A USB-C charger always starts at a harmless default baseline *voltage*.",
+      "card": {
+        "type": "chip",
+        "core": "BASE",
+        "label": "DEFAULT VOLT",
+        "sub": "safe starting state"
+      }
+    },
+    {
+      "say": "Your earbuds simply pull only the tiny trickle of current they *need*.",
+      "card": {
+        "type": "list",
+        "title": "CURRENT FLOW",
+        "items": [
+          {
+            "text": "Charger sets voltage",
+            "strike": false,
+            "cue": "pull"
+          },
+          {
+            "text": "Device draws current",
+            "strike": false,
+            "cue": "trickle"
+          },
+          {
+            "text": "No forced overload",
+            "strike": false,
+            "cue": "need"
+          }
+        ],
+        "footer": "device controls draw"
+      }
+    },
+    {
+      "say": "The charger never forces extra electricity into a smaller battery *circuit*.",
+      "card": {
+        "type": "compare",
+        "left": {
+          "title": "Big Charger",
+          "rows": [
+            {
+              "text": "Offer high",
+              "good": true
+            },
+            {
+              "text": "Safe default",
+              "good": true
+            }
+          ]
+        },
+        "right": {
+          "title": "Earbud Case",
+          "rows": [
+            {
+              "text": "Low trickle",
+              "good": true
+            },
+            {
+              "text": "No overload",
+              "good": true
+            }
+          ]
+        },
+        "verdict": "BALANCED"
+      }
+    },
+    {
+      "say": "Bigger gadgets like laptops have chips that ask for higher *levels*.",
+      "card": {
+        "type": "dominoes",
+        "items": [
+          "Laptop in",
+          "Request up",
+          "More power"
+        ],
+        "cue": "levels",
+        "result": "FAST CHARGE"
+      }
+    },
+    {
+      "say": "Without that explicit request, the charger stays locked at low *voltage*.",
+      "card": {
+        "type": "warp",
+        "text": "SAFE MODE",
+        "sub": "low voltage lock",
+        "cue": "locked"
+      }
+    },
+    {
+      "say": "So you can safely plug any [100W|hundred-watt] brick into your delicate *earbuds*.",
+      "card": {
+        "type": "mockui",
+        "app": "USB Power",
+        "steps": [
+          {
+            "label": "Detect plug",
+            "cue": "safely"
+          },
+          {
+            "label": "Stay on base",
+            "cue": "plug"
+          },
+          {
+            "label": "Deliver 5W",
+            "cue": "earbuds"
+          }
+        ],
+        "result": "SAFE"
+      },
+      "broll": "plugging cable into phone"
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#031419",
+      "bg_bottom": "#08303A",
+      "accent": "#2FE6E6",
+      "text": "#ECFEFF",
+      "muted": "#8FB8BE",
+      "font_head": "Anton-Regular.ttf",
+      "font_body": "Poppins-SemiBold.ttf",
+      "pattern": "dots",
+      "panel": "glass",
+      "header": "plain",
+      "radius": 26,
+      "glows": 2
+    },
+    "captions": {
+      "font": "Poppins-ExtraBold.ttf",
+      "size": 78,
+      "mode": "color",
+      "max_words": 3,
+      "y": 1395,
+      "upper": true,
+      "progress": {
+        "y": 0,
+        "h": 8
+      }
+    },
+    "music": {
+      "key": "D",
+      "bpm": 88,
+      "progression": [
+        [
+          0,
+          "maj7"
+        ],
+        [
+          9,
+          "min7"
+        ],
+        [
+          5,
+          "maj9"
+        ],
+        [
+          7,
+          "sus4"
+        ]
+      ],
+      "plucks": true,
+      "pluck_density": 0.7,
+      "pattern": [
+        0,
+        2,
+        1,
+        3,
+        2,
+        1,
+        0,
+        2
+      ],
+      "brightness": 0.5,
+      "cutoff": 2400,
+      "reverb": 2.6,
+      "wet": 0.33
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "pull",
+    "beat_gap": 0.18,
+    "look": {
+      "name": "cold",
+      "bg": [
+        "cells",
+        "circuit"
+      ],
+      "transitionsGL": [
+        "cube",
+        "zoomblur",
+        "ink",
+        "morph"
+      ]
+    }
+  },
+  "post": {
+    "title": "Why a 100W Charger Will Not Fry Your Earbuds",
+    "description": "USB-C power bricks default to a harmless baseline voltage whenever you plug them in. Devices only pull the current they need, and chargers only raise voltage when a laptop or phone chip explicitly requests it. That is why one massive power adapter can safely charge tiny accessories.",
+    "hashtags": [
+      "#tech",
+      "#usbc",
+      "#howitworks",
+      "#gadgets",
+      "#shorts"
+    ],
+    "sources": [
+      "100W: USB Power Delivery specification standard profiles support power output up to 100 watts across negotiated steps (USB Implementers Forum).",
+      "5W: Baseline default output across standard USB-C connections before any high-voltage negotiation is 5 volts at 1 amp or lower (5W), ensuring simple accessories only receive low, safe power (USB-IF)."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3-flash-preview",
+    "at": "2027-01-01 20:18:07",
+    "preset": "ocean-cyan",
+    "review": "required",
+    "brain": {
+      "series": "How It Works in 30s",
+      "topic_score": "79",
+      "source": "evergreen",
+      "hook": "A hundred-watt charger drops to five watts for tiny earbuds.",
+      "hook_score": 25,
+      "hooks": [
+        {
+          "text": "A hundred-watt charger drops to five watts for tiny earbuds.",
+          "visual": "Giant charging brick plugged into tiny earbud case",
+          "question": "How does a massive charger know to throttle down power?",
+          "scores": {
+            "specific": 9,
+            "surprising": 7,
+            "visual": 8,
+            "true": 10
+          },
+          "total": 25,
+          "bonus": 0,
+          "ok": true,
+          "why": "Clear wattage contrast makes it easy to visualize and technically accurate."
+        },
+        {
+          "text": "Big laptop chargers will not blow up your tiny headphones.",
+          "visual": "Heavy-duty laptop cable clicking into delicate earbud case",
+          "question": "Why doesn't all that extra power fry the smaller battery?",
+          "scores": {
+            "specific": 7,
+            "surprising": 7,
+            "visual": 7,
+            "true": 10
+          },
+          "total": 22,
+          "bonus": 1,
+          "ok": true,
+          "why": "Directly tackles a widespread misconception about device safety."
+        },
+        {
+          "text": "You use one single charger for your laptop and earbuds.",
+          "visual": "Hand plugging the same black cable into three different gadgets",
+          "question": "How can one cord safely power completely different electronics?",
+          "scores": {
+            "specific": 5,
+            "surprising": 2,
+            "visual": 6,
+            "true": 10
+          },
+          "total": 14,
+          "bonus": 0,
+          "ok": true,
+          "why": "States a normal daily observation rather than an engaging mystery."
+        },
+        {
+          "text": "Your charger and phone secretly talk before any power flows.",
+          "visual": "Glowing digital pulses traveling between a charging brick and phone",
+          "question": "How do two inanimate gadgets talk to each other?",
+          "scores": {
+            "specific": 6,
+            "surprising": 7,
+            "visual": 5,
+            "true": 7
+          },
+          "total": 18,
+          "bonus": 0,
+          "ok": false,
+          "why": "judged not fully true; Fun hook, though baseline voltage on CC pins powers the negotiation chips."
+        },
+        {
+          "text": "The moment you plug in, your phone orders its exact voltage.",
+          "visual": "Macro close-up of USB-C connector pins sliding together",
+          "question": "What happens inside the cable during that first split second?",
+          "scores": {
+            "specific": 8,
+            "surprising": 6,
+            "visual": 7,
+            "true": 10
+          },
+          "total": 21,
+          "bonus": 0,
+          "ok": true,
+          "why": "Accurately captures that the device (sink) dictates power requirements."
+        }
+      ],
+      "loop": {
+        "question": "How does a massive charger know to throttle down power?",
+        "payoff_beat": 5
+      },
+      "example": "charging wireless earbuds with a laptop charger",
+      "retention_misses": []
+    },
+    "fact_check": "passed",
+    "fact_check_passes": 2,
+    "slot": {
+      "date": "20270101",
+      "slot": 5,
+      "series": "How It Works in 30s",
+      "post_time": {
+        "et": "12:00 PM ET",
+        "ist": "10:30 PM IST",
+        "iso": "2027-01-01T22:30+05:30"
+      }
+    },
+    "video": {
+      "duration": 41.81,
+      "fps": 30,
+      "mood": "curious",
+      "bpm": 93.0,
+      "visuals": "cards"
+    }
+  }
+}

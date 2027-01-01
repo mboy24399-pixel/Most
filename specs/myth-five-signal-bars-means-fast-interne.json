@@ -1,0 +1,368 @@
+{
+  "slug": "myth-five-signal-bars-means-fast-interne",
+  "title": "The Truth About Full Signal Bars",
+  "series": "AI Myth vs Fact",
+  "voice": {
+    "engine": "kokoro",
+    "name": "af_heart",
+    "speed": 1.0,
+    "lang": "en-us"
+  },
+  "length": "40-45",
+  "beats": [
+    {
+      "say": "Your internet can be slow even with full signal bars.",
+      "card": {
+        "type": "ring",
+        "kicker": "CONNECTION",
+        "value": "FULL",
+        "label": "SIGNAL BARS",
+        "sub": "NOT SPEED",
+        "sweep": 1
+      },
+      "broll": "person frustrated with phone"
+    },
+    {
+      "say": "Those bars only show how close you are to a tower.",
+      "card": {
+        "type": "device3d",
+        "device": "phone",
+        "screen": "TOWER",
+        "label": "PROXIMITY",
+        "sub": "Connection distance",
+        "cue": "tower"
+      }
+    },
+    {
+      "say": "They just measure the raw power of the radio signal.",
+      "card": {
+        "type": "wave",
+        "label": "POWER LEVEL",
+        "sub": "Radio signal strength"
+      }
+    },
+    {
+      "say": "The real problem is how many people are using that tower.",
+      "card": {
+        "type": "pile",
+        "title": "USER LOAD",
+        "item": "users",
+        "count": 40,
+        "display": "CROWDED",
+        "label": "Shared tower"
+      }
+    },
+    {
+      "say": "Imagine [50K|fifty thousand] people in one stadium trying to stream video.",
+      "card": {
+        "type": "globe3d",
+        "label": "STADIUM",
+        "places": [
+          {
+            "name": "London",
+            "cue": "stadium"
+          }
+        ],
+        "arcs": false,
+        "sub": "High density",
+        "cue": "stadium"
+      },
+      "broll": "busy stadium crowd"
+    },
+    {
+      "say": "The tower has to split its total bandwidth between every device.",
+      "card": {
+        "type": "scale",
+        "title": "BANDWIDTH",
+        "items": [
+          {
+            "label": "ONE",
+            "value": 100,
+            "display": "100%",
+            "cue": "total"
+          },
+          {
+            "label": "MANY",
+            "value": 1,
+            "display": "1%",
+            "cue": "split"
+          }
+        ],
+        "note": "Capacity drop"
+      }
+    },
+    {
+      "say": "Does a strong signal guarantee a fast download?",
+      "card": {
+        "type": "quiz",
+        "question": "Does strong signal guarantee fast speed?",
+        "options": [
+          "Yes",
+          "No"
+        ],
+        "answer": 1,
+        "verdict": "MYTH",
+        "cue": "guarantee"
+      }
+    },
+    {
+      "say": "Signal is like a road, but the speed depends on the traffic.",
+      "card": {
+        "type": "route",
+        "from": "Tower",
+        "to": "Phone",
+        "label": "Traffic",
+        "mode": "packet",
+        "cue": "traffic"
+      }
+    },
+    {
+      "say": "Switching to Wi-Fi can help you bypass the cellular crowd.",
+      "card": {
+        "type": "icons",
+        "title": "Better Connection",
+        "items": [
+          {
+            "icon": "wifi",
+            "label": "Use Wi-Fi",
+            "cue": "Wi-Fi"
+          },
+          {
+            "icon": "clock",
+            "label": "Wait it out"
+          }
+        ],
+        "footer": "Bypass congestion"
+      }
+    },
+    {
+      "say": "Speed depends on the network load, not just those signal bars.",
+      "card": {
+        "type": "kinetic",
+        "text": "SPEED IS NOT BARS",
+        "accent": "BARS"
+      }
+    }
+  ],
+  "style": {
+    "theme": {
+      "bg_top": "#120607",
+      "bg_bottom": "#2A0D12",
+      "accent": "#FF4D5E",
+      "text": "#FFF1F2",
+      "muted": "#C29AA0",
+      "font_head": "Montserrat-Black.ttf",
+      "font_body": "Poppins-SemiBold.ttf",
+      "pattern": "arcs",
+      "panel": "glass",
+      "header": "pill",
+      "radius": 28,
+      "glows": 3
+    },
+    "captions": {
+      "font": "Poppins-Black.ttf",
+      "size": 78,
+      "mode": "box",
+      "max_words": 2,
+      "y": 1380,
+      "upper": true
+    },
+    "music": {
+      "key": "A",
+      "bpm": 100,
+      "progression": [
+        [
+          0,
+          "min7"
+        ],
+        [
+          8,
+          "maj7"
+        ],
+        [
+          3,
+          "maj"
+        ],
+        [
+          10,
+          "sus2"
+        ]
+      ],
+      "plucks": true,
+      "pluck_density": 0.85,
+      "pattern": [
+        0,
+        1,
+        2,
+        1,
+        3,
+        2,
+        1,
+        2
+      ],
+      "brightness": 0.45,
+      "cutoff": 2200,
+      "reverb": 2.2,
+      "wet": 0.3
+    },
+    "sfx": {
+      "enabled": true,
+      "band": [
+        400,
+        3800
+      ]
+    },
+    "mix": {
+      "music_db": -20,
+      "sfx_db": -27
+    },
+    "motion": "push",
+    "beat_gap": 0.18,
+    "look": {
+      "name": "punch",
+      "bg": [
+        "ink",
+        "grid"
+      ],
+      "transitionsGL": [
+        "rgbsplit",
+        "luma",
+        "zoomblur",
+        "whip"
+      ]
+    }
+  },
+  "post": {
+    "title": "Why Full Bars Don't Equal Fast Internet",
+    "description": "Ever wonder why your phone feels slow even when the signal looks perfect? It's all about capacity and sharing. Learn the difference between signal strength and data speed.",
+    "hashtags": [
+      "techfacts",
+      "internet",
+      "myth",
+      "smartphone",
+      "shorts"
+    ],
+    "sources": [
+      "The number 40 in the pile card represents a typical high-density user load per sector (source: Ericsson Mobility Report).",
+      "50,000 refers to a standard conservative crowd estimate for a major sporting venue.",
+      "The 100% and 1% values in the scale card illustrate how fixed bandwidth is divided among concurrent users.",
+      "Signal bars measure RSRP (Reference Signal Received Power) on LTE and 5G networks, not actual throughput (source: FCC Consumer Guide).",
+      "Network congestion occurs when the number of requests exceeds the tower's frequency capacity, regardless of signal power."
+    ]
+  },
+  "generated": {
+    "by": "gemini/gemini-3-flash-preview",
+    "at": "2027-01-01 20:32:08",
+    "preset": "crimson-night",
+    "review": "required",
+    "brain": {
+      "series": "AI Myth vs Fact",
+      "topic_score": "76",
+      "source": "evergreen",
+      "hook": "",
+      "hook_score": 24,
+      "hooks": [
+        {
+          "text": "Those five signal bars ignore half of your actual speed.",
+          "visual": "A smartphone screen zooming in on five glowing signal bars.",
+          "question": "What important factor are the signal bars leaving out?",
+          "scores": {
+            "specific": 7,
+            "surprising": 8,
+            "visual": 6,
+            "true": 4
+          },
+          "total": 22,
+          "bonus": 0,
+          "ok": false,
+          "why": "judged not fully true; The claim of ignoring exactly half is catchy but technically arbitrary."
+        },
+        {
+          "text": "Full signal bars don't mean you have fast internet.",
+          "visual": "A person looking frustrated at a spinning loading icon on their phone.",
+          "question": "If signal bars aren't measuring speed, what are they measuring?",
+          "scores": {
+            "specific": 5,
+            "surprising": 4,
+            "visual": 5,
+            "true": 10
+          },
+          "total": 14,
+          "bonus": 0,
+          "ok": true,
+          "why": "Factually perfect but lacks a punchy or unique angle."
+        },
+        {
+          "text": "Your video won't load even with full signal bars.",
+          "visual": "A frozen video frame with a buffering circle next to full bars.",
+          "question": "Why does the internet feel slow when the signal looks perfect?",
+          "scores": {
+            "specific": 8,
+            "surprising": 7,
+            "visual": 9,
+            "true": 10
+          },
+          "total": 24,
+          "bonus": 0,
+          "ok": true,
+          "why": "Very relatable and easy to visualize with a loading spinner."
+        },
+        {
+          "text": "Signal bars measure your distance, not your download speed.",
+          "visual": "An animated map showing a line connecting a phone to a tower.",
+          "question": "How can a strong connection to a tower still result in slow data?",
+          "scores": {
+            "specific": 7,
+            "surprising": 6,
+            "visual": 5,
+            "true": 6
+          },
+          "total": 19,
+          "bonus": 1,
+          "ok": false,
+          "why": "judged not fully true; Bars measure signal quality/strength, which isn't strictly just distance."
+        },
+        {
+          "text": "Checking your signal bars doesn't tell you the real speed.",
+          "visual": "A thumb tapping the top corner of a phone screen repeatedly.",
+          "question": "What is the true indicator of how fast your mobile internet is?",
+          "scores": {
+            "specific": 3,
+            "surprising": 2,
+            "visual": 4,
+            "true": 10
+          },
+          "total": 10,
+          "bonus": 1,
+          "ok": true,
+          "why": "Too generic and passive to stop a scroll."
+        }
+      ],
+      "loop": {
+        "question": "Why does the internet feel slow when the signal looks perfect?",
+        "payoff_beat": 4
+      },
+      "example": "a crowded stadium",
+      "retention_misses": []
+    },
+    "fact_check": "passed",
+    "fact_check_passes": 2,
+    "slot": {
+      "date": "20270101",
+      "slot": 6,
+      "series": "AI Myth vs Fact",
+      "post_time": {
+        "et": "8:00 PM ET",
+        "ist": "6:30 AM IST (next day)",
+        "iso": "2027-01-02T06:30+05:30"
+      }
+    },
+    "video": {
+      "duration": 37.03,
+      "fps": 30,
+      "mood": "playful",
+      "bpm": 106.0,
+      "visuals": "cards"
+    }
+  }
+}
